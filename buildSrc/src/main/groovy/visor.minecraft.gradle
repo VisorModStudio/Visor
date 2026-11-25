@@ -4,15 +4,19 @@
  */
 plugins {
     id "java-library"
+    id "me.phoenixra.multiversion"
 }
 
 // ---- Identity -----------------------------------------------------------------------------
 def minecraftVersion = stonecutter.current.version
 project.ext.minecraft_version = minecraftVersion
 project.ext.branch = project.parent.name - "visor-" // remove "visor-" prefix
+multiversion.minecraftVersion = minecraftVersion
+multiversion.properties.expose()
+def minecraftFacts = multiversion.minecraftInfo
 
 // ---- Loom ---------------------------------------------------------------------------------
-def unobfuscated = stonecutter.eval(minecraftVersion, ">=26.1")
+def unobfuscated = !minecraftFacts.obfuscated
 project.ext.unobfuscated = unobfuscated
 project.ext.bundlesVulkan = !stonecutter.eval(minecraftVersion, ">=26.2")
 pluginManager.apply(unobfuscated ? "dev.architectury.loom-no-remap" : "dev.architectury.loom")
@@ -83,7 +87,7 @@ project.ext.atumvr = { String module ->
 }
 
 // ---- Minecraft ----------------------------------------------------------------------------
-project.ext.visorAccessWidener = stonecutter.process(
+project.ext.visorAccessWidener = multiversion.commonTools.processFile(
         rootProject.file("visor-api/src/main/resources/visor.accesswidener"),
         "build/visor.accesswidener")
 
@@ -136,48 +140,14 @@ dependencies {
     compileOnly "org.lwjgl:lwjgl-vulkan:${lwjgl_version}"
 }
 
-// ---- Version-range sources (visor-core mixins only) ---------------------------------------
-project.ext.mcversionCoreLayout = {
-    def core = rootProject.project(":visor-core")
-    new org.vmstudio.build.McVersionLayout(core.projectDir, core.subprojects*.name.findAll { it ==~ /\d+(\.\d+)+/ })
-}
-project.ext.mcversionForm = {
-    def branches = rootProject.childProjects.values().collectEntries { b ->
-        [(b.name): b.subprojects*.name.findAll { it ==~ /\d+(\.\d+)+/ }]
-    }
-    new org.vmstudio.build.McVersionForm(rootProject.projectDir, branches.findAll { k, v -> v })
-}
-if (project.parent.name == "visor-core") {
-    def mcversion = mcversionCoreLayout()
-    afterEvaluate {
-        // after Stonecutter registered its own source directories
-        sourceSets.main.java.exclude(mcversion.excludeSpec(minecraftVersion))
-        def parked = mcversion.parkedSources(project, minecraftVersion)
-        tasks.named("compileJava") { source(parked) }
-    }
-    tasks.register("checkMcversionLayout") {
-        description = "Verifies the range headers, the parked copies, the Stonecutter gates of the range files and the names of every commented branch"
-        def active = org.vmstudio.build.McVersionLayout.activeVersion(rootProject.projectDir)
-        doLast {
-            def problems = mcversion.check(active) + mcversionForm().check(active)
-            if (problems) {
-                throw new GradleException("mcversion layout of visor-core:\n  " + problems.join("\n  "))
-            }
-        }
-    }
-    tasks.named("check") { dependsOn "checkMcversionLayout" }
+// ---- Range files ---------------------------------------------------------------------------
+
+multiversion {
+    commonTools.rangeFiles { }
 }
 
 // ---- Resources --------------------------------------------------------------
-// 1.21.9 pack.mcmeta, one file for the resource side (format 69+) and the data side (88+): with min_format at or
-// below the last pre-minor format of both (64 resources, 81 data) each side accepts, and then requires,
-// pack_format + supported_formats + min_format/max_format, the range covering its own current format.
-// min/max alone is rejected by the data side, supported_formats with a min above 64 by the resource side.
-def packFormatFields = stonecutter.eval(minecraftVersion, ">=1.21.9")
-        ? "\"pack_format\": ${pack_format},\n    \"supported_formats\": [64, ${data_pack_format}],\n" +
-          "    \"min_format\": 64,\n    \"max_format\": ${data_pack_format}"
-        : "\"pack_format\": ${pack_format}"
-
+// pack.mcmeta: the multiversion plugin writes it (visor.loader.gradle)
 project.ext.resourcePlaceholders = [
         mod_id                           : mod_id,
         mod_name                         : mod_name,
@@ -189,8 +159,6 @@ project.ext.resourcePlaceholders = [
         minecraft_version                : minecraftVersion,
         java_version                     : java_version,
         mixin_compat_level               : mixin_compat_level,
-        pack_format                      : pack_format,
-        pack_format_fields               : packFormatFields,
         fabric_loader_version            : fabric_loader_version,
         fabric_loader_version_range      : fabric_loader_version_range,
         minecraft_version_range_fabric   : minecraft_version_range_fabric,
@@ -201,7 +169,7 @@ project.ext.resourcePlaceholders = [
 
 processResources {
     inputs.properties(resourcePlaceholders)
-    filesMatching(["fabric.mod.json", "META-INF/*.toml", "pack.mcmeta"]) {
+    filesMatching(["fabric.mod.json", "META-INF/*.toml"]) {
         expand(resourcePlaceholders)
     }
 
@@ -221,5 +189,9 @@ processResources {
                 line.replaceAll(/"(vertex|fragment)": "(vr_[a-z_]+)"/, '"$1": "minecraft:core/$2"')
             }
         }
+    }
+
+    multiversion {
+        commonTools.dataFolders { }
     }
 }

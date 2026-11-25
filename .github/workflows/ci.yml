@@ -46,7 +46,7 @@ jobs:
         with:
           subject-path: jars/*.jar
 
-  # the check to require for merges, the build job names change with [targets]
+  # the check to require for merges, the build job names change with the version table
   ci:
     name: CI
     needs: build

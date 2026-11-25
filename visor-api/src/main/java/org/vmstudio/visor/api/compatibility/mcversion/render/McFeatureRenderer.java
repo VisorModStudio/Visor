@@ -42,8 +42,7 @@ public final class McFeatureRenderer {
         dispatcher = new FeatureRenderDispatcher(buffers, minecraft.getModelManager(), minecraft.getAtlasManager(),
                 minecraft.font, minecraft.gameRenderer.gameRenderState());
         //?} else {
-        /*
-        RenderBuffers shared = minecraft.renderBuffers();
+        /*RenderBuffers shared = minecraft.renderBuffers();
         dispatcher = new FeatureRenderDispatcher(storage, minecraft.getModelManager(), shared.bufferSource(),
                 minecraft.getAtlasManager(), shared.outlineBufferSource(), shared.crumblingBufferSource(),
                 minecraft.font, minecraft.gameRenderer.getGameRenderState());

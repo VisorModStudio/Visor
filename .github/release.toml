@@ -2,8 +2,8 @@
 # Repository variables: MODRINTH_ID, CURSEFORGE_ID. Secrets: MODRINTH_TOKEN, CURSEFORGE_TOKEN.
 
 [build]
-java = "21"
-task = ":build-{mc}"
+java = "25"
+task = ":{mc}"
 args = "--configure-on-demand --parallel -Dorg.gradle.internal.repository.max.tentatives=8 -Dorg.gradle.internal.repository.initial.backoff=1000"
 jars = "build/libs"
 exclude = ["*-dev*.jar", "*-sources.jar", "*-javadoc.jar"]
@@ -26,9 +26,10 @@ modrinth_classifiers = ["api"]
 # so they are uploaded under that name. Slug of the Modrinth project, leave empty to keep the asset name.
 modrinth_slug = "visor"
 
-# Version table of the project, read at the release tag. Its [targets] are the build jobs of release.yml.
+# Version table of the project, read at the release tag: a table per Minecraft version, its record.
+# The records are the build jobs of build.yml, and their `loaders` the jars a release should have.
 [publish.versions]
-file = "stonecutter.properties.toml"
+file = "multiversion.properties.toml"
 java = "java_version"
 range.fabric = "minecraft_version_range_fabric"
 range.forge = "minecraft_version_range_forgelike"

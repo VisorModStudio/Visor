@@ -1,6 +1,6 @@
 name: Build
 
-# Builds every Minecraft version of [targets] in its own parallel job, the jars of a version become the artifact jars-<mc>.
+# Builds every Minecraft version of the version table in its own parallel job, the jars of a version become the artifact jars-<mc>.
 # Used by ci.yml and release.yml. Settings: .github/release.toml [build]. Helper: .github/scripts/release.py
 
 on:

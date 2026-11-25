@@ -109,20 +109,8 @@ loom {
     }
 }
 
-// NeoForge 1.20.5+ reads META-INF/neoforge.mods.toml -> 1.20.4 and older read META-INF/mods.toml
-if (stonecutter.eval(minecraft_version, "<1.20.5")) {
-    [tasks.named("processResources"), tasks.named("processApiResources")].each { t ->
-        t.configure { filesMatching("META-INF/neoforge.mods.toml") { name = "mods.toml" } }
-    }
-}
-
-// "mandatory" -> "required" from 1.20.4
-if (stonecutter.eval(minecraft_version, ">=1.20.3")) {
-    [tasks.named("processResources"), tasks.named("processApiResources")].each { t ->
-        t.configure {
-            filesMatching("META-INF/neoforge.mods.toml") {
-                filter { String line -> line.replace("mandatory = true", "type = \"required\"") }
-            }
-        }
+multiversion {
+    modLoaderTools.neoForgeModsToml {
+        applyTo(tasks.named("processApiResources"))
     }
 }

@@ -1,3 +1,4 @@
+import me.phoenixra.multiversion.gradle.modloaders.tools.PackMcmetaTool;
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 
 /* Plugin applied to the MOD LOADER subprojects */
@@ -45,23 +46,22 @@ dependencies {
     implementation "com.github.Phoenix-Ra:AtumConfiguration:${atumconfig_version}"
     apiBundle "com.github.Phoenix-Ra:AtumConfiguration:${atumconfig_version}"
 }
-
-
-def mcversion = mcversionCoreLayout()
-def mcversionSpec = mcversion.excludeSpec(minecraft_version)
-def mcversionParked = mcversion.parkedSources(project, minecraft_version)
 compileJava {
     dependsOn configurations.apiJava, configurations.coreJava
-    source configurations.apiJava, configurations.coreJava, mcversionParked
-    exclude { element -> mcversionSpec.isSatisfiedBy(element) }
+    source configurations.apiJava, configurations.coreJava
+}
+// pack.mcmeta of the mod jar, written by the multiversion plugin
+multiversion {
+    modLoaderTools.packMcmeta {
+        description = mod_description
+    }
 }
 processResources {
     dependsOn configurations.apiResources, configurations.coreResources
     from configurations.apiResources, configurations.coreResources
 }
 sourcesJar {
-    from configurations.apiJava, configurations.coreJava, mcversionParked
-    exclude { element -> mcversionSpec.isSatisfiedBy(element) }
+    from configurations.apiJava, configurations.coreJava
 }
 
 // ---- Mod jar pipeline -----------------------------------------------------------------------
@@ -110,6 +110,12 @@ tasks.register("processApiResources", Sync) {
     from(visorAccessWidener)
     into layout.buildDirectory.dir("apijar")
     inputs.properties(resourcePlaceholders)
+}
+if (loader != "fabric") {
+    def apiPackMcmeta = tasks.register("generateApiPackMcmeta", PackMcmetaTool.Generate) {
+        packDescription = mod_api_description
+    }
+    tasks.named("processApiResources", Sync) { from(apiPackMcmeta) }
 }
 
 

@@ -1,7 +1,7 @@
 package org.vmstudio.visor.api.compatibility.mcversion;
 
 /**
- * Item use animation, stable across the vanilla UseAnim/ItemUseAnimation rename
+ *  Item use animation, stable across vanilla's rename of ItemUseAnimation in 1.21.2
  */
 public enum McUseAnim {
     NONE,
