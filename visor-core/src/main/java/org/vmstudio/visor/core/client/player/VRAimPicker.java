@@ -165,21 +165,24 @@ public class VRAimPicker {
         Entity cameraEntity = MC.getCameraEntity();
         AABB originalBB = cameraEntity.getBoundingBox();
         VRCameraEntitySwap.cacheCameraEntity(cameraEntity);
-        VRCameraEntitySwap.setupCameraEntity(
-                ClientContext.localPlayer
-                        .getPoseData(PlayerPoseType.RENDER)
-                        .getHand(hand)
-        );
-        VRCameraEntityCache cameraEntityCache = VRCameraEntitySwap.getCameraEntityCache();
-        double shiftX = cameraEntity.getX() - cameraEntityCache.getX();
-        double shiftY = cameraEntity.getY() - cameraEntityCache.getY();
-        double shiftZ = cameraEntity.getZ() - cameraEntityCache.getZ();
-        cameraEntity.setBoundingBox(originalBB.move(shiftX, shiftY, shiftZ));
+        try {
+            VRCameraEntitySwap.setupCameraEntity(
+                    ClientContext.localPlayer
+                            .getPoseData(PlayerPoseType.RENDER)
+                            .getHand(hand)
+            );
+            VRCameraEntityCache cameraEntityCache = VRCameraEntitySwap.getCameraEntityCache();
+            double shiftX = cameraEntity.getX() - cameraEntityCache.getX();
+            double shiftY = cameraEntity.getY() - cameraEntityCache.getY();
+            double shiftZ = cameraEntity.getZ() - cameraEntityCache.getZ();
+            cameraEntity.setBoundingBox(originalBB.move(shiftX, shiftY, shiftZ));
 
-        vanillaPick.run();
-
-        VRCameraEntitySwap.restoreCameraEntity(cameraEntity);
-        cameraEntity.setBoundingBox(originalBB);
+            vanillaPick.run();
+        } finally {
+            VRCameraEntitySwap.restoreCameraEntity();
+            cameraEntity.setBoundingBox(originalBB);
+            pickingHand = null;
+        }
 
         HitResult hitResult = MC.hitResult;
         if (hitResult != null && hitResult.getType() != HitResult.Type.MISS) {
@@ -197,7 +200,6 @@ public class VRAimPicker {
         handHitResult[hand.ordinal()] = hitResult;
         handAimHitPos[hand.ordinal()] = aimHitPos;
         handPickEntity[hand.ordinal()] = MC.crosshairPickEntity;
-        pickingHand = null;
     }
 
     private static Vec3 pointAlongAim(VRPose vrPose,

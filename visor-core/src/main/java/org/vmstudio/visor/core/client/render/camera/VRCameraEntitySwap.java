@@ -7,9 +7,8 @@ import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
 import org.vmstudio.visor.api.client.render.VRRenderPass;
 import org.vmstudio.visor.api.common.player.VRPose;
 import org.vmstudio.visor.core.client.ClientContext;
+import org.vmstudio.visor.core.client.VisorClientImpl;
 import org.vmstudio.visor.core.client.render.VRRenderState;
-
-import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
 // camera entity moved to a VR pose
 public class VRCameraEntitySwap {
@@ -17,14 +16,14 @@ public class VRCameraEntitySwap {
     @Getter
     private static VRCameraEntityCache cameraEntityCache = new VRCameraEntityCache();
 
-    private static boolean cameraEntityCached;
-    private static int cameraEntityCacheDepth;
+    private static Entity swappedEntity;
+    private static int swapDepth;
 
 
     public static void cacheCameraEntity(Entity cameraEntity) {
-        if (MC.getCameraEntity() != null) {
-            cameraEntityCacheDepth++;
-            if (!cameraEntityCached) {
+        if (cameraEntity != null) {
+            swapDepth++;
+            if (swappedEntity == null) {
                 LivingEntity livingEntity = cameraEntity instanceof LivingEntity ent ? ent : null;
                 cameraEntityCache = new VRCameraEntityCache(
                         cameraEntity.getX(), cameraEntity.getY(),
@@ -44,13 +43,14 @@ public class VRCameraEntitySwap {
 
                         cameraEntity.getEyeHeight()
                 );
-                cameraEntityCached = true;
+                swappedEntity = cameraEntity;
             }
         }
     }
 
     public static void setupCameraEntity(VRPose vrPose) {
-        if (!cameraEntityCached) {
+        Entity cameraEntity = swappedEntity;
+        if (cameraEntity == null) {
             return;
         }
         var position = vrPose.getPosition();
@@ -58,7 +58,6 @@ public class VRCameraEntitySwap {
         float y = position.y();
         float z = position.z();
 
-        LivingEntity cameraEntity = (LivingEntity) MC.getCameraEntity();
         cameraEntity.setPosRaw(x, y, z);
         cameraEntity.xo = cameraEntity.xOld = x;
         cameraEntity.yo = cameraEntity.yOld = y;
@@ -67,8 +66,10 @@ public class VRCameraEntitySwap {
         cameraEntity.setXRot(-vrPose.getPitchDegrees());
         cameraEntity.setYRot(vrPose.getYawDegrees());
         cameraEntity.xRotO = cameraEntity.getXRot();
-        cameraEntity.yHeadRot = cameraEntity.getYRot();
-        cameraEntity.yHeadRotO = cameraEntity.getYRot();
+        if (cameraEntity instanceof LivingEntity livingEntity) {
+            livingEntity.yHeadRot = cameraEntity.getYRot();
+            livingEntity.yHeadRotO = cameraEntity.getYRot();
+        }
 
         // collapse the eye offset so the entity position is the pose position
         cameraEntity.eyeHeight = 0.0001F;
@@ -84,20 +85,32 @@ public class VRCameraEntitySwap {
         );
     }
 
-    public static void restoreCameraEntity(Entity cameraEntity) {
-        if (cameraEntityCacheDepth > 0) {
-            cameraEntityCacheDepth--;
+    public static void restoreCameraEntity() {
+        if (swapDepth > 1) {
+            swapDepth--;
+            return;
         }
-        if (cameraEntity != null
-                && cameraEntityCached
-                && cameraEntityCacheDepth == 0) {
-            cameraEntityCache.apply(cameraEntity);
-            cameraEntityCached = false;
+        restoreAll();
+    }
+
+    public static void restoreAll() {
+        swapDepth = 0;
+        if (swappedEntity != null) {
+            cameraEntityCache.apply(swappedEntity);
+            swappedEntity = null;
         }
     }
 
+    public static void restoreIfLeaked() {
+        if (swappedEntity == null) {
+            return;
+        }
+        VisorClientImpl.LOGGER.warn("Camera entity swap left open (depth {}), restoring", swapDepth);
+        restoreAll();
+    }
+
     public static void applyCachedCameraEntityPosition(Entity cameraEntity) {
-        if (cameraEntity != null && cameraEntityCached) {
+        if (swappedEntity != null && cameraEntity == swappedEntity) {
             cameraEntityCache.apply(cameraEntity);
         }
     }

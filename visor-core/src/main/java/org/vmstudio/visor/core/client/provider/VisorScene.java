@@ -21,8 +21,8 @@ import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.render.VRShaders;
 import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.compatibility.ShaderCompatHelper;
-//? if >=26.1 {
 import org.vmstudio.visor.core.client.render.camera.VRCameraEntitySwap;
+//? if >=26.1 {
 import org.vmstudio.visor.core.client.render.camera.VRCameraOverlaps;
 //?}
 import org.vmstudio.visor.core.client.render.helpers.RenderStateHelper;
@@ -140,15 +140,16 @@ public class VisorScene implements AtumVRScene {
             McGlState.clearShaderTexture(2);
         }
 
-        //? if >=26.1 {
-        boolean levelPass = context.renderLevel() && MC.level != null && MC.player != null
-                && MC.isGameLoadFinished();
-        if (levelPass) {
-            VRCameraEntitySwap.cacheCameraEntity(MC.getCameraEntity());
-            VRCameraEntitySwap.setupCameraEntityAsVRCamera();
-            VRCameraOverlaps.updateCameraOverlaps();
-        }
+        VRCameraEntitySwap.restoreIfLeaked();
         try {
+            //? if >=26.1 {
+            if (context.renderLevel() && MC.level != null && MC.player != null
+                    && MC.isGameLoadFinished()) {
+                VRCameraEntitySwap.cacheCameraEntity(MC.getCameraEntity());
+                VRCameraEntitySwap.setupCameraEntityAsVRCamera();
+                VRCameraOverlaps.updateCameraOverlaps();
+            }
+            //?}
             McRenderUtils.renderGame(
                     MC.gameRenderer,
                     context.partialTicks(),
@@ -156,18 +157,8 @@ public class VisorScene implements AtumVRScene {
                     context.renderLevel()
             );
         } finally {
-            if (levelPass) {
-                VRCameraEntitySwap.restoreCameraEntity(MC.getCameraEntity());
-            }
+            VRCameraEntitySwap.restoreAll();
         }
-        //?} else {
-        /*McRenderUtils.renderGame(
-                MC.gameRenderer,
-                context.partialTicks(),
-                context.nanoTime(),
-                context.renderLevel()
-        );
-        *///?}
         //render game is outside of VR control. many mods might interfere
         //so, we drain GL errors instead of crash
         RenderStateHelper.drainExternalGLErrors("VR level render");

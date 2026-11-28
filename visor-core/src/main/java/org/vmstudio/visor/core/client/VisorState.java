@@ -20,6 +20,7 @@ import org.vmstudio.visor.core.client.gui.screens.VRInactiveScreen;
 import org.vmstudio.visor.core.client.gui.screens.VRPauseMenuScreen;
 import org.vmstudio.visor.core.client.gui.screens.VRErrorReportScreen;
 import org.vmstudio.visor.core.client.render.VRRenderState;
+import org.vmstudio.visor.core.client.render.camera.VRCameraEntitySwap;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.vmstudio.visor.api.common.utils.LoggerUtils;
 import org.jetbrains.annotations.NotNull;
@@ -246,6 +247,7 @@ public class VisorState implements VisorClientState {
     private static void deactivate() {
         setState(VRStateMode.INITIALIZED);
         VRRenderState.startVanillaPhase();
+        VRCameraEntitySwap.restoreAll();
 
         if (MC.gameRenderer != null) {
             MC.gameRenderer.checkEntityPostEffect(

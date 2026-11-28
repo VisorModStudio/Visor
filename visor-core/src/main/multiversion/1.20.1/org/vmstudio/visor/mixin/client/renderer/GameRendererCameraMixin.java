@@ -114,9 +114,7 @@ public abstract class GameRendererCameraMixin {
     @Inject(at = @At(value = "TAIL"), method = "renderLevel", require = 1)
     public void visor$restoreCamera(CallbackInfo i) {
         if(VRRenderState.getPhase().isNotVanilla()) {
-            VRCameraEntitySwap.restoreCameraEntity(
-                    this.minecraft.getCameraEntity()
-            );
+            VRCameraEntitySwap.restoreCameraEntity();
         }
     }
 
