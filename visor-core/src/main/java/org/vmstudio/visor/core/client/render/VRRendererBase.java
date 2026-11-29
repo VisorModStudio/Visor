@@ -99,6 +99,7 @@ public abstract class VRRendererBase implements VRRenderer {
     protected abstract void setupHiddenArea(MemoryStack stack);
     protected abstract boolean shouldRenderFrame();
     protected abstract void endFrame();
+    public void onEyeRendered() {}
     public abstract Matrix4f getProjectionMatrix(EyeType eyeType, float nearClip, float farClip);
     @Override
     public abstract VisorScene getCurrentScene();

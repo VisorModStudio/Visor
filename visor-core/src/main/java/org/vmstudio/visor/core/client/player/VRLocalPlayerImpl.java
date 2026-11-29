@@ -1,7 +1,7 @@
 package org.vmstudio.visor.core.client.player;
 
 import org.vmstudio.visor.api.compatibility.mcversion.McEntity;
-import org.vmstudio.visor.api.compatibility.mcversion.McPlayerInput;
+import org.vmstudio.visor.api.compatibility.mcversion.McClientInput;
 import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
 import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
 
@@ -433,7 +433,7 @@ public class VRLocalPlayerImpl implements VRLocalPlayer {
         }
 
         if (player.isSprinting()
-                && (McPlayerInput.isJumping(player) || MC.options.keyJump.isDown())
+                && (McClientInput.isShiftPressed(player.input) || MC.options.keyJump.isDown())
                 || player.isFallFlying()
                 || player.isSwimming()
                 && player.zza > 0.0F) {
