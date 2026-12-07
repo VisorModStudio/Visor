@@ -10,6 +10,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import org.vmstudio.visor.api.client.player.VRClientPlayer;
 import org.vmstudio.visor.api.client.player.body.VRBody;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
+import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.player.VRPose;
 import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McLivingEntity;
 import org.vmstudio.visor.core.client.ClientContext;
@@ -128,7 +129,7 @@ public class VRPlayerModelSimple extends PlayerModel {
         float partialTicks = ClientContext.visor != null
                 ? ClientContext.visor.getPartialTicks()
                 : 1.0F;
-        applyVanillaSwingPose(model, player, partialTicks);
+        applyVanillaSwingPose(model, player, vrPlayer, partialTicks);
 
         //? if <1.21.2 {
         /*model.leftSleeve.copyFrom(model.leftArm);
@@ -159,6 +160,7 @@ public class VRPlayerModelSimple extends PlayerModel {
 
     private static void applyVanillaSwingPose(VRPlayerModelSimple model,
                                               AbstractClientPlayer player,
+                                              VRClientPlayer vrPlayer,
                                               float partialTicks) {
         InteractionHand swinging = McLivingEntity.swingingArm(player);
         if (swinging == null || VRItemPoseDefault.isSpearStab(player, swinging)) {
@@ -169,9 +171,7 @@ public class VRPlayerModelSimple extends PlayerModel {
             return;
         }
 
-        HumanoidArm attackArm = (swinging == InteractionHand.MAIN_HAND)
-                ? player.getMainArm()
-                : player.getMainArm().getOpposite();
+        HumanoidArm attackArm = HandType.fromMc(swinging).asHumanoidArm(vrPlayer.isLeftHanded());
 
         float bodyTwist = model.body.yRot;
         model.leftArm.yRot  += bodyTwist;

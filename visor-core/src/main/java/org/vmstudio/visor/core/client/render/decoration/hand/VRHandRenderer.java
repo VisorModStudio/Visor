@@ -474,9 +474,7 @@ public class VRHandRenderer {
                                         float partialTicks
     ) {
         boolean mainHand = hand == InteractionHand.MAIN_HAND;
-        HumanoidArm arm = mainHand
-                ? player.getMainArm()
-                : player.getMainArm().getOpposite();
+        HumanoidArm arm = HandType.fromMc(hand).asHumanoidArm(vrPlayer.isLeftHanded());
         float equipProgress = ((ItemInHandRendererExtension) MC.gameRenderer.firstPersonHandsAndItemsRenderer)
                 .visor$getEquipProgress(hand, partialTicks);
         if (VRItemPoseDefault.isSpearStab(player, hand)) {
@@ -491,7 +489,7 @@ public class VRHandRenderer {
         poseStack.pushPose();
         if (renderArm && !player.isInvisible() && !state.isWithItemOnly()) {
             renderWorldArm(player, vrPlayer, poseStack, buffer, packedLight,
-                    equipProgress, swingProgress, arm);
+                    equipProgress, swingProgress, hand, arm);
         }
 
         if (itemStack.isEmpty() || !state.isWithItem()) {
@@ -567,16 +565,16 @@ public class VRHandRenderer {
                                 /*MultiBufferSource buffer,
                                 *///?}
                                 int packedLight, float equipProgress, float swingProgress,
+                                InteractionHand hand,
                                 HumanoidArm arm
     ) {
-        boolean mainHand = arm != HumanoidArm.LEFT;
-        float handFactor = mainHand ? 1.0F : -1.0F;
+        boolean rightArm = arm == HumanoidArm.RIGHT;
+        float handFactor = rightArm ? 1.0F : -1.0F;
         McGlState.setShaderTexture(0, McAbstractClientPlayer.getSkinTexture(player));
 
         poseStack.pushPose();
 
-        InteractionHand swingHand = mainHand ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
-        if (McLivingEntity.swingingArm(player) == swingHand) {
+        if (McLivingEntity.swingingArm(player) == hand) {
             applySwingPose(swingType, poseStack, arm, swingProgress);
         }
 
@@ -595,7 +593,7 @@ public class VRHandRenderer {
                         slim ? VRBodyRenderer.MODEL_NAME_SLIM : VRBodyRenderer.MODEL_NAME_DEFAULT
                 );
         //? if >=1.21.9 && <26.2 {
-        /*if (mainHand) {
+        /*if (rightArm) {
             bodyRenderer.renderRightHand(poseStack, McFeatureRenderDispatcher.collector(), packedLight,
                     McAbstractClientPlayer.getSkinTexture(player), player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
         } else {
@@ -603,7 +601,7 @@ public class VRHandRenderer {
                     McAbstractClientPlayer.getSkinTexture(player), player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
         }
         *///?} elif >=1.21.2 {
-        if (mainHand) {
+        if (rightArm) {
             bodyRenderer.renderRightHand(poseStack, buffer, packedLight, McAbstractClientPlayer.getSkinTexture(player),
                     player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
         } else {
@@ -611,7 +609,7 @@ public class VRHandRenderer {
                     player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
         }
         //?} else {
-        /*if (mainHand) {
+        /*if (rightArm) {
             bodyRenderer.renderRightHand(poseStack, buffer, packedLight, player);
         } else {
             bodyRenderer.renderLeftHand(poseStack, buffer, packedLight, player);
