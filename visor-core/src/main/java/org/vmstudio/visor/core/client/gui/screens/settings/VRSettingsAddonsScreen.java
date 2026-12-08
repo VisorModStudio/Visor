@@ -1,6 +1,8 @@
 package org.vmstudio.visor.core.client.gui.screens.settings;
 
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
 import com.mojang.blaze3d.platform.InputConstants;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
@@ -11,10 +13,9 @@ import net.minecraft.client.input.MouseButtonEvent;
 //?}
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McObjectSelectionList;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.types.McObjectSelectionList;
 import net.minecraft.client.gui.screens.Screen;
 import org.vmstudio.visor.api.compatibility.mcversion.gui.McScreen;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -93,14 +94,14 @@ public class VRSettingsAddonsScreen extends McScreen {
                     )
             );
         }
-        list.setRenderBackground(false);
+        list.mcSetRenderBackground(false);
         McGuiUtils.setRenderTopAndBottom(list, false);
         this.addWidget(this.list);
 
         //Back button
         this.addRenderableWidget(
                 Button.builder(Component.translatable("gui.back"), btn -> {
-                            McVersionClientUtils.setScreen(this.previousScreen);
+                            McMinecraftClient.setScreen(this.previousScreen);
                         })
                         .bounds(this.width / 2 - 100, this.height - 27, 200, 20)
                         .build()
@@ -108,22 +109,22 @@ public class VRSettingsAddonsScreen extends McScreen {
     }
 
     @Override
-    protected boolean onKeyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean mcKeyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == InputConstants.KEY_ESCAPE) {
             ClientContext.settingsManager.saveOptions();
-            McVersionClientUtils.setScreen(this.previousScreen);
+            McMinecraftClient.setScreen(this.previousScreen);
             return true;
         }
-        return super.onKeyPressed(keyCode, scanCode, modifiers);
+        return super.mcKeyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
-    protected void renderContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    protected void mcRenderContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
         McGuiUtils.render(this.list, guiGraphics, mouseX, mouseY, partialTicks);
 
-        McGuiUtils.drawCenteredString(guiGraphics, this.font, this.title, this.width / 2, 15, 0xFFFFFF);
+        McGuiGraphics.drawCenteredString(guiGraphics, this.font, this.title, this.width / 2, 15, 0xFFFFFF);
 
-        super.renderContents(guiGraphics, mouseX, mouseY, partialTicks);
+        super.mcRenderContents(guiGraphics, mouseX, mouseY, partialTicks);
     }
 
 
@@ -137,7 +138,7 @@ public class VRSettingsAddonsScreen extends McScreen {
         }
 
         @Override
-        protected int scrollbarX() {
+        protected int mcScrollbarX() {
             return this.width - 6;
         }
 
@@ -147,13 +148,13 @@ public class VRSettingsAddonsScreen extends McScreen {
         }
 
         @Override
-        protected void renderContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        protected void mcRenderContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
             guiGraphics.fill(
-                    listLeft(), listTop(),
-                    listRight(), listBottom(),
+                    mcListLeft(), mcListTop(),
+                    mcListRight(), mcListBottom(),
                     AtumColor.BLACK.withAlpha(0.5f).asInt()
             );
-            renderDefault(guiGraphics, mouseX, mouseY, partialTick);
+            mcRenderDefault(guiGraphics, mouseX, mouseY, partialTick);
         }
     }
 
@@ -174,7 +175,7 @@ public class VRSettingsAddonsScreen extends McScreen {
 
             this.leftButton = Button.builder(
                             left.getAddonName().copy().append("..."),
-                            b -> McVersionClientUtils.setScreen(leftScreen)
+                            b -> McMinecraftClient.setScreen(leftScreen)
                     )
                     .bounds(0, 0, buttonWidth, buttonH)
                     .build();
@@ -182,7 +183,7 @@ public class VRSettingsAddonsScreen extends McScreen {
             if (right != null) {
                 this.rightButton = Button.builder(
                                 right.getAddonName().copy().append("..."),
-                                b -> McVersionClientUtils.setScreen(rightScreen)
+                                b -> McMinecraftClient.setScreen(rightScreen)
                         )
                         .bounds(0, 0, buttonWidth, buttonH)
                         .build();

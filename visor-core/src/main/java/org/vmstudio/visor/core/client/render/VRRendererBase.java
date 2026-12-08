@@ -8,8 +8,9 @@ import me.phoenixra.atumvr.api.utils.GLUtils;
 import org.vmstudio.visor.api.client.gui.overlays.framework.VROverlayScreen;
 import org.vmstudio.visor.api.client.render.VRRenderPass;
 import org.vmstudio.visor.api.client.render.VRRenderer;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
 import org.vmstudio.visor.core.client.render.context.RenderContext;
 import org.vmstudio.visor.core.client.render.helpers.MirrorHelper;
 import org.vmstudio.visor.core.client.render.helpers.RenderStateHelper;
@@ -29,8 +30,7 @@ import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.vmstudio.visor.api.client.settings.enums.MirrorMode;
 import org.vmstudio.visor.api.common.utils.LoggerUtils;
 import net.minecraft.client.Minecraft;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McFeatureRenderer;
+import org.vmstudio.visor.api.compatibility.mcversion.render.McFeatureRenderDispatcher;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.lwjgl.system.MemoryStack;
@@ -40,6 +40,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.vmstudio.visor.core.client.ClientContext;
+import org.vmstudio.visor.api.compatibility.mcversion.render.device.McGpuDevice;
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
 public abstract class VRRendererBase implements VRRenderer {
@@ -174,8 +175,8 @@ public abstract class VRRendererBase implements VRRenderer {
     public void updateState() throws Throwable {
 
         //Window context changed
-        if (McVersionClientUtils.windowHandle() != this.lastWindow) {
-            this.lastWindow = McVersionClientUtils.windowHandle();
+        if (McMinecraftClient.windowHandle() != this.lastWindow) {
+            this.lastWindow = McMinecraftClient.windowHandle();
             this.prepareReinit("window recreated");
         }
 
@@ -278,8 +279,8 @@ public abstract class VRRendererBase implements VRRenderer {
             System.exit(-1);
         }
 
-        if (McVersionClientUtils.screen() != null) {
-            McVersionClientUtils.resizeDisplay(minecraft);
+        if (McMinecraftClient.screen() != null) {
+            McMinecraftClient.resizeDisplay(minecraft);
         }
 
         var windowModif = (WindowExtension) (Object) minecraft.getWindow();
@@ -337,7 +338,7 @@ public abstract class VRRendererBase implements VRRenderer {
             );
         }
 
-        McVersionClientUtils.resizeDisplay(Minecraft.getInstance());
+        McMinecraftClient.resizeDisplay(Minecraft.getInstance());
     }
 
 
@@ -375,13 +376,13 @@ public abstract class VRRendererBase implements VRRenderer {
     private void updateRenderScale() {
         this.appliedRenderScaleFactor = VRClientSettings.getRenderScaleFactor();
         this.pendingRenderScaleFactor = this.appliedRenderScaleFactor;
-        float maxScale = (float) McGlState.maxSupportedTextureSize()
+        float maxScale = (float) McGpuDevice.maxSupportedTextureSize()
                 / Math.max(getResolutionWidth(), getResolutionHeight());
         this.renderScale = Math.min((float) Math.sqrt(Math.max(this.appliedRenderScaleFactor, 0.1F)), maxScale);
     }
 
     private int scaledEyeSize(int size) {
-        return Math.min(McGlState.maxSupportedTextureSize(), (int) Math.ceil(size * this.renderScale));
+        return Math.min(McGpuDevice.maxSupportedTextureSize(), (int) Math.ceil(size * this.renderScale));
     }
 
 
@@ -444,7 +445,7 @@ public abstract class VRRendererBase implements VRRenderer {
             guiTarget.destroy();
             guiTarget = null;
         }
-        McFeatureRenderer.close();
+        McFeatureRenderDispatcher.close();
     }
 
 
@@ -459,7 +460,7 @@ public abstract class VRRendererBase implements VRRenderer {
         //? if >=26.3 {
         return 0L;
         //?} else {
-        /*return McVersionClientUtils.windowHandle();
+        /*return McMinecraftClient.windowHandle();
         *///?}
     }
 

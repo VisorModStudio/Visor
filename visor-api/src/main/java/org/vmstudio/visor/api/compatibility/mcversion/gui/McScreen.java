@@ -4,8 +4,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Renderable;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.network.chat.Component;
+import org.vmstudio.visor.api.compatibility.mcversion.framework.Adapter;
 //? if >=1.21.9 {
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -13,26 +17,59 @@ import net.minecraft.client.input.MouseButtonEvent;
 //?}
 
 /**
- * Cross-mc-version adapter for Screen.
+ * Cross-version adapter for [Screen]
  */
+@Adapter
 @Environment(EnvType.CLIENT)
 public abstract class McScreen extends Screen {
 
     protected McScreen(Component title) {
         super(title);
-        // vanilla fills them only in init() before 1.21.11, which makes them final and fills them here
         //? if <1.21.11 {
         /*this.minecraft = Minecraft.getInstance();
         this.font = minecraft.font;
         *///?}
     }
 
+    // ------- CROSS-VERSION STATICS -------
 
-    // ------- STABLE API -------
+    public static void initScreen(Screen screen, int width, int height) {
+        //? if >=1.21.11 {
+        screen.init(width, height);
+        //?} else {
+        /*screen.init(Minecraft.getInstance(), width, height);
+         *///?}
+    }
 
-    protected void renderScreenBackground(GuiGraphicsExtractor guiGraphics,
-                                          int mouseX, int mouseY,
-                                          float partialTick) {
+    public static void renderScreenWithTooltip(Screen screen, GuiGraphicsExtractor guiGraphics,
+                                         int mouseX, int mouseY, float partialTick) {
+        //? if >=26.1 {
+        screen.extractRenderStateWithTooltipAndSubtitles(guiGraphics, mouseX, mouseY, partialTick);
+        //?} elif >=1.21.9 {
+        /*screen.renderWithTooltipAndSubtitles(guiGraphics, mouseX, mouseY, partialTick);
+         *///?} else {
+        /*screen.renderWithTooltip(guiGraphics, mouseX, mouseY, partialTick);
+         *///?}
+    }
+
+    public static void setTooltipForNextRenderPass(Screen screen, GuiGraphicsExtractor guiGraphics,
+                                                   Tooltip tooltip, ClientTooltipPositioner positioner,
+                                                   int mouseX, int mouseY, boolean focused) {
+        //? if >=1.21.6 {
+        guiGraphics.setTooltipForNextFrame(
+                screen.getFont(), tooltip.toCharSequence(Minecraft.getInstance()),
+                positioner, mouseX, mouseY, focused
+        );
+        //?} else {
+        /*screen.setTooltipForNextRenderPass(tooltip, positioner, focused);
+         *///?}
+    }
+
+    // ------- CROSS-VERSION HOOKS -------
+
+    protected void mcRenderBackground(GuiGraphicsExtractor guiGraphics,
+                                      int mouseX, int mouseY,
+                                      float partialTick) {
         //? if >=26.1 {
         super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
         //?} elif >=1.20.2 {
@@ -42,9 +79,9 @@ public abstract class McScreen extends Screen {
         *///?}
     }
 
-    protected void renderContents(GuiGraphicsExtractor guiGraphics,
-                                  int mouseX, int mouseY,
-                                  float partialTick) {
+    protected void mcRenderContents(GuiGraphicsExtractor guiGraphics,
+                                    int mouseX, int mouseY,
+                                    float partialTick) {
         //? if >=26.1 {
         super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
         //?} else {
@@ -52,32 +89,32 @@ public abstract class McScreen extends Screen {
         *///?}
     }
 
-    protected boolean onMouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mcMouseClicked(double mouseX, double mouseY, int button, int modifiers, boolean doubleClick) {
         //? if >=1.21.9 {
-        return super.mouseClicked(McGuiUtils.mouseButtonEvent(mouseX, mouseY, button), false);
+        return super.mouseClicked(McGuiInput.mouseButtonEvent(mouseX, mouseY, button, modifiers), doubleClick);
         //?} else {
         /*return super.mouseClicked(mouseX, mouseY, button);
         *///?}
     }
 
-    protected boolean onMouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mcMouseReleased(double mouseX, double mouseY, int button, int modifiers) {
         //? if >=1.21.9 {
-        return super.mouseReleased(McGuiUtils.mouseButtonEvent(mouseX, mouseY, button));
+        return super.mouseReleased(McGuiInput.mouseButtonEvent(mouseX, mouseY, button, modifiers));
         //?} else {
         /*return super.mouseReleased(mouseX, mouseY, button);
         *///?}
     }
 
-    protected boolean onMouseDragged(double mouseX, double mouseY, int button,
-                                     double dragX, double dragY) {
+    public boolean mcMouseDragged(double mouseX, double mouseY, int button, int modifiers,
+                                  double dragX, double dragY) {
         //? if >=1.21.9 {
-        return super.mouseDragged(McGuiUtils.mouseButtonEvent(mouseX, mouseY, button), dragX, dragY);
+        return super.mouseDragged(McGuiInput.mouseButtonEvent(mouseX, mouseY, button, modifiers), dragX, dragY);
         //?} else {
         /*return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
         *///?}
     }
 
-    protected boolean onMouseScrolled(double mouseX, double mouseY, double verticalAmount) {
+    public boolean mcMouseScrolled(double mouseX, double mouseY, double verticalAmount) {
         //? if >=1.20.2 {
         return super.mouseScrolled(mouseX, mouseY, 0, verticalAmount);
         //?} else {
@@ -85,7 +122,11 @@ public abstract class McScreen extends Screen {
         *///?}
     }
 
-    protected boolean onKeyPressed(int keyCode, int scanCode, int modifiers) {
+    public void mcMouseMoved(double mouseX, double mouseY) {
+        super.mouseMoved(mouseX, mouseY);
+    }
+
+    public boolean mcKeyPressed(int keyCode, int scanCode, int modifiers) {
         //? if >=1.21.9 {
         return super.keyPressed(new KeyEvent(keyCode, scanCode, modifiers));
         //?} else {
@@ -93,7 +134,7 @@ public abstract class McScreen extends Screen {
         *///?}
     }
 
-    protected boolean onKeyReleased(int keyCode, int scanCode, int modifiers) {
+    public boolean mcKeyReleased(int keyCode, int scanCode, int modifiers) {
         //? if >=1.21.9 {
         return super.keyReleased(new KeyEvent(keyCode, scanCode, modifiers));
         //?} else {
@@ -101,9 +142,9 @@ public abstract class McScreen extends Screen {
         *///?}
     }
 
-    protected boolean onCharTyped(char chr, int modifiers) {
+    public boolean mcCharTyped(char chr, int modifiers) {
         //? if >=1.21.9 {
-        return super.charTyped(McGuiUtils.characterEvent(chr, modifiers));
+        return super.charTyped(McGuiInput.characterEvent(chr, modifiers));
         //?} else {
         /*return super.charTyped(chr, modifiers);
         *///?}
@@ -114,47 +155,48 @@ public abstract class McScreen extends Screen {
 
     //? if <1.21.9 {
     /*@Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        return onMouseClicked(mouseX, mouseY, button);
+    public final boolean mouseClicked(double mouseX, double mouseY, int button) {
+        return McGuiInput.trackDoubleClick(this, button, doubleClick ->
+                mcMouseClicked(mouseX, mouseY, button, McGuiInput.currentModifiers(), doubleClick));
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        return onMouseReleased(mouseX, mouseY, button);
+    public final boolean mouseReleased(double mouseX, double mouseY, int button) {
+        return mcMouseReleased(mouseX, mouseY, button, McGuiInput.currentModifiers());
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button,
-                                double dragX, double dragY) {
-        return onMouseDragged(mouseX, mouseY, button, dragX, dragY);
+    public final boolean mouseDragged(double mouseX, double mouseY, int button,
+                                      double dragX, double dragY) {
+        return mcMouseDragged(mouseX, mouseY, button, McGuiInput.currentModifiers(), dragX, dragY);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return onKeyPressed(keyCode, scanCode, modifiers);
+    public final boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        return mcKeyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
-    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        return onKeyReleased(keyCode, scanCode, modifiers);
+    public final boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+        return mcKeyReleased(keyCode, scanCode, modifiers);
     }
 
     @Override
-    public boolean charTyped(char chr, int modifiers) {
-        return onCharTyped(chr, modifiers);
+    public final boolean charTyped(char chr, int modifiers) {
+        return mcCharTyped(chr, modifiers);
     }
     *///?}
 
     //? if <1.20.2 {
     /*@Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double verticalAmount) {
-        return onMouseScrolled(mouseX, mouseY, verticalAmount);
+    public final boolean mouseScrolled(double mouseX, double mouseY, double verticalAmount) {
+        return mcMouseScrolled(mouseX, mouseY, verticalAmount);
     }
     *///?}
 
     //? if >=1.20.2 && <1.21.9 {
-    /*// vanilla render() draws the background itself there, but the adapter already did
-    private boolean contentsPass;
+    
+    /*private boolean contentsPass;
     *///?}
 
     @Override
@@ -164,84 +206,88 @@ public abstract class McScreen extends Screen {
     /*public final void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
     *///?}
         //? if <1.20.2 {
-        /*renderScreenBackground(guiGraphics, mouseX, mouseY, partialTick);
-        renderContents(guiGraphics, mouseX, mouseY, partialTick);
+        /*mcRenderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        mcRenderContents(guiGraphics, mouseX, mouseY, partialTick);
         *///?} elif <1.21.9 {
-        /*renderScreenBackground(guiGraphics, mouseX, mouseY, partialTick);
+        /*mcRenderBackground(guiGraphics, mouseX, mouseY, partialTick);
         contentsPass = true;
         try {
-            renderContents(guiGraphics, mouseX, mouseY, partialTick);
+            mcRenderContents(guiGraphics, mouseX, mouseY, partialTick);
         } finally {
             contentsPass = false;
         }
         *///?} else {
-        renderContents(guiGraphics, mouseX, mouseY, partialTick);
+        mcRenderContents(guiGraphics, mouseX, mouseY, partialTick);
         //?}
     }
 
     //? if <1.20.2 {
     /*@Override
     public final void renderBackground(GuiGraphics guiGraphics) {
-        renderScreenBackground(guiGraphics, 0, 0, 0);
+        mcRenderBackground(guiGraphics, 0, 0, 0);
     }
     *///?} elif <1.21.9 {
     /*@Override
     public final void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (!contentsPass) {
-            renderScreenBackground(guiGraphics, mouseX, mouseY, partialTick);
+            mcRenderBackground(guiGraphics, mouseX, mouseY, partialTick);
         }
     }
     *///?} elif <26.1 {
     /*@Override
     public final void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        renderScreenBackground(guiGraphics, mouseX, mouseY, partialTick);
+        mcRenderBackground(guiGraphics, mouseX, mouseY, partialTick);
     }
     *///?} else {
     @Override
     public final void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        renderScreenBackground(guiGraphics, mouseX, mouseY, partialTick);
+        mcRenderBackground(guiGraphics, mouseX, mouseY, partialTick);
     }
     //?}
+
+    @Override
+    public final void mouseMoved(double mouseX, double mouseY) {
+        mcMouseMoved(mouseX, mouseY);
+    }
 
     //? if >=1.20.2 {
     @Override
     public final boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        return onMouseScrolled(mouseX, mouseY, scrollY);
+        return mcMouseScrolled(mouseX, mouseY, scrollY);
     }
     //?}
 
     //? if >=1.21.9 {
     @Override
     public final boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        return onMouseClicked(event.x(), event.y(), event.button());
+        return mcMouseClicked(event.x(), event.y(), event.button(), event.modifiers(), doubleClick);
     }
 
     @Override
     public final boolean mouseReleased(MouseButtonEvent event) {
-        return onMouseReleased(event.x(), event.y(), event.button());
+        return mcMouseReleased(event.x(), event.y(), event.button(), event.modifiers());
     }
 
     @Override
     public final boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
-        return onMouseDragged(event.x(), event.y(), event.button(), dragX, dragY);
+        return mcMouseDragged(event.x(), event.y(), event.button(), event.modifiers(), dragX, dragY);
     }
 
     @Override
     public final boolean keyPressed(KeyEvent event) {
-        return onKeyPressed(event.key(), event.keycode(), event.modifiers());
+        return mcKeyPressed(event.key(), event.keycode(), event.modifiers());
     }
 
     @Override
     public final boolean keyReleased(KeyEvent event) {
-        return onKeyReleased(event.key(), event.keycode(), event.modifiers());
+        return mcKeyReleased(event.key(), event.keycode(), event.modifiers());
     }
 
-    // older vanilla delivered supplementary code points as surrogate pairs
     @Override
     public final boolean charTyped(CharacterEvent event) {
         boolean handled = false;
         for (char chr : Character.toChars(event.codepoint())) {
-            handled |= onCharTyped(chr, McGuiUtils.modifiers(event));
+            handled |= mcCharTyped(chr, McGuiInput.modifiers(event));
         }
         return handled;
     }

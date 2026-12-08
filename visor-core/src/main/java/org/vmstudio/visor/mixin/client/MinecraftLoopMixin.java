@@ -3,15 +3,15 @@ package org.vmstudio.visor.mixin.client;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.mojang.blaze3d.platform.Window;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.player.VRAimPicker;
 import org.vmstudio.visor.core.client.tasks.types.movement.TaskTeleport;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McModelViewStack;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderTarget;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McModelViewStack;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.mcversion.McDeltaTracker;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.render.VRRenderState;
@@ -34,8 +34,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.util.function.Consumer;
 
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
@@ -135,7 +133,7 @@ public abstract class MinecraftLoopMixin implements MinecraftExtension {
             ClientContext.visor
                     .preRenderVR(
                             new PreRenderContext(
-                                    McVersionClientUtils.profiler(), tick,
+                                    McMinecraftClient.profiler(), tick,
                                     visor$getPartialTicks()
                             )
                     );
@@ -234,7 +232,7 @@ public abstract class MinecraftLoopMixin implements MinecraftExtension {
             ClientContext.visor
                     .renderVR(
                             new RenderContext(
-                                    McVersionClientUtils.profiler(),
+                                    McMinecraftClient.profiler(),
                                     renderLevel,
                                     nanoTime,
                                     visor$getPartialTicks()
@@ -288,7 +286,7 @@ public abstract class MinecraftLoopMixin implements MinecraftExtension {
         if (renderLevel && MC.level != null && MC.player != null && MC.isGameLoadFinished()) {
             original.call(instance, partialTick);
 
-            if (McVersionClientUtils.screen() == null) {
+            if (McMinecraftClient.screen() == null) {
                 TaskTeleport.updateTeleportDestination(MC.player);
             }
         }
@@ -313,6 +311,6 @@ public abstract class MinecraftLoopMixin implements MinecraftExtension {
 
     @Override
     public float visor$getPartialTicks() {
-        return McRenderUtils.partialTick();
+        return McDeltaTracker.partialTick();
     }
 }

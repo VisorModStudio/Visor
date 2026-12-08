@@ -1,6 +1,6 @@
 package org.vmstudio.visor.core.client.gui.screens.settings.categories.controls;
 
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiInput;
 import me.phoenixra.atumvr.api.input.action.VRActionIdentifier;
 import me.phoenixra.atumvr.api.input.profile.VRInteractionProfileType;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;
@@ -391,7 +391,7 @@ public class VRSettingsConfirmCrossBinding extends VROptionsSet {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        McGuiUtils.mouseScrolled(destinationList, mouseX, mouseY, delta);
+        McGuiInput.mouseScrolled(destinationList, mouseX, mouseY, delta);
         return super.mouseScrolled(mouseX, mouseY, delta);
     }
 }

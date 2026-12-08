@@ -3,11 +3,10 @@ package org.vmstudio.visor.core.client.gui.screens;
 import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import lombok.Setter;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.api.compatibility.mcversion.gui.McScreen;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
 import net.minecraft.network.chat.Component;
 import org.vmstudio.visor.api.client.input.InputHelper;
 import org.vmstudio.visor.core.client.ClientContext;
@@ -364,7 +363,7 @@ public class VRKeyboardScreen extends McScreen {
 
     private boolean canTypeText() {
         return overlayKeyboard.getAttachedTo() != null
-                || McVersionClientUtils.screen() != null;
+                || McMinecraftClient.screen() != null;
     }
 
     private void pressModifiers(int modifiers) {
@@ -380,14 +379,14 @@ public class VRKeyboardScreen extends McScreen {
     }
 
     @Override
-    protected void renderScreenBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void mcRenderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
 
     }
 
     @Override
-    protected boolean onMouseReleased(double d, double e, int i) {
+    public boolean mcMouseReleased(double d, double e, int i, int modifiers) {
         clearPress();
-        return super.onMouseReleased(d, e, i);
+        return super.mcMouseReleased(d, e, i, modifiers);
     }
 
     public void clearPress() {

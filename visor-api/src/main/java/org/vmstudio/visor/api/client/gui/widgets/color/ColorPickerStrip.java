@@ -4,7 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.vmstudio.visor.api.client.gui.helpers.ColorsHelper;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McWidget;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.McWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -45,9 +45,9 @@ public class ColorPickerStrip extends McWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphicsExtractor guiGraphics,
-                                int mouseX, int mouseY,
-                                float partialTick) {
+    protected void mcRenderWidget(GuiGraphicsExtractor guiGraphics,
+                                  int mouseX, int mouseY,
+                                  float partialTick) {
         int x = getX();
         int y = getY();
         int width = getWidth();
@@ -129,12 +129,12 @@ public class ColorPickerStrip extends McWidget {
     }
 
     @Override
-    public void onClick(double mouseX, double mouseY) {
+    public void mcClicked(double mouseX, double mouseY) {
         selectFromMouse(mouseX, mouseY);
     }
 
     @Override
-    protected void onDrag(double mouseX, double mouseY, double dragX, double dragY) {
+    protected void mcDragged(double mouseX, double mouseY, double dragX, double dragY) {
         selectFromMouse(mouseX, mouseY);
     }
 

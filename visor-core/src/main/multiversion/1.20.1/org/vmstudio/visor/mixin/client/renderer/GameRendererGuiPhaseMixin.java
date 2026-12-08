@@ -4,7 +4,7 @@ package org.vmstudio.visor.mixin.client.renderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 //? if >=26.1 {
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 //?}
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.render.VRRenderState;
@@ -55,7 +55,7 @@ public abstract class GameRendererGuiPhaseMixin implements GameRendererExtension
 
         info.cancel();
         //? if >=26.1 {
-        McVersionClientUtils.profiler().pop();
+        McMinecraftClient.profiler().pop();
         //?}
 
         // the cancel lands before the tail of render(), where 1.21.9 ends the submit and feature frames

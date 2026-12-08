@@ -1,7 +1,5 @@
 package org.vmstudio.visor.mixin.client.player;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
-
 import net.minecraft.util.Mth;
 import org.vmstudio.visor.api.client.input.HapticFeedback;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -12,6 +10,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
 import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.network.toserver.TeleportMovePayloadToServer;
+import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McLivingEntity;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.network.ClientNetworking;
@@ -218,7 +217,7 @@ public abstract class LocalPlayerMixin extends Common_PlayerMixin implements Loc
             boolean smartBlocked = visor$isApproachingInteractable(this.getDeltaMovement());
             this.visor$stepUpRaised = this.getBlockJumpFactor() == 1.0F
                     && !smartBlocked;
-            McVersionUtils.setStepHeight(
+            McLivingEntity.setStepHeight(
                     (LocalPlayer) (Object) this,
                     this.visor$stepUpRaised
                             ? 1.0F : 0.6F
@@ -250,7 +249,7 @@ public abstract class LocalPlayerMixin extends Common_PlayerMixin implements Loc
     private void visor$releaseWalkUp() {
         if (this.visor$stepUpRaised) {
             // 0.6F is from LivingEntity's constructor
-            McVersionUtils.setStepHeight((LocalPlayer) (Object) this, 0.6F);
+            McLivingEntity.setStepHeight((LocalPlayer) (Object) this, 0.6F);
             this.visor$stepUpRaised = false;
         }
     }

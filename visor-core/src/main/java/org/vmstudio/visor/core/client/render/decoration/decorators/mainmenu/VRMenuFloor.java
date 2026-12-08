@@ -1,15 +1,16 @@
 package org.vmstudio.visor.core.client.render.decoration.decorators.mainmenu;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McShaders;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McVertexBuilder;
+import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McDrawInputs;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McShaders;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
 
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Vector2f;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
 import org.vmstudio.visor.core.client.utils.ClientUtils;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 
@@ -18,7 +19,11 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
  */
 public final class VRMenuFloor {
     private static final Identifier floorTexture =
-            McVersionUtils.newResourceLoc(VRClientSettings.getMainMenuFloor());
+            McIdentifier.create(VRClientSettings.getMainMenuFloor());
+    private static final McRenderPipeline PIPELINE = McRenderPipeline.builder(McShaders.Core.POSITION_TEX_COLOR,
+                    DefaultVertexFormat.POSITION_TEX_COLOR, PrimitiveTopology.QUADS)
+            .withDefaultBlend()
+            .build();
 
     private VRMenuFloor() {
     }
@@ -32,13 +37,11 @@ public final class VRMenuFloor {
             float length = area.y + i * 2;
 
             poseStack.pushPose();
-            McShaders.use(McShaders.Core.POSITION_TEX_COLOR);
-            McGlState.setShaderTexture(0, floorTexture);
 
             int r = 128, g = 128, b = 128;
 
             Matrix4f matrix4f = poseStack.last().pose();
-            bufferbuilder.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            bufferbuilder.begin(PIPELINE);
             poseStack.translate(-width / 2.0F, 0.0F, -length / 2.0F);
 
             final int repeat = 4;
@@ -60,7 +63,7 @@ public final class VRMenuFloor {
                     .uv(repeat * width, 0)
                     .color(r, g, b, 255).endVertex();
 
-            bufferbuilder.draw();
+            bufferbuilder.draw(new McDrawInputs().texture(0, floorTexture));
 
             poseStack.popPose();
         }

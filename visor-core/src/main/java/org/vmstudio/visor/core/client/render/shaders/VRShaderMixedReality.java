@@ -5,15 +5,17 @@ import com.mojang.blaze3d.vertex.*;
 import lombok.Getter;
 import me.phoenixra.atumvr.api.enums.EyeType;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderTarget;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McShaderProgram;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McShaderProgram;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.extensions.client.WindowExtension;
 import org.vmstudio.visor.extensions.client.render.GameRendererExtension;
 import org.vmstudio.visor.core.client.render.helpers.MirrorHelper;
 import org.vmstudio.visor.core.client.render.helpers.RenderShaderHelper;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
+import org.vmstudio.visor.api.compatibility.mcversion.render.device.McGlStateManager;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -22,17 +24,24 @@ import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 public class VRShaderMixedReality implements VRShader{
     @Getter
     private McShaderProgram handle;
+    private McRenderPipeline pipeline;
 
 
     @Override
     public void init() throws Exception {
         handle = McShaderProgram.core("vr_mixed_reality", DefaultVertexFormat.POSITION_TEX, true);
+        pipeline = McRenderPipeline.builder(handle, PrimitiveTopology.TRIANGLE_STRIP)
+                .withoutDepthTest()
+                .withDepthWrite(false)
+                .withCull(false)
+                .withOwnMatrices()
+                .build();
     }
 
 
     public void drawMirror(){
         var mcWindow = ((WindowExtension) (Object) MC.getWindow());
-        McGlState.viewport(0, 0,
+        McGlStateManager.viewport(0, 0,
                 mcWindow.visor$mcScreenWidth(),
                 mcWindow.visor$mcScreenHeight()
         );
@@ -87,9 +96,7 @@ public class VRShaderMixedReality implements VRShader{
 
 
         // --- Render ---
-        handle.apply();
-        RenderShaderHelper.renderFullscreenQuad(handle.vertexFormat());
-        handle.clear();
+        RenderShaderHelper.renderFullscreenQuad(pipeline);
 
         if (asGrid2x2) {
             RenderTarget source;

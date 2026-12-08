@@ -1,5 +1,6 @@
 package org.vmstudio.visor.core.client.gui.overlays.builtin.settings.widgets.identity;
 
+import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
 import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
 import lombok.Getter;
 import lombok.Setter;
@@ -10,7 +11,6 @@ import org.vmstudio.visor.api.client.gui.widgets.EditBoxImaged;
 import org.vmstudio.visor.api.client.gui.widgets.info.WidgetInfoEditBox;
 import org.vmstudio.visor.api.client.gui.widgets.sets.WidgetSet;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.settings.VROverlaySettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -160,7 +160,7 @@ public class SetupIconWidgetSet implements WidgetSet {
                 return;
             }
 
-            var resourceLoc = McVersionUtils.newResourceLoc(path);
+            var resourceLoc = McIdentifier.create(path);
 
 
             var resource = resourceManager.getResource(resourceLoc);

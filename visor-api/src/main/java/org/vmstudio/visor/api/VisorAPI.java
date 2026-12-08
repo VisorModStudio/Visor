@@ -12,19 +12,17 @@ import org.vmstudio.visor.api.common.addon.component.ComponentIds;
 import org.vmstudio.visor.api.common.eventbus.VREventBus;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.vmstudio.visor.api.common.player.VRPlayer;
 import org.vmstudio.visor.api.common.player.VisorPlayer;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
 import org.vmstudio.visor.api.server.player.VRServerPlayer;
 import org.vmstudio.visor.api.server.player.VisorServerPlayer;
 
 import java.nio.file.Path;
 import java.util.*;
-import java.util.function.Function;
 
 
 /**
@@ -43,7 +41,7 @@ public interface VisorAPI {
 
     /**Visor mod icon**/
     GuiTexture NOD_ICON = new GuiTexture(
-            McVersionUtils.newResourceLoc(VisorAPI.MOD_ID, "icon.png")
+            McIdentifier.create(VisorAPI.MOD_ID, "icon.png")
     );
 
     /**

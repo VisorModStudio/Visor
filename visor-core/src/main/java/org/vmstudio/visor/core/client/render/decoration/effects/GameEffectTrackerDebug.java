@@ -1,8 +1,8 @@
 package org.vmstudio.visor.core.client.render.decoration.effects;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McShaders;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McVertexBuilder;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McShaders;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
@@ -52,6 +52,12 @@ public class GameEffectTrackerDebug extends VRGameEffect {
     private static final Vector3fc AXIS_Y = new Vector3f(0f, 1f, 0f);
     private static final Vector3fc AXIS_Z = new Vector3f(0f, 0f, 1f);
 
+    private static final McRenderPipeline PIPELINE = McRenderPipeline.builder(McShaders.Core.POSITION_COLOR,
+                    DefaultVertexFormat.POSITION_COLOR_NORMAL, PrimitiveTopology.QUADS)
+            .withDefaultBlend()
+            .withoutDepthTest()
+            .withCull(false)
+            .build();
 
     private static final EnumMap<VRBodyPartType, VRBodyPartType> BONE_PARENTS =
             new EnumMap<>(VRBodyPartType.class);
@@ -85,6 +91,7 @@ public class GameEffectTrackerDebug extends VRGameEffect {
         super(owner);
     }
 
+
     @Override
     public void render(@NotNull VRRenderPass renderPass,
                        @NotNull PoseStack poseStack,
@@ -108,21 +115,13 @@ public class GameEffectTrackerDebug extends VRGameEffect {
 
         Vec3 camPos = new Vec3((Vector3f) RenderPoseHelper.getCameraPosition(renderPass, renderPose));
 
-        // --- GL setup ---
-        McGlState.enableBlend();
-        McGlState.defaultBlendFunc();
-        McGlState.disableCull();
-        McGlState.disableDepthTest();
-        McShaders.use(McShaders.Core.POSITION_COLOR);
-
         // --- Pose setup ---
         poseStack.pushPose();
         poseStack.setIdentity();
         RenderPoseHelper.applyCameraOrientation(renderPass, poseStack);
         Matrix4f pose = poseStack.last().pose();
 
-        McVertexBuilder builder = McVertexBuilder.get();
-        builder.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_COLOR_NORMAL);
+        McVertexBuilder builder = McVertexBuilder.get().begin(PIPELINE);
 
         for (var entry : active.entrySet()) {
             VRPose ancestor = findActiveAncestor(entry.getKey(), active);
@@ -142,10 +141,6 @@ public class GameEffectTrackerDebug extends VRGameEffect {
         builder.draw();
 
         poseStack.popPose();
-
-        // --- Restore GL ---
-        McGlState.enableDepthTest();
-        McGlState.enableCull();
     }
 
     private void updateAnchor(Vec3 hmdPos, float yaw) {

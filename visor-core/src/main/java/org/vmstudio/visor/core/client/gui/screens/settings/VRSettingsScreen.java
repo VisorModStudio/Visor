@@ -10,7 +10,9 @@ import org.vmstudio.visor.api.client.gui.helpers.GuiScaleHelper;
 import org.vmstudio.visor.api.client.gui.overlays.options.OptionTextures;
 import org.vmstudio.visor.api.client.gui.widgets.ButtonImaged;
 import org.vmstudio.visor.api.client.gui.widgets.info.WidgetInfoButtonImaged;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.mcversion.util.McClientUtils;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.settings.VROverlaySettings;
@@ -18,7 +20,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import org.vmstudio.visor.api.compatibility.mcversion.gui.McScreen;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -33,14 +34,14 @@ import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 public class VRSettingsScreen extends McScreen {
 
     public static AtumColor INACTIVE_COLOR = AtumColor.immutable(91,91,91,255);
-    private static final Identifier RESOURCE = McVersionUtils.newResourceLoc(
+    private static final Identifier RESOURCE = McIdentifier.create(
             "visor:textures/gui/settings/general.png"
     );
     private static final int RESOURCE_WIDTH = 274;
     private static final int RESOURCE_HEIGHT = 260;
 
     public static final GuiTexture BACKGROUND = new GuiTexture(
-            McVersionUtils.newResourceLoc(
+            McIdentifier.create(
                     "visor:textures/gui/settings/background.png"
             ),
             0, 0,
@@ -238,7 +239,7 @@ public class VRSettingsScreen extends McScreen {
                         .setHighlightSelected(OptionTextures.SELECTED_HIGHLIGHT),
                 (it)->{
                     ClientContext.settingsManager.saveOptions();
-                    McVersionClientUtils.setScreen(this.previousScreen);
+                    McMinecraftClient.setScreen(this.previousScreen);
                 }
         );
         buttonBack = new ButtonImaged(
@@ -304,7 +305,7 @@ public class VRSettingsScreen extends McScreen {
                         .setHighlightSelected(OptionTextures.SELECTED_HIGHLIGHT)
                         .setText(Component.translatable("visor.options.main.addons")),
                 (it)->{
-                    McVersionClientUtils.setScreen(new VRSettingsAddonsScreen(this));
+                    McMinecraftClient.setScreen(new VRSettingsAddonsScreen(this));
                 }
         );
         buttonJoinCommunity = new ButtonImaged(
@@ -318,7 +319,7 @@ public class VRSettingsScreen extends McScreen {
                         .setHighlightSelected(OptionTextures.SELECTED_HIGHLIGHT)
                         .setText(Component.translatable("visor.options.main.join_community")),
                 (it)->{
-                    McVersionClientUtils.openUri(discordUrl);
+                    McClientUtils.openUri(discordUrl);
                 }
         );
 
@@ -398,14 +399,14 @@ public class VRSettingsScreen extends McScreen {
     }
 
     @Override
-    protected void renderScreenBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void mcRenderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         if(VisorState.get().isNotActive()) {
             guiGraphics.fillGradient(0, 0, this.width, this.height, -1072689136, -804253680);
         }
     }
 
     @Override
-    protected void renderContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void mcRenderContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         BACKGROUND.blit(
                 guiGraphics,
                 startX,startY,
@@ -433,7 +434,7 @@ public class VRSettingsScreen extends McScreen {
                 true
         );
         options.onPreRender(guiGraphics, mouseX, mouseY, partialTick);
-        super.renderContents(guiGraphics, mouseX, mouseY, partialTick);
+        super.mcRenderContents(guiGraphics, mouseX, mouseY, partialTick);
         options.onPostRender(guiGraphics, mouseX, mouseY, partialTick);
 
     }
@@ -606,8 +607,8 @@ public class VRSettingsScreen extends McScreen {
     }
 
     @Override
-    protected boolean onMouseClicked(double mouseX, double mouseY, int button) {
-        boolean success = super.onMouseClicked(mouseX, mouseY, button);
+    public boolean mcMouseClicked(double mouseX, double mouseY, int button, int modifiers, boolean doubleClick) {
+        boolean success = super.mcMouseClicked(mouseX, mouseY, button, modifiers, doubleClick);
         options.mouseClicked(mouseX, mouseY, button, success);
         if(!success && button == InputConstants.MOUSE_BUTTON_LEFT && maxCategoryScroll() > 0){
             return handleCategoryScrollClick(mouseX, mouseY);
@@ -615,12 +616,12 @@ public class VRSettingsScreen extends McScreen {
         return success;
     }
     @Override
-    protected boolean onMouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mcMouseScrolled(double mouseX, double mouseY, double delta) {
         if(isOverCategoryList(mouseX, mouseY) && maxCategoryScroll() > 0){
             scrollCategories(delta < 0 ? 1 : -1);
             return true;
         }
         options.mouseScrolled(mouseX, mouseY, delta);
-        return super.onMouseScrolled(mouseX, mouseY, delta);
+        return super.mcMouseScrolled(mouseX, mouseY, delta);
     }
 }

@@ -1,7 +1,8 @@
 // #!MC-VERSION:: 1.20.1-1.21.1
 package org.vmstudio.visor.mixin.client.renderer.entity.player.layers;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McDeltaTracker;
+import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -96,7 +97,7 @@ public abstract class ItemInHandLayerMixin extends RenderLayer {
                 ? InteractionHand.MAIN_HAND
                 : InteractionHand.OFF_HAND;
         float equipProgress = ((ItemInHandRendererExtension) MC.gameRenderer.firstPersonHandsAndItemsRenderer)
-                .visor$getEquipProgress(mcHand, McRenderUtils.partialTick());
+                .visor$getEquipProgress(mcHand, McDeltaTracker.partialTick());
 
         //@TODO rework this since the change is globally applied and might be a problem for addons to work with
         if (!VRRenderState.isSelfModelRender(entity)) {
@@ -128,14 +129,14 @@ public abstract class ItemInHandLayerMixin extends RenderLayer {
                         float sin = new Vector3f(refUp).cross(ctrlUp).dot(aim);
                         float roll = (float) Math.atan2(sin, cos);
 
-                        McRenderUtils.rotate(poseStack, Axis.ZP.rotation(-roll));
+                        McPoseStack.rotate(poseStack, Axis.ZP.rotation(-roll));
                     }
                 }
             }
         }
 
         ClientContext.handRenderer.applyItemHandPose(
-                player, hand, itemStack, poseStack, equipProgress, McRenderUtils.partialTick()
+                player, hand, itemStack, poseStack, equipProgress, McDeltaTracker.partialTick()
         );
     }
 }

@@ -2,11 +2,11 @@ package org.vmstudio.visor.core.client.gui.screens.overlayoptions.pose;
 
 import org.vmstudio.visor.api.client.gui.GuiTexture;
 import net.minecraft.resources.Identifier;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
 
 public interface OptionsPoseTextures {
 
-    Identifier RESOURCE_2 = McVersionUtils.newResourceLoc(
+    Identifier RESOURCE_2 = McIdentifier.create(
             "visor:textures/gui/overlays/settings/general_2.png"
     );
     int TEX_WIDTH_2 = 119;

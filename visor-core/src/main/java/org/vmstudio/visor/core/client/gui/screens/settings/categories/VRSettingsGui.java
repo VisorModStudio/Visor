@@ -1,5 +1,6 @@
 package org.vmstudio.visor.core.client.gui.screens.settings.categories;
 
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.gui.screens.settings.OptionWidgetPosition;
 import org.vmstudio.visor.core.client.gui.screens.settings.VROptionsSet;
 import org.vmstudio.visor.core.client.gui.screens.settings.VRSettingsScreen;
@@ -8,11 +9,8 @@ import org.vmstudio.visor.api.client.settings.VROptionCategory;
 import org.vmstudio.visor.core.client.settings.VROptionWidgetType;
 
 import org.vmstudio.visor.core.client.gui.screens.settings.OptionWidgetEntry;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
 public class VRSettingsGui extends VROptionsSet {
 
@@ -51,6 +49,6 @@ public class VRSettingsGui extends VROptionsSet {
     @Override
     public void loadDefaults() {
         super.loadDefaults();
-        McVersionClientUtils.setHudHidden(false);
+        McMinecraftClient.setHudHidden(false);
     }
 }

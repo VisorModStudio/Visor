@@ -1,19 +1,19 @@
 package org.vmstudio.visor.api.client.gui.widgets;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiEventListener;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.McGuiEventListener;
 import lombok.Getter;
 import lombok.Setter;
 import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.client.gui.GuiTexture;
 import org.vmstudio.visor.api.client.gui.overlays.framework.VROverlayScreen;
 import org.vmstudio.visor.api.client.gui.widgets.info.WidgetInfoTextBoxEditable;
-import net.minecraft.SharedConstants;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McWidget;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.McWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.sounds.SoundManager;
@@ -23,9 +23,9 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiInput;
+import org.vmstudio.visor.api.compatibility.mcversion.util.McStringUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -132,7 +132,7 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
     }
 
     @Override
-    protected void renderWidget(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void mcRenderWidget(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         calculateLines();
         if (scrolling && lastScrollingCall + 200 < System.currentTimeMillis()) {
             scrolling = false;
@@ -151,18 +151,18 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
 
         guiGraphics.enableScissor(textX, textY, textMaxX, textMaxY);
 
-        McGuiUtils.pushPose(guiGraphics);
-        McGuiUtils.translate(guiGraphics, textX, textY);
-        McGuiUtils.scale(guiGraphics, textScale, textScale);
+        McGuiGraphics.pushPose(guiGraphics);
+        McGuiGraphics.translate(guiGraphics, textX, textY);
+        McGuiGraphics.scale(guiGraphics, textScale, textScale);
 
         int lineHeight = getLineHeight();
         int lineY = -scrollOffset;
 
         if (this.value.isEmpty()) {
             if (this.hint != null && !this.isFocused()) {
-                McGuiUtils.drawString(guiGraphics, this.font, this.hint, 0, lineY, textHintColor);
+                McGuiGraphics.drawString(guiGraphics, this.font, this.hint, 0, lineY, textHintColor);
             } else if (caretVisible() && (this.frame / 6) % 2 == 0) {
-                McGuiUtils.drawString(guiGraphics, this.font, "_", 0, lineY, this.textColor);
+                McGuiGraphics.drawString(guiGraphics, this.font, "_", 0, lineY, this.textColor);
             }
         } else {
             if (updateCursorCoordinates) {
@@ -176,7 +176,7 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
                     String lineText = textLines.get(i);
                     FormattedCharSequence line = FormattedCharSequence.forward(lineText, Style.EMPTY);
 
-                    McGuiUtils.drawString(guiGraphics, this.font, line, 0, lineY, this.textColor);
+                    McGuiGraphics.drawString(guiGraphics, this.font, line, 0, lineY, this.textColor);
 
                     if (!readOnly && isLineSelected(i)) {
                         renderSelectionHighlight(guiGraphics, i, lineY, lineHeight);
@@ -189,9 +189,9 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
                         boolean isCursorAtLineEnd = cursorPos == lineVisualEnd;
 
                         if (isCursorAtLineEnd) {
-                            McGuiUtils.drawString(guiGraphics, this.font, "_", cursorX, lineY, this.textColor);
+                            McGuiGraphics.drawString(guiGraphics, this.font, "_", cursorX, lineY, this.textColor);
                         } else {
-                            McGuiUtils.fillGuiOverlay(guiGraphics, cursorX,
+                            McGuiGraphics.fillGuiOverlay(guiGraphics, cursorX,
                                     lineY + LINE_PADDING,
                                     cursorX + 1,
                                     lineY + font.lineHeight + LINE_PADDING,
@@ -205,7 +205,7 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
             }
         }
 
-        McGuiUtils.popPose(guiGraphics);
+        McGuiGraphics.popPose(guiGraphics);
         guiGraphics.disableScissor();
 
         renderScrollBar(guiGraphics);
@@ -242,7 +242,7 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
         if (scrollBarTex != null) {
             scrollBarTex.blit(guiGraphics, trackX, thumbY, scrollBarWidth, thumbHeight);
         } else {
-            McGuiUtils.fillGuiOverlay(guiGraphics, trackX, thumbY, trackX + scrollBarWidth, thumbY + thumbHeight, 0x80000000);
+            McGuiGraphics.fillGuiOverlay(guiGraphics, trackX, thumbY, trackX + scrollBarWidth, thumbY + thumbHeight, 0x80000000);
         }
     }
 
@@ -268,7 +268,7 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
         int endX = textLen == 0 ? this.font.width(" ") : this.font.width(lineText.substring(0, selEnd));
 
         var halfPadding = LINE_PADDING / 2;
-        McGuiUtils.fillTextHighlight(guiGraphics, startX,
+        McGuiGraphics.fillTextHighlight(guiGraphics, startX,
                 lineY - halfPadding,
                 endX,
                 lineY + halfPadding + font.lineHeight,
@@ -433,7 +433,7 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
         int k = this.maxLength - this.value.length() - (i - j);
         if (k <= 0) return;
 
-        String string = McVersionUtils.filterText(textToWrite, true);
+        String string = McStringUtil.filterText(textToWrite, true);
         if (string.length() > k) string = string.substring(0, k);
 
         String string2 = new StringBuilder(this.value)
@@ -450,7 +450,7 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
     private void deleteText(int count) {
         if (readOnly) return;
 
-        if (McGuiUtils.hasControlDown()) {
+        if (McGuiInput.hasControlDown()) {
             this.deleteWords(count);
         } else {
             this.deleteChars(count);
@@ -650,24 +650,24 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean mcKeyPressed(int keyCode, int scanCode, int modifiers) {
         if (!this.canConsumeInput()) return false;
 
-        this.shiftPressed = McGuiUtils.hasShiftDown();
+        this.shiftPressed = McGuiInput.hasShiftDown();
 
-        if (McGuiUtils.isCopy(keyCode)) {
+        if (McGuiInput.isCopy(keyCode)) {
             Minecraft.getInstance().keyboardHandler.setClipboard(this.getHighlighted());
             return true;
-        } else if (McGuiUtils.isSelectAll(keyCode)) {
+        } else if (McGuiInput.isSelectAll(keyCode)) {
             this.setSelectionAnchor(0);
             this.moveCursorToEnd();
             return true;
-        } else if (McGuiUtils.isPaste(keyCode)) {
+        } else if (McGuiInput.isPaste(keyCode)) {
             if (!readOnly) {
                 this.insertText(Minecraft.getInstance().keyboardHandler.getClipboard());
             }
             return true;
-        } else if (McGuiUtils.isCut(keyCode)) {
+        } else if (McGuiInput.isCut(keyCode)) {
             Minecraft.getInstance().keyboardHandler.setClipboard(this.getHighlighted());
             if (!readOnly) {
                 this.insertText("");
@@ -718,7 +718,7 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
                 if (!readOnly) {
                     this.shiftPressed = false;
                     this.deleteText(-1);
-                    this.shiftPressed = McGuiUtils.hasShiftDown();
+                    this.shiftPressed = McGuiInput.hasShiftDown();
                 }
                 return true;
             }
@@ -726,12 +726,12 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
                 if (!readOnly) {
                     this.shiftPressed = false;
                     this.deleteText(1);
-                    this.shiftPressed = McGuiUtils.hasShiftDown();
+                    this.shiftPressed = McGuiInput.hasShiftDown();
                 }
                 return true;
             }
             case InputConstants.KEY_RIGHT -> {
-                if (McGuiUtils.hasControlDown()) {
+                if (McGuiInput.hasControlDown()) {
                     this.moveCursorTo(this.getWordPosition(1));
                 } else {
                     this.moveCursor(1);
@@ -739,7 +739,7 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
                 return true;
             }
             case InputConstants.KEY_LEFT -> {
-                if (McGuiUtils.hasControlDown()) {
+                if (McGuiInput.hasControlDown()) {
                     this.moveCursorTo(this.getWordPosition(-1));
                 } else {
                     this.moveCursor(-1);
@@ -755,7 +755,7 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
                 return true;
             }
             case InputConstants.KEY_HOME -> {
-                if (McGuiUtils.hasControlDown()) {
+                if (McGuiInput.hasControlDown()) {
                     this.moveCursorToStart();
                 } else {
                     calculateLines();
@@ -766,7 +766,7 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
                 return true;
             }
             case InputConstants.KEY_END -> {
-                if (McGuiUtils.hasControlDown()) {
+                if (McGuiInput.hasControlDown()) {
                     this.moveCursorToEnd();
                 } else {
                     calculateLines();
@@ -797,9 +797,9 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
     }
 
     @Override
-    public boolean charTyped(char codePoint, int modifiers) {
+    public boolean mcCharTyped(char codePoint, int modifiers) {
         if (!this.canConsumeInput()) return false;
-        if (McVersionUtils.isAllowedChatCharacter(codePoint)) {
+        if (McStringUtil.isAllowedChatCharacter(codePoint)) {
             if (!readOnly) {
                 this.insertText(Character.toString(codePoint));
             }
@@ -809,12 +809,12 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (!this.active || !this.visible || !this.isValidClickButton(button)) return false;
+    public boolean mcMouseClicked(double mouseX, double mouseY, int button, int modifiers, boolean doubleClick) {
+        if (!this.active || !this.visible || !this.mcIsValidClickButton(button)) return false;
 
         if (isScrollbarHovered(mouseX, mouseY)) {
             // Capture drag by letting superclass register the click
-            boolean consumed = super.mouseClicked(mouseX, mouseY, button);
+            boolean consumed = super.mcMouseClicked(mouseX, mouseY, button, modifiers, doubleClick);
             this.scrolling = true;
             this.followCaret = false; // manual scroll
             this.lastScrollingCall = System.currentTimeMillis();
@@ -846,16 +846,16 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
         }
 
         // Focus the widget so wheel works; avoid selection change in read-only
-        this.shiftPressed = readOnly ? false : McGuiUtils.hasShiftDown();
+        this.shiftPressed = readOnly ? false : McGuiInput.hasShiftDown();
         if (!readOnly && !this.shiftPressed) {
             this.setSelectionAnchor(this.cursorPos);
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mcMouseClicked(mouseX, mouseY, button, modifiers, doubleClick);
     }
 
     @Override
-    public void onClick(double mouseX, double mouseY) {
+    public void mcClicked(double mouseX, double mouseY) {
         // Only handle caret positioning when not read-only
         if (readOnly) {
             return;
@@ -876,7 +876,7 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
                         overlayBase = overlayScreen;
                     }
                     Screen screenFocused = overlayBase == null
-                            ? McVersionClientUtils.screen()
+                            ? McMinecraftClient.screen()
                             : overlayBase;
                     keyboardAccessor.showKeyboard(screenFocused);
                 }
@@ -910,7 +910,7 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mcMouseDragged(double mouseX, double mouseY, int button, int modifiers, double dragX, double dragY) {
         // Any mouse drag is a manual scroll/selection gesture: do not auto-follow caret
         followCaret = false;
 
@@ -976,7 +976,7 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollDelta) {
+    public boolean mcMouseScrolled(double mouseX, double mouseY, double scrollDelta) {
         if (this.isHoveredOrFocused() && this.visible) {
             // Manual scroll -> stop following caret
             followCaret = false;
@@ -987,12 +987,12 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mcMouseReleased(double mouseX, double mouseY, int button, int modifiers) {
         if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             this.scrolling = false;
             this.thumbGrabOffset = -1;
         }
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mcMouseReleased(mouseX, mouseY, button, modifiers);
     }
 
     private int findClosestCharPosition(String text, double relativeX) {

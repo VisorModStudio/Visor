@@ -1,10 +1,7 @@
 package org.vmstudio.visor.core.client.gui.overlays.templates;
 
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
-
-
-
 import org.vmstudio.visor.api.client.gui.overlays.options.types.OverlayOptionsVisibility;
 import org.vmstudio.visor.api.client.player.pose.PoseAnchor;
 import org.vmstudio.visor.api.client.gui.overlays.RegisterVROverlayTemplate;
@@ -41,9 +38,9 @@ public class VROverlayChat extends VROverlayTemplateScreen {
     @Override
     protected void onRender(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
         McGuiUtils.renderChat(
-                McVersionClientUtils.chat(),
+                McMinecraftClient.chat(),
                 guiGraphics,
-                McVersionClientUtils.guiTicks(), 0, 0
+                McMinecraftClient.guiTicks(), 0, 0
         );
     }
 
@@ -54,7 +51,7 @@ public class VROverlayChat extends VROverlayTemplateScreen {
         if(minecraft.isPaused()
                 || ClientContext.overlayManager.getKeyboardAccessor().isVisible()) return false;
 
-        return !McVersionClientUtils.chat().trimmedMessages.isEmpty() &&
+        return !McMinecraftClient.chat().trimmedMessages.isEmpty() &&
                 minecraft.options.chatVisibility().get() != ChatVisiblity.HIDDEN;
     }
 

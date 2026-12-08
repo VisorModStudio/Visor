@@ -12,12 +12,13 @@ import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.network.*;
 import org.vmstudio.visor.api.common.network.toclient.HandshakePayloadToClient;
 import org.vmstudio.visor.api.common.network.toclient.SettingsPayloadToClient;
-import org.vmstudio.visor.api.common.network.toclient.UnknownPayloadToClient;
 import org.vmstudio.visor.api.common.network.toclient.vrstate.OffhandSlotPayloadToClient;
 import org.vmstudio.visor.api.common.network.toclient.vrstate.RotationYPayloadToClient;
 import org.vmstudio.visor.api.common.network.toserver.*;
 import org.vmstudio.visor.api.common.network.toserver.vrstate.*;
-import org.vmstudio.visor.api.compatibility.mcversion.McEntity;
+import org.vmstudio.visor.api.compatibility.mcversion.util.McUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McEntity;
+import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McPlayer;
 import org.vmstudio.visor.api.server.SupportedMovement;
 import org.vmstudio.visor.api.server.VRServerSettings;
 import org.vmstudio.visor.core.common.ServerConfig;
@@ -31,7 +32,6 @@ import net.minecraft.server.level.ServerPlayer;
 import org.apache.logging.log4j.Logger;
 import org.vmstudio.visor.extensions.common.ServerPlayerGameModeExtension;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
 import java.util.function.Consumer;
 
 
@@ -161,7 +161,7 @@ public class ServerPacketHandler {
 
                 var payload = (SwingAttackPayloadToServer) payloadToServer;
 
-                ServerLevel serverLevel = McEntity.serverLevel(serverPlayer);
+                ServerLevel serverLevel = McPlayer.serverLevel(serverPlayer);
                 HandType handType = payload.mainHand() ? HandType.MAIN : HandType.OFFHAND;
 
                 Entity entity = serverLevel.getEntityOrPart(
@@ -176,7 +176,7 @@ public class ServerPacketHandler {
                     }
 
                     AABB aABB = entity.getBoundingBox();
-                    if (McVersionUtils.canInteractWithEntity(serverPlayer, aABB)) {
+                    if (McPlayer.canInteractWithEntity(serverPlayer, aABB)) {
 
                         if (!(entity instanceof ItemEntity) && !(entity instanceof ExperienceOrb)
                                 && !(entity instanceof AbstractArrow) && entity != serverPlayer) {
@@ -220,7 +220,7 @@ public class ServerPacketHandler {
                         .visor$handleVrBlockDamage(
                                 payload.blockPos(),
                                 payload.direction(),
-                                McVersionUtils.maxBuildHeight(serverPlayer.level()),
+                                McUtils.maxBuildHeight(serverPlayer.level()),
                                 payload.sequence(),
                                 itemStack
                         );

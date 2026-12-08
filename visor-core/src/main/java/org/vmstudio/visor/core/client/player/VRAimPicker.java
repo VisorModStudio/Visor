@@ -13,7 +13,8 @@ import org.joml.Vector3f;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
 import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.player.VRPose;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.mcversion.util.McClientUtils;
 import org.vmstudio.visor.api.server.VRServerSettings;
 import org.vmstudio.visor.compatibility.immportals.ImmPortalsCompatHelper;
 import org.vmstudio.visor.compatibility.sable.SableCompatHelper;
@@ -40,7 +41,7 @@ public class VRAimPicker {
             vanillaPick.run();
             return;
         }
-        if (McVersionClientUtils.screen() != null && MC.hitResult != null) {
+        if (McMinecraftClient.screen() != null && MC.hitResult != null) {
             return;
         }
         if (MC.getCameraEntity() == null) {
@@ -82,13 +83,13 @@ public class VRAimPicker {
 
         HitResult hitResult = pickBlock(
                 renderPose.getHand(hand),
-                McVersionClientUtils.blockPickRange(MC.gameMode, MC.player),
+                McClientUtils.blockPickRange(MC.gameMode, MC.player),
                 false
         );
         MC.hitResult = hitResult;
         Vec3 fallbackAimHitPos = pointAlongAim(
                 renderPose.getHand(hand),
-                McVersionClientUtils.blockPickRange(MC.gameMode, MC.player)
+                McClientUtils.blockPickRange(MC.gameMode, MC.player)
         );
         aimHitPos = hitResult != null && hitResult.getType() != HitResult.Type.MISS
                 ? SableCompatHelper.isLoaded() ? SableCompatHelper.toWorldPos(MC.level, hitResult, hitResult.getLocation()) : hitResult.getLocation()

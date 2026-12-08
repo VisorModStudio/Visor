@@ -11,7 +11,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.ai.attributes.Attribute;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.world.item.McItemStack;
 import net.minecraft.world.entity.player.Abilities;
 //? if >=1.21.5 {
 import net.minecraft.world.entity.EntityEquipment;
@@ -472,10 +472,10 @@ public abstract class Common_PlayerMixin extends Common_LivingEntityMixin
 
         // Strip mainhand modifiers, apply offhand modifiers as if it were mainhand
         if (!main.isEmpty()) {
-            McVersionUtils.removeItemAttributeModifiers(self, main, EquipmentSlot.MAINHAND);
+            McItemStack.removeItemAttributeModifiers(main, self, EquipmentSlot.MAINHAND);
         }
         if (!off.isEmpty()) {
-            McVersionUtils.addItemAttributeModifiers(self, off, EquipmentSlot.MAINHAND);
+            McItemStack.addItemAttributeModifiers(off, self, EquipmentSlot.MAINHAND);
         }
 
         try {
@@ -483,10 +483,10 @@ public abstract class Common_PlayerMixin extends Common_LivingEntityMixin
         } finally {
             // Always restore, even if action.get() threw
             if (!off.isEmpty()) {
-                McVersionUtils.removeItemAttributeModifiers(self, off, EquipmentSlot.MAINHAND);
+                McItemStack.removeItemAttributeModifiers(off, self, EquipmentSlot.MAINHAND);
             }
             if (!main.isEmpty()) {
-                McVersionUtils.addItemAttributeModifiers(self, main, EquipmentSlot.MAINHAND);
+                McItemStack.addItemAttributeModifiers(main, self, EquipmentSlot.MAINHAND);
             }
         }
     }

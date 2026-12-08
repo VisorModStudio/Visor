@@ -2,8 +2,12 @@ package org.vmstudio.visor.core.client.provider.openxr.render;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import org.lwjgl.opengl.GL30;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.mcversion.render.device.McGpuDevice;
+//? if <1.21.5 {
+/*import org.vmstudio.visor.api.compatibility.mcversion.render.device.McGlStateManager;
+*///?}
 
 
 //@TODO maybe move it to mcversion folder?
@@ -69,7 +73,7 @@ public class XrRenderTarget extends RenderTarget {
     //? if >=1.21.5 {
 
     private static void checkSize(int width, int height) {
-        int maxSize = McGlState.maxSupportedTextureSize();
+        int maxSize = McGpuDevice.maxSupportedTextureSize();
         if (width <= 0 || width > maxSize || height <= 0 || height > maxSize) {
             throw new IllegalArgumentException("Window " + width + "x" + height
                     + " size out of bounds (max. size: " + maxSize + ")");
@@ -94,16 +98,16 @@ public class XrRenderTarget extends RenderTarget {
     //? if <1.21.5 {
     /*private void attachEyeTexture(int width, int height) {
         McGlState.assertOnRenderThreadOrInit();
-        int maxSize = McGlState.maxSupportedTextureSize();
+        int maxSize = McGpuDevice.maxSupportedTextureSize();
         if (width > 0 && width <= maxSize && height > 0 && height <= maxSize) {
             this.viewWidth = width;
             this.viewHeight = height;
             this.width = width;
             this.height = height;
-            this.frameBufferId = McGlState.genFramebuffer();
+            this.frameBufferId = McGlStateManager.genFramebuffer();
 
 
-            McGlState.bindFramebuffer(36160, this.frameBufferId);
+            McGlStateManager.bindFramebuffer(36160, this.frameBufferId);
             //Binding our eye texture here
             GL30.glFramebufferTexture2D(
                     GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0,

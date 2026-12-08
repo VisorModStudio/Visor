@@ -11,13 +11,12 @@ import org.vmstudio.visor.api.client.render.VRRenderPass;
 import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.vmstudio.visor.api.common.addon.component.ComponentPriority;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
@@ -29,7 +28,7 @@ public class VROverlayThirdPersonCamera extends VROverlayScreen {
     public static final String ID = "third_person_camera";
 
     private final GuiTexture cameraTexture = new GuiTexture(
-            McVersionUtils.newResourceLoc(
+            McIdentifier.create(
                     VisorAPI.MOD_ID, "textures/gui/overlays/camera.png"
             )
     );
@@ -148,9 +147,9 @@ public class VROverlayThirdPersonCamera extends VROverlayScreen {
     }
 
     @Override
-    protected boolean onMouseScrolled(double mouseX,
-                                      double mouseY,
-                                      double scrollDelta) {
+    public boolean mcMouseScrolled(double mouseX,
+                                   double mouseY,
+                                   double scrollDelta) {
         if(this.changingPosition){
             offsetZWaiting += (float) -scrollDelta * 0.01f;
         }
@@ -158,7 +157,7 @@ public class VROverlayThirdPersonCamera extends VROverlayScreen {
     }
 
     @Override
-    protected boolean onMouseClicked(double mouseX, double mouseY, int buttonType) {
+    public boolean mcMouseClicked(double mouseX, double mouseY, int buttonType, int modifiers, boolean doubleClick) {
         if(this.changingPosition){
             setChangingPosition(false);
         }

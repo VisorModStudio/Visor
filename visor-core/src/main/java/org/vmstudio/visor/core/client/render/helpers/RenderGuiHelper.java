@@ -1,15 +1,17 @@
 package org.vmstudio.visor.core.client.render.helpers;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McFog;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McShaders;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McVertexBuilder;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McVertexFormats;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McDrawInputs;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McFog;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McShaders;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
+import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McVertexFormats;
+import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
 
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;
 import org.vmstudio.visor.api.client.player.pose.VRPlayerPoseClient;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
@@ -23,16 +25,25 @@ import org.vmstudio.visor.core.client.utils.ClientUtils;
 import net.minecraft.core.BlockPos;
 
 import org.vmstudio.visor.core.client.ClientContext;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McBlendFactor;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Vector3fc;
 import org.lwjgl.opengl.GL11C;
+
+import java.util.HashMap;
+import java.util.Map;
 
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
 public class RenderGuiHelper {
     // depth-layer overlays sit in the world, so they may get darker than HUD ones; Vivecraft's no-shader GUI floor
     private static final int DEPTH_OVERLAY_MIN_LIGHT = 4;
+
+    private record OverlayPipeline(McShaders.Core shader, VertexFormat format, boolean world, boolean depthAlways) {
+    }
+
+    private static final Map<OverlayPipeline, McRenderPipeline> PIPELINES = new HashMap<>();
 
     private RenderGuiHelper() {
         throw new UnsupportedOperationException("This is an utility class and cannot be instantiated");
@@ -77,34 +88,23 @@ public class RenderGuiHelper {
         assert renderTarget != null;
         McRenderTarget.bindRead(renderTarget);
 
-        McGlState.disableCull();
-        McGlState.setShaderTexture(0, renderTarget);
-
-        McGlState.enableBlend();
-        if (VRRenderState.getSceneType().isWorld()) {
-            // keep fog away from the overlay, and let its alpha accumulate
+        boolean world = VRRenderState.getSceneType().isWorld();
+        if (world) {
+            // keep fog away from the overlay
             McFog.disable();
-            McGlState.blendFuncSeparate(
-                    McGlState.Blend.SRC_ALPHA,
-                    McGlState.Blend.ONE_MINUS_SRC_ALPHA,
-                    McGlState.Blend.ONE_MINUS_DST_ALPHA,
-                    McGlState.Blend.ONE
-            );
         }
-
-        McGlState.depthFunc(depthAlways ? GL11C.GL_ALWAYS : GL11C.GL_LEQUAL);
-        McGlState.depthMask(!depthAlways);
-        McGlState.enableDepthTest();
 
         // --- Pose ---
         poseStack.pushPose();
         poseStack.translate(position.x() - eye.x(), position.y() - eye.y(), position.z() - eye.z());
-        McRenderUtils.mulPose(poseStack, (Matrix4f) orientation);
+        McPoseStack.mulPose(poseStack, (Matrix4f) orientation);
         poseStack.scale(scale, scale, scale);
 
         // --- Quad + light ---
         int packedLight = -1;
         boolean useLitPath = MC.level != null && useLight && !ShaderCompatHelper.isShaderActive();
+        McVertexBuilder buf = McVertexBuilder.get();
+        McDrawInputs inputs = new McDrawInputs().texture(0, renderTarget);
         if (useLitPath) {
 
             boolean overlayInBlock = RenderHelper.isInSolidBlock(position)
@@ -117,7 +117,10 @@ public class RenderGuiHelper {
                     BlockPos.containing(light.x(), light.y(), light.z()),
                     depthAlways ? ShaderCompatHelper.minShaderLight() : DEPTH_OVERLAY_MIN_LIGHT
             );
-            RenderHelper.renderDisplayQuadWithLight(
+            buf.begin(pipeline(McShaders.Core.RENDERTYPE_TEXT, McVertexFormats.POSITION_COLOR_TEX_LIGHTMAP,
+                    world, depthAlways));
+            RenderHelper.addDisplayQuadWithLight(
+                    buf,
                     poseStack.last().pose(),
                     color,
                     (float) overlay.getWidth(),
@@ -126,37 +129,53 @@ public class RenderGuiHelper {
                     packedLight,
                     false
             );
+            buf.draw(inputs.lightmap());
         } else {
-            RenderHelper.renderDisplayQuad(
+            buf.begin(pipeline(McShaders.Core.POSITION_TEX, DefaultVertexFormat.POSITION_TEX, world, depthAlways));
+            RenderHelper.addDisplayQuad(
+                    buf,
                     poseStack.last().pose(),
-                    color,
                     (float) overlay.getWidth(),
                     (float) overlay.getHeight(),
                     VROverlayPose.QUAD_SCALE
             );
+            buf.draw(inputs.color(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha()));
         }
 
         // --- Drag handle bar + resize handle
         if (drawDragHandle && overlay.supportsDragging()) {
-            drawHandles(overlay, poseStack, barColor, packedLight, resizing);
+            drawHandles(overlay, poseStack, barColor, packedLight, resizing, world, depthAlways);
         }
 
         // --- Restore ---
         McFog.restore(fogState);
-        McGlState.depthFunc(GL11C.GL_LEQUAL);
-        McGlState.depthMask(true);
-        McGlState.enableDepthTest();
-        McGlState.defaultBlendFunc();
-        McGlState.enableCull();
 
         poseStack.popPose();
+    }
+
+    private static McRenderPipeline pipeline(McShaders.Core shader, VertexFormat format,
+                                             boolean world, boolean depthAlways) {
+        return PIPELINES.computeIfAbsent(new OverlayPipeline(shader, format, world, depthAlways), key -> {
+            McRenderPipeline.Builder builder = McRenderPipeline.builder(key.shader(), key.format(), PrimitiveTopology.QUADS)
+                    .withDepthTest(key.depthAlways() ? GL11C.GL_ALWAYS : GL11C.GL_LEQUAL)
+                    .withDepthWrite(!key.depthAlways())
+                    .withCull(false);
+            if (key.world()) {
+                // let the overlay's alpha accumulate
+                return builder.withBlend(McBlendFactor.SRC_ALPHA, McBlendFactor.ONE_MINUS_SRC_ALPHA,
+                        McBlendFactor.ONE_MINUS_DST_ALPHA, McBlendFactor.ONE).build();
+            }
+            return builder.withDefaultBlend().build();
+        });
     }
 
     private static void drawHandles(VROverlay overlay,
                                     PoseStack poseStack,
                                     AtumColor color,
                                     int packedLight,
-                                    boolean resizing) {
+                                    boolean resizing,
+                                    boolean world,
+                                    boolean depthAlways) {
         int width = overlay.getWidth();
         int height = overlay.getHeight();
         if (width <= 0 || height <= 0) {
@@ -187,7 +206,7 @@ public class RenderGuiHelper {
 
         var pose = poseStack.last().pose();
         McVertexBuilder buf = McVertexBuilder.get();
-        beginFlatQuads(buf, packedLight);
+        McDrawInputs inputs = beginFlatQuads(buf, packedLight, world, depthAlways);
 
         // drag bar
         emitRect(buf, pose,
@@ -214,22 +233,18 @@ public class RenderGuiHelper {
             emitRect(buf, pose, halfWidth - thickness, -halfHeight + thickness, halfWidth, halfHeight - thickness, color, packedLight);
         }
 
-        buf.draw();
-        if (packedLight >= 0) {
-            McGlState.turnOffLightLayer();
-        }
+        buf.draw(inputs);
     }
 
-    private static void beginFlatQuads(McVertexBuilder buf, int packedLight) {
+    private static McDrawInputs beginFlatQuads(McVertexBuilder buf, int packedLight,
+                                               boolean world, boolean depthAlways) {
         if (packedLight >= 0) {
-            McShaders.use(McShaders.Core.RENDERTYPE_TEXT);
-            McGlState.setShaderTexture(0, TexturesHelper.getWhiteTexture());
-            McGlState.turnOnLightLayer();
-            buf.begin(PrimitiveTopology.QUADS, McVertexFormats.POSITION_COLOR_TEX_LIGHTMAP);
-        } else {
-            McShaders.use(McShaders.Core.POSITION_COLOR);
-            buf.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_COLOR);
+            buf.begin(pipeline(McShaders.Core.RENDERTYPE_TEXT, McVertexFormats.POSITION_COLOR_TEX_LIGHTMAP,
+                    world, depthAlways));
+            return new McDrawInputs().texture(0, TexturesHelper.getWhiteTexture()).lightmap();
         }
+        buf.begin(pipeline(McShaders.Core.POSITION_COLOR, DefaultVertexFormat.POSITION_COLOR, world, depthAlways));
+        return new McDrawInputs();
     }
 
     private static void emitRect(McVertexBuilder buf, Matrix4f pose,

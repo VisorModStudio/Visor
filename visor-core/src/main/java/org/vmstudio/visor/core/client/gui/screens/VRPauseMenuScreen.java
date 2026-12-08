@@ -1,17 +1,17 @@
 package org.vmstudio.visor.core.client.gui.screens;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McEntity;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.*;
 //? if >=1.21.9 {
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 //?}
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.api.compatibility.mcversion.gui.McScreen;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
+import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McPlayer;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.gui.screens.settings.VRSettingsScreen;
 import org.vmstudio.visor.core.client.tasks.types.TaskHotBar;
@@ -64,7 +64,7 @@ public class VRPauseMenuScreen extends McScreen {
     protected void init() {
         TaskHotBar.setResetData(true);
         measureHeightButton = null;
-        boolean hasPerms = this.minecraft.player != null && McEntity.hasPermissions(this.minecraft.player, 2);
+        boolean hasPerms = this.minecraft.player != null && McPlayer.hasPermissions(this.minecraft.player, 2);
 
         if (this.currentTab == Tab.COMMANDS && !hasPerms) {
             this.currentTab = Tab.MAIN;
@@ -113,7 +113,7 @@ public class VRPauseMenuScreen extends McScreen {
         switch (this.currentTab) {
             case MAIN -> {
                 addRenderableWidget(makeHalfBtn(Component.translatable("visor.screen.pause_menu.button.inventory").getString(), left, y,
-                        b -> McVersionClientUtils.setScreen(new InventoryScreen(this.minecraft.player))));
+                        b -> McMinecraftClient.setScreen(new InventoryScreen(this.minecraft.player))));
                 measureHeightButton = addRenderableWidget(makeHalfBtn(measureHeightLabel(), right, y,
                         b -> ClientContext.localPlayer.getHeightTracker().startMeasure()));
                 y += BTN_H + GAP;
@@ -125,13 +125,13 @@ public class VRPauseMenuScreen extends McScreen {
                                 })
                 );
                 addRenderableWidget(makeHalfBtn(Component.translatable("visor.screen.pause_menu.button.chat").getString(), right, y,
-                        b -> McVersionClientUtils.setScreen(McVersionClientUtils.chatScreen(""))));
+                        b -> McMinecraftClient.setScreen(McMinecraftClient.chatScreen(""))));
                 y += BTN_H + GAP;
 
                 addRenderableWidget(makeHalfBtn(Component.translatable("visor.screen.pause_menu.button.pause_menu").getString(), left, y,
-                        b -> McVersionClientUtils.setScreen(new PauseScreen(true))));
+                        b -> McMinecraftClient.setScreen(new PauseScreen(true))));
                 addRenderableWidget(makeHalfBtn(Component.translatable("visor.screen.pause_menu.button.vr_settings").getString(), right, y,
-                        b -> McVersionClientUtils.setScreen(new VRSettingsScreen(this))));
+                        b -> McMinecraftClient.setScreen(new VRSettingsScreen(this))));
                 y += BTN_H + GAP;
             }
 
@@ -214,7 +214,7 @@ public class VRPauseMenuScreen extends McScreen {
                         b -> this.minecraft.levelRenderer.allChanged()));
                 *///?}
                 addRenderableWidget(makeHalfBtn(Component.translatable("visor.screen.pause_menu.button.clear_chat").getString(), right, y,
-                        b -> McVersionClientUtils.chat().clearMessages(false)));
+                        b -> McMinecraftClient.chat().clearMessages(false)));
                 y += BTN_H + GAP;
             }
         }
@@ -223,11 +223,11 @@ public class VRPauseMenuScreen extends McScreen {
     }
 
     @Override
-    protected void renderContents(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float delta) {
+    protected void mcRenderContents(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float delta) {
         int cx = this.width / 2;
         int startY = this.height / 2 - totalColumnHeight() / 2;
 
-        McGuiUtils.drawCenteredString(gfx, this.font, Component.translatable("visor.screen.pause_menu.title"), cx, startY, 0xFFFFFFFF);
+        McGuiGraphics.drawCenteredString(gfx, this.font, Component.translatable("visor.screen.pause_menu.title"), cx, startY, 0xFFFFFFFF);
 
         int dividerColor = 0xFF555555;
 
@@ -249,11 +249,11 @@ public class VRPauseMenuScreen extends McScreen {
                 gfx.fill(sx, lineY, sx + 18, lineY + 1, dividerColor);
                 gfx.fill(sx + 22 + lblW, lineY, sx + COLUMN_W, lineY + 1, dividerColor);
 
-                McGuiUtils.drawString(gfx, this.font, sectionHeaderTexts.get(i), sx + 20, sy, 0xFF6AE3EA, false);
+                McGuiGraphics.drawString(gfx, this.font, sectionHeaderTexts.get(i), sx + 20, sy, 0xFF6AE3EA, false);
             }
         }
 
-        super.renderContents(gfx, mouseX, mouseY, delta);
+        super.mcRenderContents(gfx, mouseX, mouseY, delta);
     }
 
     private int totalColumnHeight() {

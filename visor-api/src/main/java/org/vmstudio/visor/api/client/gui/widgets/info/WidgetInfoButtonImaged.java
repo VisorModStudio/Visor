@@ -8,7 +8,7 @@ import org.vmstudio.visor.api.client.gui.GuiTexture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
@@ -325,64 +325,64 @@ public class WidgetInfoButtonImaged extends WidgetInfoImage {
         float innerHAvail = Math.max(0f, innerH - 2f * s);
 
         // Top
-        McGuiUtils.pushPose(guiGraphics);
-        McGuiUtils.translate(guiGraphics, x0, y0);
-        McGuiUtils.scale(guiGraphics, innerW, s);
+        McGuiGraphics.pushPose(guiGraphics);
+        McGuiGraphics.translate(guiGraphics, x0, y0);
+        McGuiGraphics.scale(guiGraphics, innerW, s);
         guiGraphics.fill(0, 0, 1, 1, baseColor);
-        McGuiUtils.popPose(guiGraphics);
+        McGuiGraphics.popPose(guiGraphics);
 
         // Bottom
-        McGuiUtils.pushPose(guiGraphics);
-        McGuiUtils.translate(guiGraphics, x0, y1 - s);
-        McGuiUtils.scale(guiGraphics, innerW, s);
+        McGuiGraphics.pushPose(guiGraphics);
+        McGuiGraphics.translate(guiGraphics, x0, y1 - s);
+        McGuiGraphics.scale(guiGraphics, innerW, s);
         guiGraphics.fill(0, 0, 1, 1, baseColor);
-        McGuiUtils.popPose(guiGraphics);
+        McGuiGraphics.popPose(guiGraphics);
 
         if (innerHAvail > 0f) {
             // Left (between corners)
-            McGuiUtils.pushPose(guiGraphics);
-            McGuiUtils.translate(guiGraphics, x0, y0 + s);
-            McGuiUtils.scale(guiGraphics, s, innerHAvail);
+            McGuiGraphics.pushPose(guiGraphics);
+            McGuiGraphics.translate(guiGraphics, x0, y0 + s);
+            McGuiGraphics.scale(guiGraphics, s, innerHAvail);
             guiGraphics.fill(0, 0, 1, 1, baseColor);
-            McGuiUtils.popPose(guiGraphics);
+            McGuiGraphics.popPose(guiGraphics);
 
             // Right (between corners)
-            McGuiUtils.pushPose(guiGraphics);
-            McGuiUtils.translate(guiGraphics, x1 - s, y0 + s);
-            McGuiUtils.scale(guiGraphics, s, innerHAvail);
+            McGuiGraphics.pushPose(guiGraphics);
+            McGuiGraphics.translate(guiGraphics, x1 - s, y0 + s);
+            McGuiGraphics.scale(guiGraphics, s, innerHAvail);
             guiGraphics.fill(0, 0, 1, 1, baseColor);
-            McGuiUtils.popPose(guiGraphics);
+            McGuiGraphics.popPose(guiGraphics);
         }
 
         // Corners
         if(highlightCorners) {
             // Top-left
-            McGuiUtils.pushPose(guiGraphics);
-            McGuiUtils.translate(guiGraphics, x0, y0);
-            McGuiUtils.scale(guiGraphics, s, s);
+            McGuiGraphics.pushPose(guiGraphics);
+            McGuiGraphics.translate(guiGraphics, x0, y0);
+            McGuiGraphics.scale(guiGraphics, s, s);
             guiGraphics.fill(0, 0, 1, 1, cornerColor);
-            McGuiUtils.popPose(guiGraphics);
+            McGuiGraphics.popPose(guiGraphics);
 
             // Top-right
-            McGuiUtils.pushPose(guiGraphics);
-            McGuiUtils.translate(guiGraphics, x1 - s, y0);
-            McGuiUtils.scale(guiGraphics, s, s);
+            McGuiGraphics.pushPose(guiGraphics);
+            McGuiGraphics.translate(guiGraphics, x1 - s, y0);
+            McGuiGraphics.scale(guiGraphics, s, s);
             guiGraphics.fill(0, 0, 1, 1, cornerColor);
-            McGuiUtils.popPose(guiGraphics);
+            McGuiGraphics.popPose(guiGraphics);
 
             // Bottom-left
-            McGuiUtils.pushPose(guiGraphics);
-            McGuiUtils.translate(guiGraphics, x0, y1 - s);
-            McGuiUtils.scale(guiGraphics, s, s);
+            McGuiGraphics.pushPose(guiGraphics);
+            McGuiGraphics.translate(guiGraphics, x0, y1 - s);
+            McGuiGraphics.scale(guiGraphics, s, s);
             guiGraphics.fill(0, 0, 1, 1, cornerColor);
-            McGuiUtils.popPose(guiGraphics);
+            McGuiGraphics.popPose(guiGraphics);
 
             // Bottom-right
-            McGuiUtils.pushPose(guiGraphics);
-            McGuiUtils.translate(guiGraphics, x1 - s, y1 - s);
-            McGuiUtils.scale(guiGraphics, s, s);
+            McGuiGraphics.pushPose(guiGraphics);
+            McGuiGraphics.translate(guiGraphics, x1 - s, y1 - s);
+            McGuiGraphics.scale(guiGraphics, s, s);
             guiGraphics.fill(0, 0, 1, 1, cornerColor);
-            McGuiUtils.popPose(guiGraphics);
+            McGuiGraphics.popPose(guiGraphics);
         }
     }
 

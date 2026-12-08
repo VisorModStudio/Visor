@@ -2,17 +2,17 @@ package org.vmstudio.visor.api.client.gui.widgets.lists;
 
 
 import com.mojang.blaze3d.platform.InputConstants;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiEventListener;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McScreen;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.McGuiEventListener;
 import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McRenderable;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiInput;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.McRenderable;
 import lombok.Getter;
 import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.client.gui.GuiTexture;
 import org.vmstudio.visor.api.client.gui.widgets.info.WidgetInfoWidgetSetList;
 import org.vmstudio.visor.api.client.gui.widgets.sets.DynamicWidgetSet;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Renderable;
-import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.util.Mth;
@@ -20,7 +20,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
 
 
 /**
@@ -97,7 +97,7 @@ public class WidgetSetList implements McGuiEventListener, McRenderable, Narratab
 
 
     @Override
-    public void render(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void mcRender(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (VisorAPI.clientState().stateMode().isActive()
                 && scrolling
                 && lastDragCall + 200 < System.currentTimeMillis()) {
@@ -279,14 +279,14 @@ public class WidgetSetList implements McGuiEventListener, McRenderable, Narratab
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mcMouseScrolled(double mouseX, double mouseY, double delta) {
         if (!isMouseOver(mouseX, mouseY)) return false;
         setScrollAmount(scrollAmount - delta * (getRowHeight()));
         return true;
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mcMouseClicked(double mouseX, double mouseY, int button, int modifiers, boolean doubleClick) {
         if (!isMouseOver(mouseX, mouseY)) return false;
 
         if (button == InputConstants.MOUSE_BUTTON_LEFT && getMaxScroll() > 0) {
@@ -303,7 +303,7 @@ public class WidgetSetList implements McGuiEventListener, McRenderable, Narratab
                 continue;
             }
             for (var widget : entry.getWidgets()) {
-                if (McGuiUtils.mouseClicked(widget, mouseX, mouseY, button)) {
+                if (McGuiInput.mouseClicked(widget, mouseX, mouseY, button, modifiers, doubleClick)) {
                     return true;
                 }
             }
@@ -313,7 +313,7 @@ public class WidgetSetList implements McGuiEventListener, McRenderable, Narratab
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mcMouseReleased(double mouseX, double mouseY, int button, int modifiers) {
         if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             scrolling = false;
         }
@@ -322,15 +322,15 @@ public class WidgetSetList implements McGuiEventListener, McRenderable, Narratab
                 continue;
             }
             for (var widget : entry.getWidgets()) {
-                McGuiUtils.mouseReleased(widget, mouseX, mouseY, button);
+                McGuiInput.mouseReleased(widget, mouseX, mouseY, button, modifiers);
             }
         }
         return false;
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY,
-                                int button, double dragX, double dragY) {
+    public boolean mcMouseDragged(double mouseX, double mouseY,
+                                  int button, int modifiers, double dragX, double dragY) {
         if (scrolling && button == InputConstants.MOUSE_BUTTON_LEFT) {
             lastDragCall = System.currentTimeMillis();
             int maxScroll = getMaxScroll();

@@ -1,6 +1,6 @@
 package org.vmstudio.visor.core.client.render.decoration.hand;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -41,9 +41,9 @@ public class VRItemPoseTest extends VRHandItemPose {
 
         PoseParams params = computeParams(getAimToGripRotation(vrPlayer, hand));
 
-        McRenderUtils.rotate(stack, params.preRotation);
+        McPoseStack.rotate(stack, params.preRotation);
         stack.translate(params.offsetX, params.offsetY, params.offsetZ);
-        McRenderUtils.rotate(stack, params.rotation);
+        McPoseStack.rotate(stack, params.rotation);
         stack.scale(params.scale, params.scale, params.scale);
     }
 

@@ -1,11 +1,14 @@
 package org.vmstudio.visor.core.client.render.decoration.effects.hand;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McShaders;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McDrawInputs;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McShaders;
 import org.joml.*;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McVertexBuilder;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McVertexFormats;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
+import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McVertexFormats;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McGui;
+import org.vmstudio.visor.api.compatibility.mcversion.util.McLightCoordsUtil;
+import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import org.vmstudio.visor.api.client.ClientFeature;
@@ -25,6 +28,7 @@ import org.vmstudio.visor.core.client.utils.ClientUtils;
 import org.vmstudio.visor.core.client.player.VRAimPicker;
 import org.vmstudio.visor.core.client.render.camera.VRCameraOverlaps;
 import org.vmstudio.visor.core.client.render.helpers.RenderPoseHelper;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McBlendFactor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -41,17 +45,26 @@ import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 public class HandEffectCrosshair extends VRHandEffect {
     public static final String ID = "crosshair";
 
-    private static final Identifier ICONS_LOC = McRenderUtils.crosshairTexture();
+    private static final Identifier ICONS_LOC = McGui.crosshairTexture();
     private static final float BASE_SCALE = 0.125f;
-    private static final float UV_SIZE = McRenderUtils.crosshairUvSize();
+    private static final float UV_SIZE = McGui.crosshairUvSize();
     private static final float LIGHT_OFFSET = -0.01f;
     private static final float FULL_BRIGHTNESS = 1.0f;
     private static final float MISS_BRIGHTNESS = 0.5f;
     private static final float INACTIVE_BRIGHTNESS = 0.4f;
 
+    private static final McRenderPipeline PIPELINE = McRenderPipeline
+            .builder(McShaders.Core.RENDERTYPE_TEXT, McVertexFormats.POSITION_COLOR_TEX_LIGHTMAP, PrimitiveTopology.QUADS)
+            .withDepthTest(GL11C.GL_ALWAYS)
+            .withBlend(McBlendFactor.ONE_MINUS_DST_COLOR, McBlendFactor.ONE_MINUS_SRC_COLOR,
+                    McBlendFactor.ONE, McBlendFactor.ZERO)
+            .build();
+
     public HandEffectCrosshair(@NotNull VisorAddon owner) {
         super(owner);
     }
+
+
 
     @Override
     public void render(@NotNull HandType hand,
@@ -82,32 +95,13 @@ public class HandEffectCrosshair extends VRHandEffect {
             brightness *= INACTIVE_BRIGHTNESS;
         }
         int light = MC.level == null
-                ? McRenderUtils.fullBrightLight()
+                ? McLightCoordsUtil.fullBrightLight()
                 : ClientUtils.packedLightWithFloor(
                         MC.level,
                         BlockPos.containing(crossPos.x, crossPos.y, crossPos.z),
                         ShaderCompatHelper.minShaderLight());
 
         McVertexBuilder buf = McVertexBuilder.get();
-
-        // --- GL setup ---
-        McGlState.setShaderColor(1f, 1f, 1f, 1f);
-
-        McGlState.enableDepthTest();
-        McGlState.depthMask(true);
-        McGlState.depthFunc(GL11C.GL_ALWAYS);
-
-        McGlState.enableBlend();
-        McGlState.blendFuncSeparate(
-                McGlState.Blend.ONE_MINUS_DST_COLOR,
-                McGlState.Blend.ONE_MINUS_SRC_COLOR,
-                McGlState.Blend.ONE,
-                McGlState.Blend.ZERO
-        );
-
-        McGlState.setShaderTexture(0, ICONS_LOC);
-        McShaders.use(McShaders.Core.RENDERTYPE_TEXT);
-        McGlState.turnOnLightLayer();
 
         // --- Pose setup ---
         poseStack.pushPose();
@@ -123,7 +117,7 @@ public class HandEffectCrosshair extends VRHandEffect {
         poseStack.scale(scale, scale, scale);
 
         // --- Render ---
-        buf.begin(PrimitiveTopology.QUADS, McVertexFormats.POSITION_COLOR_TEX_LIGHTMAP);
+        buf.begin(PIPELINE);
         Matrix4f mat = poseStack.last().pose();
 
         buf.vertex(mat, -1f, 1f, 0f)
@@ -147,15 +141,9 @@ public class HandEffectCrosshair extends VRHandEffect {
                 .uv2(light)
                 .endVertex();
 
-        buf.draw();
+        buf.draw(new McDrawInputs().texture(0, ICONS_LOC).lightmap());
 
-        // --- Restore GL & pose ---
-        McGlState.turnOffLightLayer();
-        McGlState.setShaderColor(1f, 1f, 1f, 1f);
-        McGlState.defaultBlendFunc();
-        McGlState.disableBlend();
-        McGlState.enableDepthTest();
-        McGlState.depthFunc(GL11C.GL_LEQUAL);
+        // --- Restore pose ---
         poseStack.popPose();
     }
 
@@ -170,7 +158,7 @@ public class HandEffectCrosshair extends VRHandEffect {
                 Quaterniond subLevelOrientation = SableCompatHelper.getSubLevelOrientation(MC.level, hit.getLocation());
                 if (subLevelOrientation != null) {
                     yaw = 0; // otherwise vertical alignment on block would be broken
-                    McRenderUtils.rotate(poseStack,
+                    McPoseStack.rotate(poseStack,
                             new Quaternionf(
                                     (float) subLevelOrientation.x,
                                     (float) subLevelOrientation.y,
@@ -202,7 +190,7 @@ public class HandEffectCrosshair extends VRHandEffect {
     }
 
     private void rotateInDegrees(PoseStack pose, float angle, float x, float y, float z) {
-        McRenderUtils.rotate(pose, new Quaternionf(new AxisAngle4f(
+        McPoseStack.rotate(pose, new Quaternionf(new AxisAngle4f(
                 angle * Mth.DEG_TO_RAD, x, y, z
         )));
     }

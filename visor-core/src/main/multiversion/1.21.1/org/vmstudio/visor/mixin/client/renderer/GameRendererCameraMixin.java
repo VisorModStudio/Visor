@@ -13,7 +13,7 @@ import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.core.client.render.helpers.RenderEffectsHelper;
 import org.vmstudio.visor.core.client.render.helpers.RenderPoseHelper;
 import org.vmstudio.visor.core.client.tasks.types.movement.TaskTeleport;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import net.minecraft.client.Camera;
 import org.joml.Quaternionf;
 import net.minecraft.client.Minecraft;
@@ -78,7 +78,7 @@ public abstract class GameRendererCameraMixin {
         if (VRRenderState.getRenderPass() == VRRenderPass.worldUpdater()) {
             original.call(g, pPartialTicks);
 
-            if(McVersionClientUtils.screen() == null){
+            if(McMinecraftClient.screen() == null){
                 TaskTeleport.updateTeleportDestination(MC.player);
             }
         }

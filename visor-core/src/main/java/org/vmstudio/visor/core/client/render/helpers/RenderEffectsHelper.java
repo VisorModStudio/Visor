@@ -1,11 +1,12 @@
 package org.vmstudio.visor.core.client.render.helpers;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McProjection;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McShaders;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McVertexBuilder;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McModelViewStack;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McDrawInputs;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McProjection;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McShaders;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McModelViewStack;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -23,6 +24,10 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL11C;
 import org.vmstudio.visor.core.client.render.VRShaders;
 import org.vmstudio.visor.core.client.render.shaders.VRShaderInBlockVignette;
+//? if <1.21.2 {
+/*import org.vmstudio.visor.api.compatibility.mcversion.render.device.McGlStateManager;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
+*///?}
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 
 public class RenderEffectsHelper {
@@ -38,6 +43,24 @@ public class RenderEffectsHelper {
             {-SCREEN_QUAD_EXTENT,  SCREEN_QUAD_EXTENT}
     };
 
+    private static final McRenderPipeline IN_BLOCK = McRenderPipeline.builder(McShaders.Core.POSITION,
+                    DefaultVertexFormat.POSITION, PrimitiveTopology.QUADS)
+            .withDepthTest(GL11C.GL_ALWAYS)
+            .withDepthWrite(false)
+            .withDefaultBlend()
+            .withCull(false)
+            .build();
+
+    private static final McRenderPipeline HIDDEN_AREA_MASK = McRenderPipeline.builder(McShaders.Core.POSITION,
+                    DefaultVertexFormat.POSITION, PrimitiveTopology.TRIANGLES)
+            //? if >=1.21.2 {
+            .withDepthTest(GL11.GL_LEQUAL)
+            //?} else {
+            /*.withDepthTest(GL11.GL_ALWAYS)
+            *///?}
+            .withCull(false)
+            .build();
+
     private static Matrix4f fullscreenMatrix() {
         return new Matrix4f().m22(-1.0F).m32(-1.0F);
     }
@@ -51,22 +74,13 @@ public class RenderEffectsHelper {
         if (alpha <= 0.0F) {
             return;
         }
-        McVertexBuilder bufferbuilder = McVertexBuilder.get();
+        McVertexBuilder bufferbuilder = McVertexBuilder.get().begin(IN_BLOCK);
         Matrix4f mat = fullscreenMatrix();
 
-        McShaders.use(McShaders.Core.POSITION);
-        McGlState.setShaderColor(0.0F, 0.0F, 0.0F, alpha);
-        McGlState.depthFunc(GL11C.GL_ALWAYS);
-        McGlState.depthMask(false);
-        McGlState.enableBlend();
-        McGlState.defaultBlendFunc();
-        McGlState.disableCull();
-
-        bufferbuilder.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION);
         for (float[] corner : SCREEN_QUAD_CORNERS) {
             bufferbuilder.vertex(mat, corner[0], corner[1], 0.0F).endVertex();
         }
-        bufferbuilder.draw();
+        bufferbuilder.draw(new McDrawInputs().color(0.0F, 0.0F, 0.0F, alpha));
 
         RenderStateHelper.restoreAfterExternalRender();
     }
@@ -76,21 +90,13 @@ public class RenderEffectsHelper {
     public static void renderInBlockVignette(float proximity) {
         if (proximity <= 0.0f) return;
 
-        VRShaderInBlockVignette wrap = VRShaders.getInBlockVignette();
-        if (wrap == null) return;
-        wrap.prepare(proximity);
+        VRShaderInBlockVignette shader = VRShaders.getInBlockVignette();
+        if (shader == null) return;
+        shader.prepare(proximity);
 
-        McVertexBuilder bufferbuilder = McVertexBuilder.get();
+        McVertexBuilder bufferbuilder = McVertexBuilder.get().begin(shader.getPipeline());
         Matrix4f mat = fullscreenMatrix();
 
-        wrap.getHandle().use();
-        McGlState.depthFunc(GL11C.GL_ALWAYS);
-        McGlState.depthMask(false);
-        McGlState.enableBlend();
-        McGlState.defaultBlendFunc();
-        McGlState.disableCull();
-
-        bufferbuilder.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX);
         for (float[] corner : SCREEN_QUAD_CORNERS) {
             bufferbuilder.vertex(mat, corner[0], corner[1], 0.0F)
                     .uv(corner[0] * 0.5F + 0.5F, corner[1] * 0.5F + 0.5F)
@@ -159,37 +165,27 @@ public class RenderEffectsHelper {
     private static void beginMaskWrite() {
         //? if >=1.21.2 {
         McRenderTarget.bindWrite(McRenderTarget.mainTarget());
-        McGlState.colorMask(true, true, true, true);
-        McGlState.depthMask(true);
-        McGlState.enableDepthTest();
-        McGlState.depthFunc(GL11.GL_LEQUAL);
         //?} else {
         /*maskEnabledStencil = !GL11C.glIsEnabled(GL11C.GL_STENCIL_TEST);
         GL11.glEnable(GL11.GL_STENCIL_TEST);
 
-        McGlState.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_REPLACE);
-        McGlState.stencilMask(0xFF);
-        McGlState.stencilFunc(GL11.GL_ALWAYS, 0xFF, 0xFF);
-        McGlState.clearStencil(0);
+        McGlStateManager.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_REPLACE);
+        McGlStateManager.stencilMask(0xFF);
+        McGlStateManager.stencilFunc(GL11.GL_ALWAYS, 0xFF, 0xFF);
+        McGlStateManager.clearStencil(0);
         McGlState.clearDepth(1);
         McGlState.colorMask(true, true, true, true);
         McGlState.clear(GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_STENCIL_BUFFER_BIT);
-
-        McGlState.depthMask(true);
-        McGlState.enableDepthTest();
-        McGlState.depthFunc(GL11.GL_ALWAYS);
         *///?}
-        McGlState.disableCull();
-        McGlState.setShaderColor(0f, 0f, 0f, 1f);
     }
 
     private static void endMaskWrite() {
         //? if >=1.21.2 {
         RenderStateHelper.restoreAfterExternalRender();
         //?} else {
-        /*McGlState.stencilMask(0);
-        McGlState.stencilFunc(GL11.GL_NOTEQUAL, 0xFF, 0xFF);
-        McGlState.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_KEEP);
+        /*McGlStateManager.stencilMask(0);
+        McGlStateManager.stencilFunc(GL11.GL_NOTEQUAL, 0xFF, 0xFF);
+        McGlStateManager.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_KEEP);
         RenderStateHelper.restoreAfterExternalRender(true);
         *///?}
     }
@@ -206,17 +202,15 @@ public class RenderEffectsHelper {
     }
 
     private static void drawMaskTriangles(float[] verts) {
-        McGlState.setShaderTexture(0, TexturesHelper.getBlackTexture());
-        McShaders.use(McShaders.Core.POSITION);
-
-        McVertexBuilder buf = McVertexBuilder.get();
-        buf.begin(PrimitiveTopology.TRIANGLES, DefaultVertexFormat.POSITION);
+        McVertexBuilder buf = McVertexBuilder.get().begin(HIDDEN_AREA_MASK);
 
         float scale = ClientContext.renderer.renderScale;
         for (int i = 0; i + 1 < verts.length; i += 2) {
             buf.vertex(verts[i] * scale, verts[i + 1] * scale, 0F).endVertex();
         }
 
-        buf.draw();
+        buf.draw(new McDrawInputs()
+                .texture(0, TexturesHelper.getBlackTexture())
+                .color(0f, 0f, 0f, 1f));
     }
 }

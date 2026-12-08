@@ -1,19 +1,16 @@
 package org.vmstudio.visor.core.client.tasks.types.movement.vehicle;
 
 
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import lombok.Getter;
-import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.vmstudio.visor.api.client.tasks.RegisterVisorTask;
 import org.vmstudio.visor.api.client.tasks.TaskType;
 import org.vmstudio.visor.api.client.tasks.VisorTask;
 import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McEntity;
 import org.vmstudio.visor.core.client.ClientContext;
-import org.vmstudio.visor.core.client.tasks.types.TaskRoomConsume;
-import org.vmstudio.visor.core.client.utils.RoomTasksUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import org.jetbrains.annotations.NotNull;
@@ -90,9 +87,9 @@ public class TaskBoat extends VisorTask {
         if (!VRClientSettings.isRoomBoatRowingEnabled()) return false;
         if (p == null || !p.isAlive()) return false;
         if (MC.gameMode == null) return false;
-        if (McVersionClientUtils.screen() != null) return false;
+        if (McMinecraftClient.screen() != null) return false;
         if (Minecraft.getInstance().options.keyUp.isDown()) return false;
-        return McVersionUtils.isBoat(p.getVehicle());
+        return McEntity.isBoat(p.getVehicle());
     }
 
     private double rowingSpeed(LocalPlayer player, HandType hand) {

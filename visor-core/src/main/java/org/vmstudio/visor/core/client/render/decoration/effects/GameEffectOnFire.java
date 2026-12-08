@@ -1,11 +1,15 @@
 package org.vmstudio.visor.core.client.render.decoration.effects;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McShaders;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McVertexBuilder;
+import org.vmstudio.visor.api.compatibility.mcversion.render.McFeatureRenderDispatcher;
+import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
+import org.vmstudio.visor.api.compatibility.mcversion.render.texture.McTextureAtlasSprite;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McDrawInputs;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McShaders;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
+import org.vmstudio.visor.api.ModLoader;
 import org.vmstudio.visor.api.client.player.pose.VRPlayerPoseClient;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
 import org.vmstudio.visor.api.client.render.VRRenderPass;
@@ -36,15 +40,25 @@ public class GameEffectOnFire extends VRGameEffect {
     private static final float  FIRE_HALF_WIDTH  = 0.3f;
     private static final float  FIRE_ALPHA       = 0.9f;
 
+    private static final McRenderPipeline FIRE = firePipeline(GL11C.GL_ALWAYS);
+    private static final McRenderPipeline FIRE_THIRD_PERSON = firePipeline(GL11C.GL_LEQUAL);
+
 
     public GameEffectOnFire(@NotNull VisorAddon owner) {
         super(owner);
     }
 
+
+
     @Override
     public void render(@NotNull VRRenderPass renderPass,
                        @NotNull PoseStack stack,
                        float partialTicks) {
+        // a mod handled the fire overlay; flush what it submitted within this pass
+        if (ModLoader.get().renderFireOverlay(Minecraft.getInstance().player, new PoseStack())) {
+            McFeatureRenderDispatcher.render();
+            return;
+        }
         // --- Prepare variables ---
         VRPlayerPoseClient renderPose = ClientContext.localPlayer.getPoseData(PlayerPoseType.RENDER);
         float fireHeight = (float)(renderPose.getHeadPivot().y()
@@ -63,25 +77,12 @@ public class GameEffectOnFire extends VRGameEffect {
         float vMax = sprite.getV1();
         float midU = (uMin + uMax) * 0.5f;
         float midV = (vMin + vMax) * 0.5f;
-        float shrink = McRenderUtils.uvShrinkRatio(sprite);
+        float shrink = McTextureAtlasSprite.uvShrinkRatio(sprite);
 
         float u0 = Mth.lerp(shrink, uMin, midU);
         float u1 = Mth.lerp(shrink, uMax, midU);
         float v0 = Mth.lerp(shrink, vMin, midV);
         float v1 = Mth.lerp(shrink, vMax, midV);
-
-        // --- GL setup ---
-        McGlState.depthFunc(
-                renderPass == VRRenderPass.THIRD_PERSON
-                        ? GL11C.GL_LEQUAL
-                        : GL11C.GL_ALWAYS
-        );
-        McGlState.enableBlend();
-        McGlState.defaultBlendFunc();
-        McGlState.enableDepthTest();
-
-        McShaders.use(McShaders.Core.POSITION_TEX_COLOR);
-        McGlState.setShaderTexture(0, atlas);
 
         // --- Pose setup ---
         stack.pushPose();
@@ -89,17 +90,17 @@ public class GameEffectOnFire extends VRGameEffect {
         RenderPoseHelper.applyCameraPose(renderPass, stack);
 
         // --- Render ---
-        McVertexBuilder buf = McVertexBuilder.get();
+        McVertexBuilder buf = McVertexBuilder.get()
+                .begin(renderPass == VRRenderPass.THIRD_PERSON ? FIRE_THIRD_PERSON : FIRE);
         for (int i = 0; i < 4; i++) {
             stack.pushPose();
             // spin quad around player
-            McRenderUtils.rotate(stack, Axis.YP.rotation(
+            McPoseStack.rotate(stack, Axis.YP.rotation(
                     i * (float)Math.PI/2 - renderPose.getBodyYaw()
             ));
             stack.translate(0, -fireHeight, 0);
 
             Matrix4f mat = stack.last().pose();
-            buf.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             buf.vertex(mat, -FIRE_HALF_WIDTH,0, -FIRE_HALF_WIDTH)
                     .uv(u1, v1).color(1,1,1,FIRE_ALPHA).endVertex();
             buf.vertex(mat,  FIRE_HALF_WIDTH,0, -FIRE_HALF_WIDTH)
@@ -108,14 +109,12 @@ public class GameEffectOnFire extends VRGameEffect {
                     .uv(u0, v0).color(1,1,1,FIRE_ALPHA).endVertex();
             buf.vertex(mat, -FIRE_HALF_WIDTH, fireHeight,  -FIRE_HALF_WIDTH)
                     .uv(u1, v0).color(1,1,1,FIRE_ALPHA).endVertex();
-            buf.draw();
 
             stack.popPose();
         }
+        buf.draw(new McDrawInputs().texture(0, atlas));
 
-        // --- Restore GL & pose ---
-        McGlState.depthFunc(GL11C.GL_LEQUAL);
-        McGlState.disableBlend();
+        // --- Restore pose ---
         stack.popPose();
     }
 
@@ -128,4 +127,14 @@ public class GameEffectOnFire extends VRGameEffect {
     public @NotNull String getId() {
         return ID;
     }
+
+
+    private static McRenderPipeline firePipeline(int depthFunction) {
+        return McRenderPipeline.builder(McShaders.Core.POSITION_TEX_COLOR,
+                        DefaultVertexFormat.POSITION_TEX_COLOR, PrimitiveTopology.QUADS)
+                .withDefaultBlend()
+                .withDepthTest(depthFunction)
+                .build();
+    }
+
 }

@@ -1,8 +1,8 @@
 // #!MC-VERSION:: 1.20.1-1.21.8
 package org.vmstudio.visor.mixin.client.renderer.entity.player;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McCamera;
+import org.vmstudio.visor.api.compatibility.mcversion.world.player.McAbstractClientPlayer;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -68,7 +68,7 @@ public class PlayerRenderMixins {
                 if(vrPlayer == null){
                     return;
                 }
-                String modelName = McRenderUtils.getModelName(player);
+                String modelName = McAbstractClientPlayer.getModelName(player);
                 var model = vrPlayer.getBodyType().getRenderer().getModelRenderer(
                         vrPlayer, modelName
                 );
@@ -112,7 +112,7 @@ public class PlayerRenderMixins {
                 return this.camera.rotation();
             }
             Vec3 source = VRRenderState.getRenderPass().isThirdPerson()
-                    ? McVersionClientUtils.cameraPosition(this.camera)
+                    ? McCamera.position(this.camera)
                     : ClientContext.localPlayer.getPoseData(PlayerPoseType.TICK).getHmd().getPositionVec3();
 
             Vec3 target = entity.position()

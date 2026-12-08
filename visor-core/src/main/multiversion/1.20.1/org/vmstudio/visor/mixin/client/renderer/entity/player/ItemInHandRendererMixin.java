@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 //?}
 //? if >=1.21.9 && <26.2 {
-/*import org.vmstudio.visor.api.compatibility.mcversion.render.McFeatureRenderer;
+/*import org.vmstudio.visor.api.compatibility.mcversion.render.McFeatureRenderDispatcher;
 *///?}
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -107,7 +107,7 @@ public abstract class ItemInHandRendererMixin implements ItemInHandRendererExten
                                 MultiBufferSource bufferSource,
                                 int pCombinedLight,
                                 ItemStack itemStack) {
-        renderMap(poseStack, McFeatureRenderer.collector(), pCombinedLight, itemStack);
+        renderMap(poseStack, McFeatureRenderDispatcher.collector(), pCombinedLight, itemStack);
     }
     *///?} else {
     /*@Override

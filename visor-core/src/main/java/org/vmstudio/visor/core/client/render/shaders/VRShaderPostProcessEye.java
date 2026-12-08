@@ -7,8 +7,10 @@ import me.phoenixra.atumvr.api.enums.EyeType;
 import me.phoenixra.atumvr.api.utils.GLUtils;
 import org.jetbrains.annotations.Nullable;
 import org.vmstudio.visor.api.client.settings.enums.ScalingFilter;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderTarget;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McShaderProgram;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McShaderProgram;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import org.vmstudio.visor.core.client.render.helpers.RenderShaderHelper;
 import org.vmstudio.visor.core.client.utils.ClientUtils;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
@@ -25,6 +27,7 @@ public class VRShaderPostProcessEye implements VRShader{
 
     @Getter
     private McShaderProgram handle;
+    private McRenderPipeline pipeline;
 
     private float desaturateProgress;
     private long desaturateLastMillis;
@@ -37,6 +40,13 @@ public class VRShaderPostProcessEye implements VRShader{
     @Override
     public void init() throws Exception {
         handle = McShaderProgram.core("vr_post_process_eye", DefaultVertexFormat.POSITION_TEX, false);
+        pipeline = McRenderPipeline.builder(handle, PrimitiveTopology.TRIANGLE_STRIP)
+                .withoutDepthTest()
+                .withDepthWrite(false)
+                .withCull(false)
+                .withColorWrite(true, false)
+                .withOwnMatrices()
+                .build();
     }
 
 
@@ -77,7 +87,8 @@ public class VRShaderPostProcessEye implements VRShader{
         handle.setUniform("uTargetWidth", (float) McRenderTarget.viewWidth(target));
         handle.setUniform("uTargetHeight", (float) McRenderTarget.viewHeight(target));
 
-        RenderShaderHelper.renderFullscreenQuad(handle, source);
+        handle.setSampler("Sampler0", source);
+        RenderShaderHelper.renderFullscreenQuad(pipeline);
     }
 
     private static float filterIndex(ScalingFilter filter) {

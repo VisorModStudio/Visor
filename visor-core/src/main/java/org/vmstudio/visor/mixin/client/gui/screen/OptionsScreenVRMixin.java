@@ -1,10 +1,10 @@
 // #!MC-VERSION:: 1.20.6+
 package org.vmstudio.visor.mixin.client.gui.screen;
 
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.gui.screens.settings.VRSettingsScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.layouts.SpacerElement;
 //? if >=1.21 {
@@ -18,10 +18,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.llamalad7.mixinextras.sugar.Local;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
 
 @Mixin(OptionsScreen.class)
 public class OptionsScreenVRMixin extends Screen {
@@ -34,7 +32,7 @@ public class OptionsScreenVRMixin extends Screen {
         return new Button.Builder(Component.translatable("visor.options.main.button"), (p) ->
         {
             Minecraft.getInstance().options.save();
-            McVersionClientUtils.setScreen(new VRSettingsScreen(this));
+            McMinecraftClient.setScreen(new VRSettingsScreen(this));
         }).build();
     }
 

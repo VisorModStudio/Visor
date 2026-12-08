@@ -12,7 +12,7 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import org.jetbrains.annotations.Nullable;
 import java.util.EnumMap;
 import org.vmstudio.visor.api.client.render.VRRenderPass;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.render.camera.VRCameraEntitySwap;

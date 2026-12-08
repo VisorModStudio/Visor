@@ -4,34 +4,41 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import lombok.Getter;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;
 import org.joml.Matrix4f;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McShaderProgram;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McShaderProgram;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 
 public class VRShaderTeleportPoint implements VRShader{
     @Getter
     private McShaderProgram handle;
+    @Getter
+    private McRenderPipeline pipeline;
 
     @Override
     public void init() throws Exception {
         handle = McShaderProgram.core("vr_teleport_point", DefaultVertexFormat.POSITION, true);
+        McRenderPipeline.Builder builder = McRenderPipeline.builder(handle, PrimitiveTopology.QUADS)
+                .withDepthWrite(false)
+                .withCull(false);
+        //? if <1.21.6 {
+        /*builder.withOwnMatrices();
+        *///?}
+        pipeline = builder.build();
     }
 
 
-    public McShaderProgram prepare(Matrix4f modelView,
-                                   Matrix4f projection,
-                                   float time,
-                                   AtumColor color){
+    public void prepare(Matrix4f modelView,
+                        Matrix4f projection,
+                        float time,
+                        AtumColor color){
         handle.setModelViewMatrix(modelView);
         handle.setProjectionMatrix(projection);
         setUniforms(time, color);
-        handle.apply();
-        return handle;
     }
 
     // drawn with the engine's current matrices
-    public McShaderProgram prepare(float time, AtumColor color) {
+    public void prepare(float time, AtumColor color) {
         setUniforms(time, color);
-        handle.use();
-        return handle;
     }
 
     private void setUniforms(float time, AtumColor color) {

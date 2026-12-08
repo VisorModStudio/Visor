@@ -2,6 +2,7 @@
 package org.vmstudio.visor.mixin.client.gui;
 
 import org.vmstudio.visor.api.client.ClientFeature;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.extensions.client.GuiExtension;
@@ -13,8 +14,6 @@ import net.minecraft.client.gui.Hud;
 /*import net.minecraft.client.gui.Gui;
 *///?}
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.ChatComponent;
-import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Final;
@@ -25,7 +24,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
 import org.vmstudio.visor.core.client.render.VRRenderState;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.Font;
@@ -50,20 +48,20 @@ public abstract class GuiMixin implements GuiExtension {
     @Inject(at = @At("HEAD"), method = "extractItemHotbar", cancellable = true)
     public void visor$noVanillaHotbar(CallbackInfo ci) {
         if(VisorState.get().isNotActive()
-                || (McVersionClientUtils.screen() == null
+                || (McMinecraftClient.screen() == null
                 && !VRClientSettings.isHudDisableHotBar()
                 && ClientContext.visor.isFeatureDisabled(ClientFeature.GUI_DISABLE_HUD))) return;
         ci.cancel();
     }
     @Inject(at = @At("HEAD"), method = "extractPlayerHealth", cancellable = true)
     public void visor$noVanillaPlayerHealth(CallbackInfo ci) {
-        if(VisorState.get().isNotActive() || (McVersionClientUtils.screen() == null
+        if(VisorState.get().isNotActive() || (McMinecraftClient.screen() == null
                 && ClientContext.visor.isFeatureDisabled(ClientFeature.GUI_DISABLE_HUD))) return;
         ci.cancel();
     }
     @Inject(at = @At("HEAD"), method = "extractVehicleHealth", cancellable = true)
     public void visor$noVanillaVehicleHealth(CallbackInfo ci) {
-        if(VisorState.get().isNotActive() || (McVersionClientUtils.screen() == null
+        if(VisorState.get().isNotActive() || (McMinecraftClient.screen() == null
                 && ClientContext.visor.isFeatureDisabled(ClientFeature.GUI_DISABLE_HUD))) return;
         ci.cancel();
     }
@@ -94,7 +92,7 @@ public abstract class GuiMixin implements GuiExtension {
     }
     @Unique
     private boolean visor$hudBarsVisible() {
-        return VisorState.get().isNotActive() || (McVersionClientUtils.screen() == null
+        return VisorState.get().isNotActive() || (McMinecraftClient.screen() == null
                 && ClientContext.visor.isFeatureDisabled(ClientFeature.GUI_DISABLE_HUD));
     }
     @Inject(at = @At("HEAD"), method = "extractChat", cancellable = true)

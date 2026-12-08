@@ -4,11 +4,10 @@ import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.client.gui.GuiTexture;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.vmstudio.visor.api.common.addon.component.ComponentIds;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
 
 /**
  * Base interface for Visor addons.
@@ -17,7 +16,7 @@ import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
 public interface VisorAddon {
 
     GuiTexture MISSING_ICON = new GuiTexture(
-            McVersionUtils.newResourceLoc(VisorAPI.MOD_ID, "textures/gui/overlays/missing_icon.png")
+            McIdentifier.create(VisorAPI.MOD_ID, "textures/gui/overlays/missing_icon.png")
     );
 
     /**

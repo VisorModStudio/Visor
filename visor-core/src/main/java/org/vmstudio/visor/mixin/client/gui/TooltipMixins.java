@@ -2,19 +2,14 @@
 package org.vmstudio.visor.mixin.client.gui;
 
 
-import org.vmstudio.visor.api.client.gui.overlays.framework.VROverlayScreen;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetTooltipHolder;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import org.spongepowered.asm.mixin.Shadow;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McButton;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.types.McButton;
 
 
 public class TooltipMixins {

@@ -1,11 +1,9 @@
 package org.vmstudio.visor.core.client.gui.overlays.builtin;
 
-import net.minecraft.util.Util;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.vmstudio.visor.api.client.gui.GuiTexture;
 import org.vmstudio.visor.api.client.gui.overlays.VROverlayHelper;
@@ -15,9 +13,8 @@ import org.vmstudio.visor.api.client.gui.overlays.options.types.OverlayOptionsPo
 import org.vmstudio.visor.api.client.player.pose.PoseAnchor;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.vmstudio.visor.api.common.addon.component.ComponentPriority;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
 import org.vmstudio.visor.core.client.utils.ClientUtils;
 
 import java.util.List;
@@ -26,7 +23,7 @@ import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
 public class VROverlayFullscreenWarning extends VROverlayScreen {
     public static String ID = "fullscreen_warning";
-    protected static Identifier RESOURCE = McVersionUtils.newResourceLoc("visor:textures/gui/overlays/warning.png");
+    protected static Identifier RESOURCE = McIdentifier.create("visor:textures/gui/overlays/warning.png");
     protected OverlayOptionsPose optionsPose;
 
     public VROverlayFullscreenWarning(@NotNull VisorAddon owner, @NotNull String id) {
@@ -42,22 +39,13 @@ public class VROverlayFullscreenWarning extends VROverlayScreen {
 
     @Override
     protected void onPreRender(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        int pulsePeriodMs = 1100;
-        float phase = (Util.getMillis() % pulsePeriodMs) / (float) pulsePeriodMs;
-        float pulse = (Mth.sin(phase * Mth.TWO_PI) + 1.0f) * 0.5f;
-
         int backgroundColor = 0xF0121417;
-        int glowRgb = 0xFFC24A;
-        int glowAlphaMax = 0x4D;
 
         guiGraphics.fill(0, 0, width, height, backgroundColor);
-        guiGraphics.fill(0, 0, width, height, ((int) Mth.lerp(pulse, 0, glowAlphaMax) << 24) | glowRgb);
 
         int iconMargin = 4;
         int iconSize = height - iconMargin * 2;
-        float iconAlphaMin = 0.45f;
 
-        McGlState.setShaderColor(1.0f, 1.0f, 1.0f, Mth.lerp(pulse, iconAlphaMin, 1.0f));
         GuiTexture warningIcon = new GuiTexture(
                 RESOURCE,
                 0, 0,
@@ -69,7 +57,6 @@ public class VROverlayFullscreenWarning extends VROverlayScreen {
                 iconMargin, iconMargin,
                 iconSize, iconSize
         );
-        McGlState.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
 
         int textColor = 0xFFF2E9D8;
         int descriptionColor = 0xFFB6AE9F;
@@ -80,11 +67,11 @@ public class VROverlayFullscreenWarning extends VROverlayScreen {
         int blockHeight = font.lineHeight + lines.size() * (font.lineHeight + lineGap);
         int textY = (height - blockHeight) / 2;
 
-        McGuiUtils.drawString(guiGraphics, font, warningText(), textX, textY, textColor, false);
+        McGuiGraphics.drawString(guiGraphics, font, warningText(), textX, textY, textColor, false);
         textY += font.lineHeight + lineGap;
 
         for (FormattedCharSequence line : lines) {
-            McGuiUtils.drawString(guiGraphics, font, line, textX, textY, descriptionColor, false);
+            McGuiGraphics.drawString(guiGraphics, font, line, textX, textY, descriptionColor, false);
             textY += font.lineHeight + lineGap;
         }
     }

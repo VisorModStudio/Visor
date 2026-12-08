@@ -18,7 +18,8 @@ import org.vmstudio.visor.api.common.addon.component.ComponentPriority;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.vmstudio.visor.api.common.eventbus.listener.VREventHandler;
 import org.vmstudio.visor.api.common.eventbus.listener.VREventListener;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
+import org.vmstudio.visor.api.compatibility.mcversion.world.item.McItemStack;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.render.helpers.RenderPoseHelper;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
@@ -26,10 +27,9 @@ import org.vmstudio.visor.core.client.tasks.types.TaskHotBar;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -51,29 +51,29 @@ public class VROverlayHotBar extends VROverlayRadialSelector
     private static final int SLOT_NUMBERS_IMAGE_DIFF = (112-HOTBAR_IMAGE_SIZE)/2;
 
     private GuiTexture hotbarSlotNumbers = new GuiTexture(
-            McVersionUtils.newResourceLoc(
+            McIdentifier.create(
                     VisorAPI.MOD_ID,"textures/gui/overlays/hotbar/slot_numbers.png"
             )
     );
 
     private GuiTexture hotbarSelectedMain0Tex = new GuiTexture(
-            McVersionUtils.newResourceLoc(
+            McIdentifier.create(
                     VisorAPI.MOD_ID,"textures/gui/overlays/hotbar/hotbar_main_selected0.png"
             )
     );
     private GuiTexture hotbarSelectedMain1Tex = new GuiTexture(
-            McVersionUtils.newResourceLoc(
+            McIdentifier.create(
                     VisorAPI.MOD_ID,"textures/gui/overlays/hotbar/hotbar_main_selected1.png"
             )
     );
 
     private GuiTexture hotbarSelectedOffhand0Tex = new GuiTexture(
-            McVersionUtils.newResourceLoc(
+            McIdentifier.create(
                     VisorAPI.MOD_ID,"textures/gui/overlays/hotbar/hotbar_offhand_selected0.png"
             )
     );
     private GuiTexture hotbarSelectedOffhand1Tex = new GuiTexture(
-            McVersionUtils.newResourceLoc(
+            McIdentifier.create(
                     VisorAPI.MOD_ID,"textures/gui/overlays/hotbar/hotbar_offhand_selected1.png"
             )
     );
@@ -236,21 +236,21 @@ public class VROverlayHotBar extends VROverlayRadialSelector
             int itemX = ((SelectionBoxHotBar) selectionBox).getItemX();
             int itemY = ((SelectionBoxHotBar) selectionBox).getItemY();
 
-            McGuiUtils.pushPose(guiGraphics);
-            McGuiUtils.renderItem(guiGraphics,
+            McGuiGraphics.pushPose(guiGraphics);
+            McGuiGraphics.renderItem(guiGraphics,
                     itemStack,
                     x + itemX,
                     y + itemY
 
             );
-            McGuiUtils.renderItemDecorations(guiGraphics,
+            McGuiGraphics.renderItemDecorations(guiGraphics,
                     this.font,
                     itemStack,
                     x + itemX,
                     y + itemY,
                     null
             );
-            McGuiUtils.popPose(guiGraphics);
+            McGuiGraphics.popPose(guiGraphics);
         }
 
 
@@ -317,8 +317,8 @@ public class VROverlayHotBar extends VROverlayRadialSelector
 
         MutableComponent itemName = Component.empty()
                 .append(itemStack.getHoverName())
-                .withStyle(McVersionUtils.rarityColor(itemStack.getRarity()));
-        if (McVersionUtils.hasCustomHoverName(itemStack)) {
+                .withStyle(McItemStack.rarityColor(itemStack.getRarity()));
+        if (McItemStack.hasCustomHoverName(itemStack)) {
             itemName.withStyle(ChatFormatting.ITALIC);
         }
 
@@ -337,7 +337,7 @@ public class VROverlayHotBar extends VROverlayRadialSelector
                 nameY + nameHeight + ITEM_NAME_PADDING_Y,
                 ITEM_NAME_BACKGROUND
         );
-        McGuiUtils.drawString(guiGraphics, font, itemName, nameX, nameY, 0xFFFFFFFF);
+        McGuiGraphics.drawString(guiGraphics, font, itemName, nameX, nameY, 0xFFFFFFFF);
     }
 
     @Override

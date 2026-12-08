@@ -3,7 +3,7 @@ package org.vmstudio.visor.api.client.gui.helpers;
 import net.minecraft.util.Util;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
@@ -45,7 +45,7 @@ public class GuiHelper {
             int y = center ? posY + (height - textHeight) / 2 : posY;
 
             if (textWidth <= width) {
-                McGuiUtils.drawString(guiGraphics, font, text, x, y, color, false);
+                McGuiGraphics.drawString(guiGraphics, font, text, x, y, color, false);
             } else {
                 int overflow = textWidth - width;
                 double d = (double) Util.getMillis() / 1000.0;
@@ -54,7 +54,7 @@ public class GuiHelper {
                 int offset = (int) Mth.lerp(f, 0.0, (double) overflow);
 
                 guiGraphics.enableScissor(posX, posY, posX + width, posY + height);
-                McGuiUtils.drawString(guiGraphics, font, text, posX - offset, y, color, false);
+                McGuiGraphics.drawString(guiGraphics, font, text, posX - offset, y, color, false);
                 guiGraphics.disableScissor();
             }
             return;
@@ -72,7 +72,7 @@ public class GuiHelper {
 
         // 1.21.4+ transforms the scissor by the pose, so it must be pushed outside the text scale
         guiGraphics.enableScissor(posX, posY, posX + width, posY + height);
-        McGuiUtils.pushPose(guiGraphics);
+        McGuiGraphics.pushPose(guiGraphics);
 
         if (scaledTextWidth <= width) {
             if (center) {
@@ -86,16 +86,16 @@ public class GuiHelper {
             // not truncated: below scale 1 the lost pixel would clip the last glyph
             float offset = (float) Mth.lerp(f, 0.0, (double) overflow);
 
-            McGuiUtils.translate(guiGraphics, -offset, 0);
+            McGuiGraphics.translate(guiGraphics, -offset, 0);
         }
 
-        McGuiUtils.translate(guiGraphics, posX, posY);
-        McGuiUtils.scale(guiGraphics, scale, scale);
-        McGuiUtils.translate(guiGraphics, -posX, -posY);
+        McGuiGraphics.translate(guiGraphics, posX, posY);
+        McGuiGraphics.scale(guiGraphics, scale, scale);
+        McGuiGraphics.translate(guiGraphics, -posX, -posY);
 
-        McGuiUtils.drawString(guiGraphics, font, text, x, y, color, false);
+        McGuiGraphics.drawString(guiGraphics, font, text, x, y, color, false);
 
-        McGuiUtils.popPose(guiGraphics);
+        McGuiGraphics.popPose(guiGraphics);
         guiGraphics.disableScissor();
     }
 
@@ -148,22 +148,22 @@ public class GuiHelper {
             drawY = targetY;
         }
 
-        McGuiUtils.pushPose(guiGraphics);
+        McGuiGraphics.pushPose(guiGraphics);
 
         // Apply the transform FIRST, before scissoring
-        McGuiUtils.translate(guiGraphics, drawX, drawY);
-        McGuiUtils.scale(guiGraphics, scale, scale);
-        McGuiUtils.translate(guiGraphics, -drawX, -drawY);
+        McGuiGraphics.translate(guiGraphics, drawX, drawY);
+        McGuiGraphics.scale(guiGraphics, scale, scale);
+        McGuiGraphics.translate(guiGraphics, -drawX, -drawY);
 
         // Calculate text position in the transformed space
         float baseX = drawX;
         float baseY = drawY;
 
-        McGuiUtils.drawString(guiGraphics, font, text, Math.round(baseX), Math.round(baseY), color, false);
+        McGuiGraphics.drawString(guiGraphics, font, text, Math.round(baseX), Math.round(baseY), color, false);
 
 
         // Restore transform state
-        McGuiUtils.popPose(guiGraphics);
+        McGuiGraphics.popPose(guiGraphics);
 
     }
 

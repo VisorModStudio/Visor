@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import org.vmstudio.visor.core.client.ClientContext;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
 
 import java.util.Arrays;
 import java.util.List;
@@ -67,7 +67,7 @@ public abstract class TitleScreenMixin extends Screen {
 
         gfx.fill(x - 1, y - 1, x + boxW + 1, y + boxH + 1, 0xFF5DD9FF);
         gfx.fill(x, y, x + boxW, y + boxH, 0xE6050B14);
-        McGuiUtils.drawCenteredString(gfx, font, msg, this.width / 2, y + padY, 0xFFFFFFFF);
+        McGuiGraphics.drawCenteredString(gfx, font, msg, this.width / 2, y + padY, 0xFFFFFFFF);
     }
 
     @Inject(method = "init", at = @At("TAIL"), order = 9999)
@@ -82,7 +82,7 @@ public abstract class TitleScreenMixin extends Screen {
                                              CallbackInfoReturnable<Boolean> cir) {
         if (visor$vrModeButton != null
                 && visor$vrModeButton.isExpanded()
-                && visor$vrModeButton.mouseClicked(event.x(), event.y(), event.button())) {
+                && visor$vrModeButton.mcMouseClicked(event.x(), event.y(), event.button(), event.modifiers(), doubleClick)) {
             cir.setReturnValue(true);
         }
     }

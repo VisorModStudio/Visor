@@ -1,10 +1,6 @@
 package org.vmstudio.visor.core.client.player;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McEntity;
-import org.vmstudio.visor.api.compatibility.mcversion.McClientInput;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
-
+import org.vmstudio.visor.api.compatibility.mcversion.*;
 import lombok.Getter;
 
 import lombok.Setter;
@@ -23,6 +19,9 @@ import org.vmstudio.visor.api.common.network.toserver.vrstate.ActiveHandPayloadT
 import org.vmstudio.visor.api.common.player.VRPose;
 import org.vmstudio.visor.api.common.player.VRPlayer;
 import org.vmstudio.visor.api.common.utils.VRMathUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McEntity;
+import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McEntityDimensions;
+import org.vmstudio.visor.api.compatibility.mcversion.world.player.McClientInput;
 import org.vmstudio.visor.api.server.VRServerSettings;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.player.pose.LocalPlayerPose;
@@ -200,7 +199,7 @@ public class VRLocalPlayerImpl implements VRLocalPlayer {
         );
 
         this.updatePlayerLook(MC.player, PlayerPoseType.TICK);
-        this.overlayFocused = McVersionClientUtils.screen() != null || ClientContext.cursorHandler.isAnyHandFocused(false);
+        this.overlayFocused = McMinecraftClient.screen() != null || ClientContext.cursorHandler.isAnyHandFocused(false);
 
         ClientNetworking.sendVRPlayerState();
 
@@ -323,8 +322,8 @@ public class VRLocalPlayerImpl implements VRLocalPlayer {
 
         if (canAutoClimb && McEntity.fallDistance(player) == 0.0) {
             // Reduce the collision box width for climbing checks.
-            float climbShrink = McVersionUtils.dimensionsWidth(
-                    player.getDimensions(player.getPose())) * 0.45F;
+            var entityDimensions = player.getDimensions(player.getPose());
+            float climbShrink = McEntityDimensions.width(entityDimensions) * 0.45F;
             double climbShrinkHalfWidth = playerHalfWidth - climbShrink;
 
             AABB collisionBoxClimb = new AABB(

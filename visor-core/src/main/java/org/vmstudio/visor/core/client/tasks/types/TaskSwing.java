@@ -1,7 +1,6 @@
 package org.vmstudio.visor.core.client.tasks.types;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.api.client.input.HapticFeedback;
 import lombok.Getter;
 import lombok.Setter;
@@ -45,6 +44,7 @@ import org.vmstudio.visor.api.client.tasks.VisorTask;
 import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.vmstudio.visor.api.common.eventbus.event.VREvent;
+import org.vmstudio.visor.api.compatibility.mcversion.util.McUtils;
 import org.vmstudio.visor.compatibility.sable.SableCompatHelper;
 import org.vmstudio.visor.api.common.network.toserver.SwingAttackPayloadToServer;
 import org.vmstudio.visor.api.common.network.toserver.SwingBlockPayloadToServer;
@@ -292,7 +292,7 @@ public class TaskSwing extends VisorTask {
                 && !p.isSpectator()
                 && p.getVehicle() == null
                 && !TaskRoomClimb.getInstance().isGrabbed()
-                && McVersionClientUtils.screen() == null
+                && McMinecraftClient.screen() == null
                 && (VRServerSettings.isAttacksWhileBlocking() || !p.isBlocking());
     }
 
@@ -499,7 +499,7 @@ public class TaskSwing extends VisorTask {
         final boolean isFarmItem = ItemClassifier.FARMING_TOOL.is(handItem);
         final boolean isFarmableBlock = isFarmItem &&
                 (BlockClassifier.FARMABLE_BLOCK.is(blockState.getBlock()) ||
-                        McVersionUtils.shouldSwing(handItem.useOn(new UseOnContext(
+                        McUtils.shouldSwing(handItem.useOn(new UseOnContext(
                                 player.level(), player, interactionHand,
                                 player.getItemInHand(interactionHand).copy(), blockHit
                         ))));

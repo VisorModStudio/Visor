@@ -431,41 +431,41 @@ public abstract class VROverlayFrameBuffer implements VROverlay {
 
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int buttonType) {
+    public boolean mcMouseClicked(double mouseX, double mouseY, int buttonType, int modifiers, boolean doubleClick) {
         return false;
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int buttonType) {
+    public boolean mcMouseReleased(double mouseX, double mouseY, int buttonType, int modifiers) {
         return false;
     }
 
     @Override
-    public void mouseMoved(double mouseX, double mouseY) {
+    public void mcMouseMoved(double mouseX, double mouseY) {
 
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int buttonType, double deltaX, double deltaY) {
+    public boolean mcMouseDragged(double mouseX, double mouseY, int buttonType, int modifiers, double deltaX, double deltaY) {
         return false;
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollDelta) {
+    public boolean mcMouseScrolled(double mouseX, double mouseY, double scrollDelta) {
         return false;
     }
 
     @Override
-    public boolean keyReleased(int keyCode, int keyScan, int modifiers) {
+    public boolean mcKeyReleased(int keyCode, int keyScan, int modifiers) {
         return false;
     }
 
     @Override
-    public boolean charTyped(char chr, int modifiers) {
+    public boolean mcCharTyped(char chr, int modifiers) {
         return false;
     }
     @Override
-    public boolean keyPressed(int keyCode, int keyScan, int modifiers) {
+    public boolean mcKeyPressed(int keyCode, int keyScan, int modifiers) {
         return false;
     }
 

@@ -1,7 +1,7 @@
 // #!MC-VERSION:: 1.21.3-1.21.8
 package org.vmstudio.visor.mixin.client.renderer.entity.player.layers;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -70,7 +70,7 @@ public abstract class ElytraLayerMixin<S extends HumanoidRenderState, M extends 
         visor$placement.place(vrPlayer, model.body, visor$offset, visor$offset);
         original.call(instance, visor$offset.x, -visor$offset.y, -visor$offset.z);
 
-        McRenderUtils.rotate(instance, Axis.XP.rotation(visor$placement.pitch()));
-        McRenderUtils.rotate(instance, Axis.YP.rotation(visor$placement.yaw()));
+        McPoseStack.rotate(instance, Axis.XP.rotation(visor$placement.pitch()));
+        McPoseStack.rotate(instance, Axis.YP.rotation(visor$placement.yaw()));
     }
 }

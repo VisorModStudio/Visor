@@ -19,6 +19,7 @@ import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.addon.component.ComponentPriority;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McScreen;
 import org.vmstudio.visor.core.client.ClientContext;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -329,7 +330,7 @@ public class VROverlayDemo extends VROverlayScreen {
     }
 
     @Override
-    protected boolean onMouseClicked(double mouseX, double mouseY, int buttonType) {
+    public boolean mcMouseClicked(double mouseX, double mouseY, int buttonType, int modifiers, boolean doubleClick) {
         if(movingByAnchor == null) return true;
         stopMovingByAnchor();
         return true;
@@ -341,7 +342,7 @@ public class VROverlayDemo extends VROverlayScreen {
         if(target instanceof VROverlayScreen overlayScreen
                 && overlayScreen.getGuiScaleFactor() > 0){
             guiScaleFactor = overlayScreen.getGuiScaleFactor();
-            McGuiUtils.initScreen(
+            McScreen.initScreen(
                     this,
                     getRequestedWidthScaled(),
                     getRequestedHeightScaled()

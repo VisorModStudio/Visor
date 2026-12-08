@@ -43,7 +43,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.ForgeHooksClient;
 //? if >=1.21.2 {
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McDeltaTracker;
 //?} else {
 /*import net.minecraftforge.client.event.RenderLevelStageEvent;
 *///?}
@@ -368,7 +368,7 @@ public class ForgeModLoader implements ModLoader {
             if (renderer == null) {
                 return false;
             }
-            renderer.render(mat, org.vmstudio.visor.api.compatibility.mcversion.render.McFeatureRenderer.collector());
+            renderer.render(mat, org.vmstudio.visor.api.compatibility.mcversion.render.McFeatureRenderDispatcher.collector());
             return true;
         }
     }
@@ -439,7 +439,7 @@ public class ForgeModLoader implements ModLoader {
     @Override
     //?}
     public void fireLevelStage(RenderPipelineStage stage) {
-        fireCallbacks(stage, new PoseStack(), McRenderUtils.partialTick());
+        fireCallbacks(stage, new PoseStack(), McDeltaTracker.partialTick());
     }
     //?} else {
     /*private void onRenderLevelStage(RenderLevelStageEvent event) {

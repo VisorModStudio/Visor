@@ -1,6 +1,6 @@
 package org.vmstudio.visor.core.client.gui.screens.settings.categories;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
 import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;
 import org.vmstudio.visor.api.client.gui.GuiTexture;
@@ -16,7 +16,7 @@ import org.vmstudio.visor.api.client.gui.widgets.lists.CheckboxList;
 import org.vmstudio.visor.api.client.gui.widgets.lists.TexturedSelectionList;
 import org.vmstudio.visor.api.client.gui.widgets.sets.DynamicWidgetSet;
 import org.vmstudio.visor.api.common.addon.component.ComponentIds;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.util.McClientUtils;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorClientImpl;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.settings.VROverlaySettings;
@@ -52,7 +52,7 @@ public class VRSettingsPresets extends VROptionsSet {
     );
 
     public static final GuiTexture BACKGROUND_BUILT_IN = new GuiTexture(
-            McVersionUtils.newResourceLoc(
+            McIdentifier.create(
                     "visor:textures/gui/settings/presets_built_in_background.png"
             ),
             0, 0,
@@ -60,7 +60,7 @@ public class VRSettingsPresets extends VROptionsSet {
             144, 125
     );
     public static final GuiTexture BACKGROUND_CUSTOM = new GuiTexture(
-            McVersionUtils.newResourceLoc(
+            McIdentifier.create(
                     "visor:textures/gui/settings/presets_custom_background.png"
             ),
             0, 0,
@@ -68,7 +68,7 @@ public class VRSettingsPresets extends VROptionsSet {
             144, 125
     );
     public static final GuiTexture BACKGROUND_CREATE = new GuiTexture(
-            McVersionUtils.newResourceLoc(
+            McIdentifier.create(
                     "visor:textures/gui/settings/presets_create_background.png"
             ),
             0, 0,
@@ -77,7 +77,7 @@ public class VRSettingsPresets extends VROptionsSet {
     );
 
 
-    private static final Identifier RESOURCE = McVersionUtils.newResourceLoc(
+    private static final Identifier RESOURCE = McIdentifier.create(
             "visor:textures/gui/settings/general.png"
     );
     private static final int RESOURCE_WIDTH = 274;
@@ -746,7 +746,7 @@ public class VRSettingsPresets extends VROptionsSet {
             var dir = ClientContext.settingsManager.getPresetsCatalog()
                     .getDirectory().toUri();
 
-            McVersionClientUtils.openUri(
+            McClientUtils.openUri(
                     dir
             );
         }

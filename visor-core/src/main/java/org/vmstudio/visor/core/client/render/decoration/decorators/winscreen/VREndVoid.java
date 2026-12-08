@@ -1,21 +1,20 @@
 package org.vmstudio.visor.core.client.render.decoration.decorators.winscreen;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McShaderProgram;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McVertexBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McDrawInputs;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McShaderProgram;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
-import org.lwjgl.opengl.GL11C;
 import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.core.client.render.VRShaders;
 import org.vmstudio.visor.core.client.render.helpers.RenderPoseHelper;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import org.vmstudio.visor.core.client.render.shaders.VRShaderEndPortal;
 
 
 public final class VREndVoid {
@@ -40,33 +39,24 @@ public final class VREndVoid {
 
 
     public static void render(PoseStack poseStack, float driftRad, float portalTicks) {
-        McShaderProgram shader = VRShaders.getEndPortal().getHandle();
+        VRShaderEndPortal endPortal = VRShaders.getEndPortal();
+        McShaderProgram shader = endPortal.getHandle();
 
         float previousGameTime = McGlState.shaderGameTime();
         McGlState.setShaderGameTime((long) portalTicks, portalTicks % 1.0f);
 
-        shader.use();
         //? if >=1.20.5 {
         // 1.20.5 deleted ShaderInstance's IViewRotMat
         shader.setUniform("IViewRotMat", new Matrix3f(
                 RenderPoseHelper.getViewRotation(VRRenderState.getRenderPass())).invert());
         //?}
-        McGlState.setShaderTexture(0, TheEndPortalRenderer.END_SKY_LOCATION);
-        McGlState.setShaderTexture(1, TheEndPortalRenderer.END_PORTAL_LOCATION);
-        McGlState.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
-        McGlState.disableBlend();
-        McGlState.disableCull();
-        McGlState.enableDepthTest();
-        McGlState.depthFunc(GL11C.GL_ALWAYS);
-        McGlState.depthMask(true);
 
         poseStack.pushPose();
         try {
-            McRenderUtils.rotate(poseStack, Axis.YP.rotation(driftRad));
+            McPoseStack.rotate(poseStack, Axis.YP.rotation(driftRad));
 
             Matrix4f pose = poseStack.last().pose();
-            McVertexBuilder bufferBuilder = McVertexBuilder.get();
-            bufferBuilder.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION);
+            McVertexBuilder bufferBuilder = McVertexBuilder.get().begin(endPortal.getBackdropPipeline());
             for (int[] face : FACES) {
                 for (int corner : face) {
                     float[] offset = CORNERS[corner];
@@ -78,7 +68,9 @@ public final class VREndVoid {
                     ).endVertex();
                 }
             }
-            bufferBuilder.draw();
+            bufferBuilder.draw(new McDrawInputs()
+                    .texture(0, TheEndPortalRenderer.END_SKY_LOCATION)
+                    .texture(1, TheEndPortalRenderer.END_PORTAL_LOCATION));
         } finally {
             poseStack.popPose();
             //? if >=1.20.5 {
@@ -86,8 +78,6 @@ public final class VREndVoid {
             shader.setUniform("IViewRotMat", new Matrix3f());
             //?}
             McGlState.setShaderGameTime(previousGameTime);
-            McGlState.depthFunc(GL11C.GL_LEQUAL);
-            McGlState.enableCull();
         }
     }
 }

@@ -9,9 +9,9 @@ import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.vmstudio.visor.api.client.VRPlayMode;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
 import org.vmstudio.visor.api.compatibility.mcversion.gui.McScreen;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
@@ -20,7 +20,7 @@ import org.vmstudio.visor.core.client.utils.ClientUtils;
 import java.util.List;
 
 public class VRInactiveScreen extends McScreen {
-    private static final Identifier HEADSET_ICON = McVersionUtils.newResourceLoc("visor:icon_headset.png");
+    private static final Identifier HEADSET_ICON = McIdentifier.create("visor:icon_headset.png");
     private static final int ICON_TEXTURE_WIDTH = 256;
     private static final int ICON_TEXTURE_HEIGHT = 144;
     private static final int ICON_WIDTH = 64;
@@ -59,23 +59,23 @@ public class VRInactiveScreen extends McScreen {
     }
 
     @Override
-    protected void renderScreenBackground(@NotNull GuiGraphicsExtractor gfx, int mx, int my, float pt) {
+    protected void mcRenderBackground(@NotNull GuiGraphicsExtractor gfx, int mx, int my, float pt) {
         gfx.fill(0, 0, width, height, 0xFF000000);
     }
 
     @Override
-    protected void renderContents(@NotNull GuiGraphicsExtractor gfx, int mx, int my, float pt) {
-        McGuiUtils.blit(gfx, HEADSET_ICON,
+    protected void mcRenderContents(@NotNull GuiGraphicsExtractor gfx, int mx, int my, float pt) {
+        McGuiGraphics.blit(gfx, HEADSET_ICON,
                 (width - ICON_WIDTH) / 2, iconY, ICON_WIDTH, ICON_HEIGHT,
                 0, 0, ICON_TEXTURE_WIDTH, ICON_TEXTURE_HEIGHT,
                 ICON_TEXTURE_WIDTH, ICON_TEXTURE_HEIGHT);
 
         int y = titleY;
         for (var line : titleLines) {
-            McGuiUtils.drawString(gfx, font, line, (width - font.width(line)) / 2, y, 0xFFFFFFFF, false);
+            McGuiGraphics.drawString(gfx, font, line, (width - font.width(line)) / 2, y, 0xFFFFFFFF, false);
             y += font.lineHeight;
         }
-        super.renderContents(gfx, mx, my, pt);
+        super.mcRenderContents(gfx, mx, my, pt);
     }
 
     @Override
@@ -92,7 +92,7 @@ public class VRInactiveScreen extends McScreen {
 
     @Override
     public void onClose() {
-        McVersionClientUtils.setScreen(parent);
+        McMinecraftClient.setScreen(parent);
     }
 
     private void exitVR() {

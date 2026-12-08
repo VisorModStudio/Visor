@@ -3,6 +3,7 @@ package org.vmstudio.visor.core.client.settings;
 import lombok.Getter;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.vmstudio.visor.api.client.settings.VROptionCategory;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.compatibility.ShaderCompatHelper;
 import org.vmstudio.visor.compatibility.iris.IrisCompatHelper;
 import org.vmstudio.visor.core.client.VisorState;
@@ -16,7 +17,6 @@ import java.util.Objects;
 import java.util.function.Function;
 
 import org.vmstudio.visor.core.client.ClientContext;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -119,7 +119,7 @@ public enum VROptionWidgetType {
                 ).setOnChanged(
                         ()->{
                             //reinit screen
-                            McVersionClientUtils.setScreen(McVersionClientUtils.screen());
+                            McMinecraftClient.setScreen(McMinecraftClient.screen());
                         }
                 ).build();
             }

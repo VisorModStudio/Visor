@@ -1,7 +1,11 @@
 package org.vmstudio.visor.core.client.render.player;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
+import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderTypes;
+//? if <26.2 {
+/*import org.vmstudio.visor.api.compatibility.mcversion.render.McModelPart;
+*///?}
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import me.phoenixra.atumvr.api.enums.ControllerType;
@@ -16,6 +20,7 @@ import org.vmstudio.visor.core.client.player.VRClientPlayers;
 import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.core.client.render.player.model.CenteredArmsPlayerMesh;
 import org.vmstudio.visor.core.client.render.player.model.full.VRPlayerModelFull;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McBlendFactor;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -274,14 +279,14 @@ public class VRPlayerRendererFull extends AvatarRenderer<AbstractClientPlayer> {
         McGlState.enableBlend();
         McGlState.enableCull();
         McGlState.blendFuncSeparate(
-                McGlState.Blend.SRC_ALPHA,
-                McGlState.Blend.ONE_MINUS_SRC_ALPHA,
-                McGlState.Blend.ONE,
-                McGlState.Blend.ONE_MINUS_SRC_ALPHA
+                McBlendFactor.SRC_ALPHA,
+                McBlendFactor.ONE_MINUS_SRC_ALPHA,
+                McBlendFactor.ONE,
+                McBlendFactor.ONE_MINUS_SRC_ALPHA
         );
 
         //? if >=26.2 {
-        RenderType renderType = McRenderUtils.entityTranslucent(skin);
+        RenderType renderType = McRenderTypes.entityTranslucent(skin);
         buffer.submitModel(new Model<Unit>(arm, texture -> renderType) {
             @Override
             public void setupAnim(Unit state) {
@@ -296,20 +301,20 @@ public class VRPlayerRendererFull extends AvatarRenderer<AbstractClientPlayer> {
         *///?}
         //?} elif >=1.21.2 {
         /*poseArm(arm, left);
-        var consumer = buffer.getBuffer(McRenderUtils.entityTranslucent(skin));
+        var consumer = buffer.getBuffer(McRenderTypes.entityTranslucent(skin));
         // the sleeve is a child of the arm since 1.21.2
         sleeve.resetPose();
         sleeve.visible = true;
-        McRenderUtils.renderModelPart(arm, poseStack, consumer, combinedLight,
+        McModelPart.render(arm, poseStack, consumer, combinedLight,
                 OverlayTexture.NO_OVERLAY);
         *///?} else {
         /*poseArm(arm, left);
-        var consumer = buffer.getBuffer(McRenderUtils.entityTranslucent(skin));
+        var consumer = buffer.getBuffer(McRenderTypes.entityTranslucent(skin));
         sleeve.copyFrom(arm);
         sleeve.visible = true;
-        McRenderUtils.renderModelPart(arm, poseStack, consumer, combinedLight,
+        McModelPart.render(arm, poseStack, consumer, combinedLight,
                 OverlayTexture.NO_OVERLAY);
-        McRenderUtils.renderModelPart(sleeve, poseStack, consumer, combinedLight,
+        McModelPart.render(sleeve, poseStack, consumer, combinedLight,
                 OverlayTexture.NO_OVERLAY);
         *///?}
 
@@ -333,7 +338,7 @@ public class VRPlayerRendererFull extends AvatarRenderer<AbstractClientPlayer> {
     protected void setupRotations(AvatarRenderState state, PoseStack poseStack, float bodyRot, float scale) {
         if (VRRenderState.getPhase().isVRGui()) {
             if (state.isFallFlying || state.isVisuallySwimming || state.isAutoSpinAttack) {
-                McRenderUtils.rotate(poseStack, Axis.YP.rotationDegrees(180.0F - bodyRot));
+                McPoseStack.rotate(poseStack, Axis.YP.rotationDegrees(180.0F - bodyRot));
                 return;
             }
         } else {
@@ -346,7 +351,7 @@ public class VRPlayerRendererFull extends AvatarRenderer<AbstractClientPlayer> {
     protected void setupRotations(PlayerRenderState state, PoseStack poseStack, float bodyRot, float scale) {
         if (VRRenderState.getPhase().isVRGui()) {
             if (state.isFallFlying || state.isVisuallySwimming || state.isAutoSpinAttack) {
-                McRenderUtils.rotate(poseStack, Axis.YP.rotationDegrees(180.0F - bodyRot));
+                McPoseStack.rotate(poseStack, Axis.YP.rotationDegrees(180.0F - bodyRot));
                 return;
             }
         } else {
@@ -361,7 +366,7 @@ public class VRPlayerRendererFull extends AvatarRenderer<AbstractClientPlayer> {
     {
         if (VRRenderState.getPhase().isVRGui()) {
             if (player.isFallFlying() || player.isVisuallySwimming() || player.isAutoSpinAttack()) {
-                McRenderUtils.rotate(poseStack, Axis.YP.rotationDegrees(180.0F - rotationYaw));
+                McPoseStack.rotate(poseStack, Axis.YP.rotationDegrees(180.0F - rotationYaw));
                 return;
             }
         } else {
@@ -376,7 +381,7 @@ public class VRPlayerRendererFull extends AvatarRenderer<AbstractClientPlayer> {
     {
         if (VRRenderState.getPhase().isVRGui()) {
             if (player.isFallFlying() || player.isVisuallySwimming() || player.isAutoSpinAttack()) {
-                McRenderUtils.rotate(poseStack, Axis.YP.rotationDegrees(180.0F - rotationYaw));
+                McPoseStack.rotate(poseStack, Axis.YP.rotationDegrees(180.0F - rotationYaw));
                 return;
             }
         } else {

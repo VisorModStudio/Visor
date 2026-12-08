@@ -5,18 +5,17 @@ package org.vmstudio.visor.mixin.client.input;
 import org.objectweb.asm.Opcodes;
 //?}
 import org.spongepowered.asm.mixin.Unique;
-import org.vmstudio.visor.api.compatibility.mcversion.McPlayerInput;
+import org.vmstudio.visor.api.compatibility.mcversion.world.player.McClientInput;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.tasks.types.movement.TaskRoomSneak;
 import org.vmstudio.visor.core.client.tasks.types.movement.vehicle.TaskVehicle;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.KeyboardInput;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
 
 
 @Mixin(KeyboardInput.class)
@@ -52,19 +51,19 @@ public class MovementInputMixin {
         }
         KeyboardInput input = (KeyboardInput) (Object) this;
 
-        boolean screenOpen = McVersionClientUtils.screen() != null;
+        boolean screenOpen = McMinecraftClient.screen() != null;
         if (screenOpen) {
-            McPlayerInput.setJumping(input, false);
+            McClientInput.setJump(input, false);
         }
 
-        McPlayerInput.setSneaking(input, !screenOpen
-                && (McPlayerInput.isSneaking(input)
+        McClientInput.setShift(input, !screenOpen
+                && (McClientInput.isShiftPressed(input)
                 || TaskRoomSneak.getInstance().isSneaking()
                 || TaskVehicle.getInstance().isDismountRequested()));
 
         if (ClientContext.localPlayer.isMoving()) {
             var movement = ClientContext.localPlayer.getMovement();
-            McPlayerInput.setImpulses(input, -movement.x, movement.y);
+            McClientInput.setMoveVector(input, -movement.x, movement.y);
         }
     }
 }

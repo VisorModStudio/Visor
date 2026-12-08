@@ -2,6 +2,7 @@
 package org.vmstudio.visor.mixin.client.gui;
 
 import org.vmstudio.visor.api.client.ClientFeature;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import net.minecraft.client.Minecraft;
@@ -13,7 +14,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
 
 public class BossBarMixins {
 
@@ -29,7 +29,7 @@ public class BossBarMixins {
 
         @Inject(at = @At("HEAD"), method = "extractRenderState", cancellable = true)
         public void visor$noVanillaGuiBossHealth(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-            if (VisorState.get().isNotActive() || (McVersionClientUtils.screen() == null
+            if (VisorState.get().isNotActive() || (McMinecraftClient.screen() == null
                     && ClientContext.visor.isFeatureDisabled(ClientFeature.GUI_DISABLE_HUD))) {
                 return;
             }

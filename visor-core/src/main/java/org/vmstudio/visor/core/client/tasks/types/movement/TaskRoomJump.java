@@ -6,9 +6,9 @@ import org.vmstudio.visor.api.client.tasks.RegisterVisorTask;
 import org.vmstudio.visor.api.client.tasks.TaskType;
 import org.vmstudio.visor.api.client.tasks.VisorTask;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.tags.FluidTags;
 import org.jetbrains.annotations.NotNull;
@@ -63,7 +63,7 @@ public class TaskRoomJump extends VisorTask {
             return false;
         }
         if(!VRClientSettings.isRoomJumpEnabled()) return false;
-        if (McVersionClientUtils.screen() != null) return false;
+        if (McMinecraftClient.screen() != null) return false;
         if (!RoomTasksUtils.isBodyFree(p) || ClientContext.localPlayer.isClimbing()) return false;
         // Only allow jump if the player is on solid ground
         // and not performing other actions.

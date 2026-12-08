@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 
 //? if >=1.20.5 {
 // 1.20.5 dropped the ForgeGui overlay system, vanilla GuiMixin covers the whole HUD
@@ -46,14 +46,14 @@ public abstract class ForgeIngameGuiVRMixin {
         }
 
         if (overlay == VanillaGuiOverlay.CHAT_PANEL.type()) {
-            if (!(McVersionClientUtils.screen() instanceof ChatScreen)) {
+            if (!(McMinecraftClient.screen() instanceof ChatScreen)) {
                 info.setReturnValue(true);
             }
             return;
         }
 
         if (visor$isForgeHud(overlay)
-                && (McVersionClientUtils.screen() != null
+                && (McMinecraftClient.screen() != null
                 || ClientContext.visor.isFeatureEnabled(ClientFeature.GUI_DISABLE_HUD))) {
             info.setReturnValue(true);
         }

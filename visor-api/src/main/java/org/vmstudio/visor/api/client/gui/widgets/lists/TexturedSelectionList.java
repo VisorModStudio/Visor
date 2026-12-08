@@ -1,6 +1,7 @@
 package org.vmstudio.visor.api.client.gui.widgets.lists;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
 import lombok.Getter;
 import org.vmstudio.visor.api.VisorAPI;
@@ -26,13 +27,13 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McSelectionList;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McScreen;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.types.McSelectionList;
 
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
 
 
 public class TexturedSelectionList extends McSelectionList<TexturedSelectionList.TexturedRow> {
@@ -99,9 +100,9 @@ public class TexturedSelectionList extends McSelectionList<TexturedSelectionList
         this.onSelected = onSelected;
 
 
-        this.setRenderTopAndBottom(false);
-        this.setRenderBackground(false);
-        this.setRenderSelection(false);
+        this.mcSetRenderTopAndBottom(false);
+        this.mcSetRenderBackground(false);
+        this.mcSetRenderSelection(false);
 
         resetEntries(rawEntries);
     }
@@ -162,7 +163,7 @@ public class TexturedSelectionList extends McSelectionList<TexturedSelectionList
     //Rendering
 
     @Override
-    public void renderContents(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void mcRenderContents(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         // Determine hovered entry across columns
         this.hoveredEntry = null;
         if (this.isMouseOver(mouseX, mouseY)) {
@@ -186,21 +187,21 @@ public class TexturedSelectionList extends McSelectionList<TexturedSelectionList
         }
 
         this.enableScissor(guiGraphics);
-        this.renderRows(guiGraphics, mouseX, mouseY, partialTick);
+        this.mcRenderRows(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.disableScissor();
 
-        int scrollX = this.scrollbarX();
-        int maxScroll = this.maxScroll();
+        int scrollX = this.mcScrollbarX();
+        int maxScroll = this.mcMaxScroll();
         if (maxScroll > 0) {
-            int trackTop = listTop() + this.paddingTop;
-            int trackBottom = listBottom() - this.paddingTop;
+            int trackTop = mcListTop() + this.paddingTop;
+            int trackBottom = mcListBottom() - this.paddingTop;
             int viewH = trackBottom - trackTop;
 
             int thumbH = (int) (viewH * (float) viewH / ((float) viewH + maxScroll));
             thumbH = Mth.clamp(thumbH, 32, viewH - 8);
 
             int thumbY = trackTop
-                    + (int) (this.scrollValue() * (viewH - thumbH) / (float) maxScroll);
+                    + (int) (this.mcScrollValue() * (viewH - thumbH) / (float) maxScroll);
 
             var scrollBarTex = scrolling
                     ? widgetInfo.getTextureScrollBarActive()
@@ -216,17 +217,17 @@ public class TexturedSelectionList extends McSelectionList<TexturedSelectionList
     }
 
     @Override
-    protected void renderRows(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void mcRenderRows(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         int i = this.getRowLeft();
         int j = this.getRowWidth();
-        int k = entryHeight() - paddingTop;
+        int k = mcEntryHeight() - paddingTop;
         int l = this.getItemCount();
 
         for (int m = 0; m < l; ++m) {
             int n = this.getRowTop(m);
             int o = this.getRowBottom(m);
-            if (o >= listTop() && n <= listBottom()) {
-                this.renderRow(guiGraphics, mouseX, mouseY, partialTick, m, i, n, j, k);
+            if (o >= mcListTop() && n <= mcListBottom()) {
+                this.mcRenderRow(guiGraphics, mouseX, mouseY, partialTick, m, i, n, j, k);
             }
         }
     }
@@ -261,7 +262,7 @@ public class TexturedSelectionList extends McSelectionList<TexturedSelectionList
 
         Screen screen = getAttachedTo();
         if (screen != null) {
-            McGuiUtils.setTooltipForNextRenderPass(
+            McScreen.setTooltipForNextRenderPass(
                     screen, guiGraphics,
                     this.tooltip, DefaultTooltipPositioner.INSTANCE,
                     mouseX, mouseY, false
@@ -275,7 +276,7 @@ public class TexturedSelectionList extends McSelectionList<TexturedSelectionList
         if (overlay != null) {
             return overlay;
         }
-        return McVersionClientUtils.screen();
+        return McMinecraftClient.screen();
     }
 
     //Entry management
@@ -332,14 +333,14 @@ public class TexturedSelectionList extends McSelectionList<TexturedSelectionList
     }
 
     public void scrollTo(@NotNull TexturedEntry entry) {
-        int maxScroll = this.maxScroll();
+        int maxScroll = this.mcMaxScroll();
         if (maxScroll <= 0) return;
 
         // Find which row contains this entry
         for (int i = 0; i < this.getItemCount(); i++) {
             TexturedRow row = this.children().get(i);
             if (row.contains(entry)) {
-                double desired = (double) i * entryHeight();
+                double desired = (double) i * mcEntryHeight();
                 this.setScrollAmount(desired);
                 return;
             }
@@ -401,33 +402,33 @@ public class TexturedSelectionList extends McSelectionList<TexturedSelectionList
     //Scrolling
 
     @Override
-    protected void onScrollStateUpdated(double mouseX, double mouseY, int button) {
+    protected void mcScrollStateUpdated(double mouseX, double mouseY, int button) {
         if (scrolling) {
             lastDragCall = System.currentTimeMillis();
         }
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mcMouseDragged(double mouseX, double mouseY, int button, int modifiers, double dragX, double dragY) {
         if (scrolling) {
             lastDragCall = System.currentTimeMillis();
         }
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        return super.mcMouseDragged(mouseX, mouseY, button, modifiers, dragX, dragY);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mcMouseReleased(double mouseX, double mouseY, int button, int modifiers) {
         if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             this.scrolling = false;
         }
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mcMouseReleased(mouseX, mouseY, button, modifiers);
     }
 
     //Layout overrides
 
     @Override
-    protected int scrollbarX() {
-        return listLeft() + this.width - (scrollBarWidth + 2);
+    protected int mcScrollbarX() {
+        return mcListLeft() + this.width - (scrollBarWidth + 2);
     }
 
     @Override
@@ -437,12 +438,12 @@ public class TexturedSelectionList extends McSelectionList<TexturedSelectionList
 
     @Override
     public int getRowLeft() {
-        return listLeft() + paddingLeft;
+        return mcListLeft() + paddingLeft;
     }
 
     @Override
     public int getRowTop(int index) {
-        return listTop() + paddingTop - (int) this.scrollValue() + index * entryHeight() + listHeaderHeight();
+        return mcListTop() + paddingTop - (int) this.mcScrollValue() + index * mcEntryHeight() + mcListHeaderHeight();
     }
 
     @Override
@@ -451,7 +452,7 @@ public class TexturedSelectionList extends McSelectionList<TexturedSelectionList
     }
 
     @Override
-    protected void updateListNarration(@NotNull NarrationElementOutput narrationElementOutput) {
+    protected void mcUpdateNarration(@NotNull NarrationElementOutput narrationElementOutput) {
     }
 
     // ══════════════════════════════════════════════════════════════════
@@ -484,13 +485,13 @@ public class TexturedSelectionList extends McSelectionList<TexturedSelectionList
         }
 
         @Override
-        protected void renderRowBack(@NotNull GuiGraphicsExtractor guiGraphics,
-                               int index,
-                               int top, int left,
-                               int rowWidth, int rowHeight,
-                               int mouseX, int mouseY,
-                               boolean hovering,
-                               float fractionalTick) {
+        protected void mcRenderRowBack(@NotNull GuiGraphicsExtractor guiGraphics,
+                                       int index,
+                                       int top, int left,
+                                       int rowWidth, int rowHeight,
+                                       int mouseX, int mouseY,
+                                       boolean hovering,
+                                       float fractionalTick) {
 
             int colWidth = getColumnWidth();
             WidgetInfoButtonImaged entryInfo = widgetInfo.getEntryButton();
@@ -527,13 +528,13 @@ public class TexturedSelectionList extends McSelectionList<TexturedSelectionList
         }
 
         @Override
-        protected void renderRow(@NotNull GuiGraphicsExtractor guiGraphics,
-                           int index,
-                           int top, int left,
-                           int rowWidth, int rowHeight,
-                           int mouseX, int mouseY,
-                           boolean hovering,
-                           float fractionalTick) {
+        protected void mcRenderRow(@NotNull GuiGraphicsExtractor guiGraphics,
+                                   int index,
+                                   int top, int left,
+                                   int rowWidth, int rowHeight,
+                                   int mouseX, int mouseY,
+                                   boolean hovering,
+                                   float fractionalTick) {
 
             Font font = TexturedSelectionList.this.minecraft.font;
             int colWidth = getColumnWidth();
@@ -562,7 +563,7 @@ public class TexturedSelectionList extends McSelectionList<TexturedSelectionList
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        public boolean mcMouseClicked(double mouseX, double mouseY, int button, int modifiers, boolean doubleClick) {
             if (button == InputConstants.MOUSE_BUTTON_LEFT) {
                 int col = getColumnAtX(mouseX);
                 TexturedEntry entry = getEntry(col);

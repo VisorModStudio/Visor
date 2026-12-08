@@ -2,18 +2,18 @@ package org.vmstudio.visor.core.client.gui.overlays.builtin.settings;
 
 import org.vmstudio.visor.api.client.gui.GuiTexture;
 import net.minecraft.resources.Identifier;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
 
 public interface SettingsTextures {
 
-    Identifier RESOURCE = McVersionUtils.newResourceLoc(
+    Identifier RESOURCE = McIdentifier.create(
             "visor:textures/gui/overlays/settings/general_1.png"
     );
     int TEX_WIDTH = 179;
     int TEX_HEIGHT = 188;
 
     GuiTexture FILTER_BACKGROUND = new GuiTexture(
-            McVersionUtils.newResourceLoc(
+            McIdentifier.create(
                     "visor:textures/gui/overlays/settings/bg_main_filters.png"
             )
     );

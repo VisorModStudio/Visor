@@ -96,9 +96,6 @@ loom {
     accessWidenerPath = visorAccessWidener
     if (!unobfuscated) {
         mixin {
-            // At runtime Fabric uses "intermediary" names and Forge uses "SRG" names,
-            // not the Mojang names used by mod.
-            // Mixin needs a "refmap" to translate its targets. Loom generates it.
             useLegacyMixinAp = true
             defaultRefmapName = "${mod_id}.refmap.json"
         }

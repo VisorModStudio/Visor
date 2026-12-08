@@ -14,7 +14,7 @@ import org.vmstudio.visor.api.client.gui.overlays.framework.VROverlayScreen;
 import org.vmstudio.visor.api.client.input.InputHelper;
 import org.vmstudio.visor.api.common.addon.component.ComponentPriority;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.extensions.client.WindowExtension;
 import org.vmstudio.visor.core.client.utils.ClientUtils;
@@ -70,7 +70,7 @@ public class VROverlayGameScreen extends VROverlayFrameBuffer {
 
     @Override
     protected boolean updateVisibility() {
-        return McVersionClientUtils.screen() != null;
+        return McMinecraftClient.screen() != null;
     }
 
 
@@ -234,7 +234,7 @@ public class VROverlayGameScreen extends VROverlayFrameBuffer {
         if (relativePosition == null || relativeRotation == null) {
             orient(
                     null,
-                    McVersionClientUtils.screen()
+                    McMinecraftClient.screen()
             );
         }
 
@@ -309,8 +309,8 @@ public class VROverlayGameScreen extends VROverlayFrameBuffer {
     public boolean willBeInMenuRoom(Screen newScreen) {
         return MC.level == null
                 || newScreen instanceof WinScreen
-                || McVersionClientUtils.isLevelTransitionScreen(newScreen)
-                || McVersionClientUtils.overlay() != null;
+                || McMinecraftClient.isLevelTransitionScreen(newScreen)
+                || McMinecraftClient.overlay() != null;
     }
 
     @Override
@@ -333,7 +333,7 @@ public class VROverlayGameScreen extends VROverlayFrameBuffer {
     }
 
     @Override
-    public boolean mouseClicked(double x, double y, int buttonType) {
+    public boolean mcMouseClicked(double x, double y, int buttonType, int modifiers, boolean doubleClick) {
         if (buttonType == InputConstants.MOUSE_BUTTON_LEFT && isCursorOnResizeHandle(getRawMouseX(), getRawMouseY())) {
             startResizing();
             return true;
@@ -347,7 +347,7 @@ public class VROverlayGameScreen extends VROverlayFrameBuffer {
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int buttonType) {
+    public boolean mcMouseReleased(double mouseX, double mouseY, int buttonType, int modifiers) {
         if (buttonType == InputConstants.MOUSE_BUTTON_LEFT && isBeingResized()) {
             stopResizing();
             return true;
@@ -361,8 +361,8 @@ public class VROverlayGameScreen extends VROverlayFrameBuffer {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollDelta) {
-        if(McVersionClientUtils.screen() == null){
+    public boolean mcMouseScrolled(double mouseX, double mouseY, double scrollDelta) {
+        if(McMinecraftClient.screen() == null){
             return false;
         }
         //scroll delta is already calculated...
@@ -385,17 +385,17 @@ public class VROverlayGameScreen extends VROverlayFrameBuffer {
     }
     @Override
     public boolean supportsDragging() {
-        return !willBeInMenuRoom(McVersionClientUtils.screen());
+        return !willBeInMenuRoom(McMinecraftClient.screen());
     }
 
     @Override
     public boolean supportsResizing() {
-        return !willBeInMenuRoom(McVersionClientUtils.screen());
+        return !willBeInMenuRoom(McMinecraftClient.screen());
     }
 
     @Override
     public boolean supportsLight() {
-        return !willBeInMenuRoom(McVersionClientUtils.screen());
+        return !willBeInMenuRoom(McMinecraftClient.screen());
     }
 
 

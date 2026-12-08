@@ -610,7 +610,7 @@ public class VRSettingsActions extends VROptionsSet {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        listWidget.mouseScrolled(mouseX, mouseY, delta);
+        listWidget.mcMouseScrolled(mouseX, mouseY, delta);
         return super.mouseScrolled(mouseX, mouseY, delta);
     }
 

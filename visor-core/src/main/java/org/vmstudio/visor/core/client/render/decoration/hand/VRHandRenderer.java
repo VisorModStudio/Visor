@@ -1,14 +1,14 @@
 package org.vmstudio.visor.core.client.render.decoration.hand;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import net.minecraft.world.level.lighting.LightEngine;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McShaders;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McVertexBuilder;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
-import com.mojang.blaze3d.systems.RenderSystem;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McProjection;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McDrawInputs;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
+import org.vmstudio.visor.api.compatibility.mcversion.world.player.McAbstractClientPlayer;
+import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McProjection;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import lombok.Getter;
@@ -32,6 +32,7 @@ import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
 import org.vmstudio.visor.api.client.render.decoration.hand.VRHandItemPose;
 import org.vmstudio.visor.api.common.utils.VRMathUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McLivingEntity;
 import org.vmstudio.visor.compatibility.ShaderCompatHelper;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.vmstudio.visor.api.client.settings.enums.MirrorMode;
@@ -45,9 +46,7 @@ import org.vmstudio.visor.api.client.gui.helpers.TexturesHelper;
 import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.core.client.gui.VRCursorHandlerImpl;
 import net.minecraft.client.player.AbstractClientPlayer;
-//? if >=1.21.9 {
-import org.vmstudio.visor.api.compatibility.mcversion.render.McFeatureRenderer;
-//?}
+import org.vmstudio.visor.api.compatibility.mcversion.render.McFeatureRenderDispatcher;
 //? if >=26.2 {
 import net.minecraft.client.renderer.SubmitNodeCollector;
 //?} else {
@@ -256,7 +255,7 @@ public class VRHandRenderer {
                     vrPlayer,
                     hand.asInteractionHand(),
                     HandRenderState.WORLD_HAND,
-                    McVersionUtils.attackAnim(player, partialTicks),
+                    McLivingEntity.attackAnim(player, partialTicks),
                     player.getItemInHand(hand.asInteractionHand()),
                     poseStack,
                     buffer,
@@ -307,6 +306,13 @@ public class VRHandRenderer {
         McProjection.restore(savedProjection);
     }
 
+    // cursor ray and gui hands stay visible through the world
+    private static final McRenderPipeline ON_TOP = RenderHelper.shapePipeline()
+            .withDepthTest(GL11C.GL_ALWAYS)
+            .withDepthWrite(false)
+            .withDefaultBlend()
+            .build();
+
     private void renderCursorLine(@NotNull HandType hand,
                                   @NotNull VRRenderPass renderPass,
                                   @NotNull PoseStack poseStack,
@@ -327,20 +333,14 @@ public class VRHandRenderer {
 
         AtumColorImmutable color = dimByLocalLight(CURSOR_DEFAULT_COLOR);
 
-        // --- GL setup ---
-        McGlState.enableDepthTest();
-        McGlState.depthFunc(GL11C.GL_ALWAYS);
-        McGlState.depthMask(false);
-        McShaders.use(McShaders.Core.POSITION_COLOR);
-
-        if (McVersionClientUtils.overlay() == null) {
-            var whiteTex = TexturesHelper.getWhiteTexture();
-            McGlState.setShaderTexture(0, whiteTex);
+        McDrawInputs inputs = new McDrawInputs();
+        if (McMinecraftClient.overlay() == null) {
+            inputs.texture(0, TexturesHelper.getWhiteTexture());
         }
 
         // --- Render ---
-        McVertexBuilder builder = McVertexBuilder.get();
-        RenderHelper.renderCuboid(
+        McVertexBuilder builder = McVertexBuilder.get().begin(ON_TOP);
+        RenderHelper.addCuboid(
                 builder,
                 poseStack.last().pose(),
                 start, end,
@@ -348,10 +348,7 @@ public class VRHandRenderer {
                 -CURSOR_BOX_HALF_SIZE, CURSOR_BOX_HALF_SIZE,
                 color
         );
-
-        // --- Restore GL ---
-        McGlState.depthFunc(GL11C.GL_LEQUAL);
-        McGlState.depthMask(true);
+        builder.draw(inputs);
 
         poseStack.popPose();
     }
@@ -385,29 +382,22 @@ public class VRHandRenderer {
 
 
     private void renderGuiHand(PoseStack poseStack) {
-        var whiteTex = TexturesHelper.getWhiteTexture();
-        McGlState.setShaderTexture(0, whiteTex);
-
-        McGlState.depthFunc(GL11C.GL_ALWAYS);
-        McGlState.depthMask(false);
-
         float handLength = 0.18F;
         Vector3f start = new Vector3f();
         Vector3f end = new Vector3f(VRMathUtils.FORWARD_VECTOR).mul(-handLength);
 
         AtumColorImmutable color = dimByLocalLight(GUI_HANDS_COLOR);
 
-        McShaders.use(McShaders.Core.POSITION_COLOR);
-        RenderHelper.renderCuboid(
-                McVertexBuilder.get(),
+        McVertexBuilder builder = McVertexBuilder.get().begin(ON_TOP);
+        RenderHelper.addCuboid(
+                builder,
                 poseStack.last().pose(),
                 start, end,
                 -0.02F, 0.02F,
                 -0.0125F, 0.0125F,
                 color
         );
-        McGlState.depthFunc(GL11C.GL_LEQUAL);
-        McGlState.depthMask(true);
+        builder.draw(new McDrawInputs().texture(0, TexturesHelper.getWhiteTexture()));
     }
 
     private AtumColorImmutable dimByLocalLight(AtumColorImmutable base) {
@@ -436,7 +426,7 @@ public class VRHandRenderer {
 
         InteractionHand interactionHand = hand.asInteractionHand();
         ItemStack item = MC.player.getItemInHand(interactionHand);
-        if(McVersionClientUtils.screen() != null){
+        if(McMinecraftClient.screen() != null){
             item = ItemStack.EMPTY;
         }
 
@@ -444,7 +434,7 @@ public class VRHandRenderer {
 
         McGlState.turnOnLightLayer();
         //? if >=26.2 {
-        SubmitNodeCollector bufferSource = McFeatureRenderer.collector();
+        SubmitNodeCollector bufferSource = McFeatureRenderDispatcher.collector();
         //?} else {
         /*MultiBufferSource.BufferSource bufferSource = MC.renderBuffers().bufferSource();
         *///?}
@@ -454,17 +444,13 @@ public class VRHandRenderer {
                 ClientContext.localPlayer,
                 interactionHand,
                 state,
-                McVersionUtils.attackAnim(MC.player, partialTicks),
+                McLivingEntity.attackAnim(MC.player, partialTicks),
                 item,  poseStack,
                 bufferSource,
                 MC.getEntityRenderDispatcher().getPackedLightCoords(MC.player, partialTicks),
                 partialTicks
         );
-        //? if >=1.21.9 {
-        McFeatureRenderer.render();
-        //?} else {
-        /*bufferSource.endBatch();
-        *///?}
+        McFeatureRenderDispatcher.render();
         McGlState.turnOffLightLayer();
 
         poseStack.popPose();
@@ -513,7 +499,7 @@ public class VRHandRenderer {
             return;
         }
 
-        if (McVersionUtils.swingingArm(player) == hand) {
+        if (McLivingEntity.swingingArm(player) == hand) {
             applySwingPose(swingType, poseStack, arm, swingProgress);
         }
 
@@ -531,8 +517,8 @@ public class VRHandRenderer {
         poseStack.translate(0.0F, -gripY, 0.0F);
 
         boolean isLeftHand = arm == HumanoidArm.LEFT;
-        McRenderUtils.rotate(poseStack, Axis.XP.rotationDegrees(-90.0F));
-        McRenderUtils.rotate(poseStack, Axis.YP.rotationDegrees(180.0F));
+        McPoseStack.rotate(poseStack, Axis.XP.rotationDegrees(-90.0F));
+        McPoseStack.rotate(poseStack, Axis.YP.rotationDegrees(180.0F));
         poseStack.translate(0, 0.125F, 0.625F);
 
         HandType handType = mainHand ? HandType.MAIN : HandType.OFFHAND;
@@ -554,7 +540,7 @@ public class VRHandRenderer {
             //?} elif >=1.21.9 && <26.2 {
             /*MC.gameRenderer.itemInHandRenderer.renderItem(
                     player, itemStack, displayCtx,
-                    poseStack, McFeatureRenderer.collector(), packedLight
+                    poseStack, McFeatureRenderDispatcher.collector(), packedLight
             );
             *///?} elif >=1.21.5 {
             /*MC.gameRenderer.itemInHandRenderer.renderItem(
@@ -585,19 +571,19 @@ public class VRHandRenderer {
     ) {
         boolean mainHand = arm != HumanoidArm.LEFT;
         float handFactor = mainHand ? 1.0F : -1.0F;
-        McGlState.setShaderTexture(0, McRenderUtils.getSkinTexture(player));
+        McGlState.setShaderTexture(0, McAbstractClientPlayer.getSkinTexture(player));
 
         poseStack.pushPose();
 
         InteractionHand swingHand = mainHand ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
-        if (McVersionUtils.swingingArm(player) == swingHand) {
+        if (McLivingEntity.swingingArm(player) == swingHand) {
             applySwingPose(swingType, poseStack, arm, swingProgress);
         }
 
         float armScale = 0.4F;
         poseStack.scale(armScale, armScale, armScale);
 
-        boolean slim = "slim".equals(McRenderUtils.getModelName(player));
+        boolean slim = "slim".equals(McAbstractClientPlayer.getModelName(player));
         float sideShift = slim ? -0.34375F : -0.375F;
         float depthShift = slim ? 0.78125F : 0.75F;
         poseStack.translate(sideShift * handFactor, 0.0F, depthShift);
@@ -610,18 +596,18 @@ public class VRHandRenderer {
                 );
         //? if >=1.21.9 && <26.2 {
         /*if (mainHand) {
-            bodyRenderer.renderRightHand(poseStack, McFeatureRenderer.collector(), packedLight,
-                    McRenderUtils.getSkinTexture(player), player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
+            bodyRenderer.renderRightHand(poseStack, McFeatureRenderDispatcher.collector(), packedLight,
+                    McAbstractClientPlayer.getSkinTexture(player), player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
         } else {
-            bodyRenderer.renderLeftHand(poseStack, McFeatureRenderer.collector(), packedLight,
-                    McRenderUtils.getSkinTexture(player), player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
+            bodyRenderer.renderLeftHand(poseStack, McFeatureRenderDispatcher.collector(), packedLight,
+                    McAbstractClientPlayer.getSkinTexture(player), player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
         }
         *///?} elif >=1.21.2 {
         if (mainHand) {
-            bodyRenderer.renderRightHand(poseStack, buffer, packedLight, McRenderUtils.getSkinTexture(player),
+            bodyRenderer.renderRightHand(poseStack, buffer, packedLight, McAbstractClientPlayer.getSkinTexture(player),
                     player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
         } else {
-            bodyRenderer.renderLeftHand(poseStack, buffer, packedLight, McRenderUtils.getSkinTexture(player),
+            bodyRenderer.renderLeftHand(poseStack, buffer, packedLight, McAbstractClientPlayer.getSkinTexture(player),
                     player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
         }
         //?} else {
@@ -651,12 +637,12 @@ public class VRHandRenderer {
         switch (action) {
             case ATTACK -> {
                 poseStack.translate(0.0F, 0.0F, 0.2F);
-                McRenderUtils.rotate(poseStack, Axis.XP.rotationDegrees(swingWave(progress) * 30.0F));
+                McPoseStack.rotate(poseStack, Axis.XP.rotationDegrees(swingWave(progress) * 30.0F));
                 poseStack.translate(0.0F, 0.0F, -0.2F);
             }
             case INTERACT -> {
                 float side = arm == HumanoidArm.RIGHT ? -45.0F : 45.0F;
-                McRenderUtils.rotate(poseStack, Axis.ZP.rotationDegrees(side * swingWave(progress)));
+                McPoseStack.rotate(poseStack, Axis.ZP.rotationDegrees(side * swingWave(progress)));
             }
             case USE -> {
                 float push = progress > 0.25F

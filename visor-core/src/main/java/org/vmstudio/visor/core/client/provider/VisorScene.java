@@ -1,11 +1,11 @@
 package org.vmstudio.visor.core.client.provider;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McProjection;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McModelViewStack;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McProjection;
+import org.vmstudio.visor.api.compatibility.mcversion.render.McGameRenderer;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McModelViewStack;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -64,7 +64,7 @@ public class VisorScene implements AtumVRScene {
 
         profiler.push("VROverlay texturing");
         ClientContext.overlayManager.renderOverlayTextures(
-                McVersionClientUtils.profiler(),
+                McMinecraftClient.profiler(),
                 renderContext.partialTicks()
         );
         profiler.pop();
@@ -83,7 +83,7 @@ public class VisorScene implements AtumVRScene {
             );
             GLUtils.checkGLError("post VR render pass: " + renderPass.name());
 
-            McRenderUtils.endRenderPass();
+            RenderStateHelper.endRenderPass();
             if (renderPass.isEye()) {
                 ClientContext.renderer.onEyeRendered();
             }
@@ -153,7 +153,7 @@ public class VisorScene implements AtumVRScene {
                 VRCameraOverlaps.updateCameraOverlaps();
             }
             //?}
-            McRenderUtils.renderGame(
+            McGameRenderer.render(
                     MC.gameRenderer,
                     context.partialTicks(),
                     context.nanoTime(),

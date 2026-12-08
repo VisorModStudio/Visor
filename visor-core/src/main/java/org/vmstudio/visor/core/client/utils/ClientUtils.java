@@ -1,7 +1,7 @@
 package org.vmstudio.visor.core.client.utils;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.mcversion.util.McLightCoordsUtil;
 import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.realmsclient.RealmsMainScreen;
@@ -13,9 +13,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.LevelReader;
 import org.joml.Vector2f;
-import org.vmstudio.visor.api.client.settings.VRClientSettings;
-import org.vmstudio.visor.api.common.player.VRPlayer;
-import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 
 import java.util.ArrayList;
@@ -25,7 +22,7 @@ import java.util.List;
 public class ClientUtils {
     public static boolean isFullscreenInVr() {
         return VisorState.get().isActive()
-                && McVersionClientUtils.isFullscreen(Minecraft.getInstance());
+                && McMinecraftClient.isFullscreen(Minecraft.getInstance());
     }
 
     public static Vector2f getPlayAreaSize() {
@@ -34,7 +31,7 @@ public class ClientUtils {
     }
 
     public static int packedLightWithFloor(LevelReader level, BlockPos pos, int minBlockLight) {
-        int packed = McRenderUtils.packedLight(level, pos);
+        int packed = McLightCoordsUtil.packedLight(level, pos);
         int blockLight = (packed >> 4) & 0xF;
         if (blockLight >= minBlockLight) {
             return packed;
@@ -102,7 +99,7 @@ public class ClientUtils {
         Screenshot.grab(minecraft.gameDirectory, fb, (text) ->
         {
             minecraft.execute(() -> {
-                McGuiUtils.addChatMessage(McVersionClientUtils.chat(), text);
+                McGuiUtils.addChatMessage(McMinecraftClient.chat(), text);
             });
         });
     }
@@ -111,25 +108,25 @@ public class ClientUtils {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) return;
         boolean bl = minecraft.isLocalServer();
-        boolean bl2 = McVersionClientUtils.isConnectedToRealms(minecraft);
+        boolean bl2 = McMinecraftClient.isConnectedToRealms(minecraft);
         var connection = minecraft.getConnection();
         if(connection != null){
             connection.getConnection().disconnect(Component.literal(message));
         }
         if (bl) {
-            McVersionClientUtils.clearLevel(minecraft,
-                    McVersionClientUtils.savingLevelScreen(Component.translatable("visor.messages.saving_world", message)));
+            McMinecraftClient.clearLevel(minecraft,
+                    McMinecraftClient.savingLevelScreen(Component.translatable("visor.messages.saving_world", message)));
         } else {
-            McVersionClientUtils.clearLevel(minecraft);
+            McMinecraftClient.clearLevel(minecraft);
         }
 
         TitleScreen titleScreen = new TitleScreen();
         if (bl) {
-            McVersionClientUtils.setScreen(titleScreen);
+            McMinecraftClient.setScreen(titleScreen);
         } else if (bl2) {
-            McVersionClientUtils.setScreen(new RealmsMainScreen(titleScreen));
+            McMinecraftClient.setScreen(new RealmsMainScreen(titleScreen));
         } else {
-            McVersionClientUtils.setScreen(new JoinMultiplayerScreen(titleScreen));
+            McMinecraftClient.setScreen(new JoinMultiplayerScreen(titleScreen));
         }
     }
 }

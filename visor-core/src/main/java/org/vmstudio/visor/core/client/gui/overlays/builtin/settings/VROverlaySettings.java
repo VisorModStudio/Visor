@@ -1,7 +1,8 @@
 package org.vmstudio.visor.core.client.gui.overlays.builtin.settings;
 
 import org.joml.Matrix4fc;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
 import lombok.Getter;
 import lombok.Setter;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;
@@ -19,7 +20,6 @@ import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.vmstudio.visor.api.common.addon.component.ComponentPriority;
 import org.vmstudio.visor.api.common.eventbus.listener.VREventListener;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.settings.widgets.CreateOverlayWidgetSet;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.settings.widgets.OverlaysWidgetSet;
@@ -44,17 +44,17 @@ public class VROverlaySettings extends VROverlayScreen
 
     public static final Component TEXT_FIND = Component.translatable("visor.overlay.options.overlays.find");
 
-    private static final Identifier BACKGROUND_OVERLAYS = McVersionUtils.newResourceLoc(
+    private static final Identifier BACKGROUND_OVERLAYS = McIdentifier.create(
             "visor:textures/gui/overlays/settings/bg_main_1.png"
     );
-    private static final Identifier BACKGROUND_CREATE = McVersionUtils.newResourceLoc(
+    private static final Identifier BACKGROUND_CREATE = McIdentifier.create(
             "visor:textures/gui/overlays/settings/bg_main_2.png"
     );
 
-    private static final Identifier BACKGROUND_EXTRA = McVersionUtils.newResourceLoc(
+    private static final Identifier BACKGROUND_EXTRA = McIdentifier.create(
             "visor:textures/gui/overlays/settings/bg_main_extra_1.png"
     );
-    private static final Identifier BACKGROUND_EXTRA_EXTENDED = McVersionUtils.newResourceLoc(
+    private static final Identifier BACKGROUND_EXTRA_EXTENDED = McIdentifier.create(
             "visor:textures/gui/overlays/settings/bg_main_extra_2.png"
     );
 
@@ -195,7 +195,7 @@ public class VROverlaySettings extends VROverlayScreen
     @Override
     public void onPreRender(GuiGraphicsExtractor guiGraphics, int pMouseX, int pMouseY, float partialTicks) {
         //MAIN BACKGROUND
-        McGuiUtils.blit(
+        McGuiGraphics.blit(
                 guiGraphics,
                 settingsTab.background(),
                 menuBoundsX, menuBoundsY,
@@ -204,7 +204,7 @@ public class VROverlaySettings extends VROverlayScreen
                 256, 256
         );
         //EXTRA BACKGROUND
-        McGuiUtils.blit(
+        McGuiGraphics.blit(
                 guiGraphics,
                 settingsTab.backgroundExtra(this),
                 menuBoundsX + 230, menuBoundsY + 6,
@@ -343,7 +343,7 @@ public class VROverlaySettings extends VROverlayScreen
     }
 
     @Override
-    protected boolean onMouseClicked(double mouseX, double mouseY, int buttonType) {
+    public boolean mcMouseClicked(double mouseX, double mouseY, int buttonType, int modifiers, boolean doubleClick) {
         if (getForcedAnchor() != null) {
             setDragged(false);
             return true;
@@ -355,16 +355,16 @@ public class VROverlaySettings extends VROverlayScreen
             return true;
         }
 
-        return super.onMouseClicked(mouseX, mouseY, buttonType);
+        return super.mcMouseClicked(mouseX, mouseY, buttonType, modifiers, doubleClick);
     }
 
     @Override
-    protected boolean onMouseReleased(double mouseX, double mouseY, int buttonType) {
+    public boolean mcMouseReleased(double mouseX, double mouseY, int buttonType, int modifiers) {
         if (getForcedAnchor() != null) {
             setDragged(false);
             return true;
         }
-        return super.onMouseReleased(mouseX, mouseY, buttonType);
+        return super.mcMouseReleased(mouseX, mouseY, buttonType, modifiers);
     }
 
     @Override

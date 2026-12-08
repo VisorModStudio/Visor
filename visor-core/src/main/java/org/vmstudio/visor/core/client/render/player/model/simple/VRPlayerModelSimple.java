@@ -1,6 +1,5 @@
 package org.vmstudio.visor.core.client.render.player.model.simple;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -12,6 +11,7 @@ import org.vmstudio.visor.api.client.player.VRClientPlayer;
 import org.vmstudio.visor.api.client.player.body.VRBody;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
 import org.vmstudio.visor.api.common.player.VRPose;
+import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McLivingEntity;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.player.VRClientPlayers;
 import org.vmstudio.visor.core.client.render.VRRenderState;
@@ -160,11 +160,11 @@ public class VRPlayerModelSimple extends PlayerModel {
     private static void applyVanillaSwingPose(VRPlayerModelSimple model,
                                               AbstractClientPlayer player,
                                               float partialTicks) {
-        InteractionHand swinging = McVersionUtils.swingingArm(player);
+        InteractionHand swinging = McLivingEntity.swingingArm(player);
         if (swinging == null || VRItemPoseDefault.isSpearStab(player, swinging)) {
             return;
         }
-        float attackTime = McVersionUtils.attackAnim(player, partialTicks);
+        float attackTime = McLivingEntity.attackAnim(player, partialTicks);
         if (attackTime <= 0.0F) {
             return;
         }

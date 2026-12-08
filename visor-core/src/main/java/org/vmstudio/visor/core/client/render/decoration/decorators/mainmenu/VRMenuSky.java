@@ -1,12 +1,20 @@
 package org.vmstudio.visor.core.client.render.decoration.decorators.mainmenu;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McShaders;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McVertexBuilder;
+import org.vmstudio.visor.api.VisorAPI;
+import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McShaders;
+import org.vmstudio.visor.api.compatibility.mcversion.render.texture.McDynamicTexture;
+import org.vmstudio.visor.api.compatibility.mcversion.render.texture.McNativeImage;
+import org.vmstudio.visor.api.compatibility.mcversion.render.McSkyRenderer;
+import org.vmstudio.visor.api.compatibility.mcversion.render.texture.McTextureManager;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McDrawInputs;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;
 import me.phoenixra.atumvr.api.misc.color.AtumColorImmutable;
 import me.phoenixra.atumvr.api.misc.color.AtumColorMutable;
@@ -17,8 +25,8 @@ import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11C;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
 import org.vmstudio.visor.core.client.VisorClientImpl;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McBlendFactor;
 
 import java.io.InputStream;
 import java.time.LocalTime;
@@ -69,11 +77,11 @@ public final class VRMenuSky {
     private static final long SKY_UPDATE_FREQUENCY = 200L;
 
     // ---- CELESTIAL BODIES ----
-    private static final Identifier SUN_TEXTURE = McVersionUtils.newResourceLoc("textures/environment/sun.png");
+    private static final Identifier SUN_TEXTURE = McIdentifier.create("textures/environment/sun.png");
     private static final float SUN_DISTANCE = 92.0f;
     private static final float SUN_SIZE = 13.0f;
 
-    private static final Identifier MOON_TEXTURE = McVersionUtils.newResourceLoc("textures/environment/moon_phases.png");
+    private static final Identifier MOON_TEXTURE = McIdentifier.create("textures/environment/moon_phases.png");
     private static final float MOON_DISTANCE = 90.0f;
     private static final float MOON_SIZE = 10.0f;
 
@@ -157,7 +165,7 @@ public final class VRMenuSky {
     private static final int VISOR_TOTAL_COLS =
             VISOR_GLYPHS.length * GLYPH_W + (VISOR_GLYPHS.length - 1) * GLYPH_GAP;
 
-    private static final Identifier VISOR_ICON_TEXTURE = McVersionUtils.newResourceLoc("visor:icon_headset.png");
+    private static final Identifier VISOR_ICON_TEXTURE = McIdentifier.create("visor:icon_headset.png");
 
     private static final int VISOR_ICON_COLS = 21;
     private static final int VISOR_ICON_ROWS = 10;
@@ -239,6 +247,28 @@ public final class VRMenuSky {
     private static final float[] userDotPhase = new float[USER_DOT_MAX];
     private static int userDotCount = 0;
     private static int userDotsAdded = 0;
+
+    // ---- PIPELINES ----
+    // everything before the clouds is the backdrop: no depth test or write, both faces
+    private static final McRenderPipeline SKY = backdrop(McShaders.Core.POSITION_COLOR, DefaultVertexFormat.POSITION_COLOR)
+            .withDefaultBlend()
+            .build();
+    private static final McRenderPipeline STARS = backdrop(McShaders.Core.POSITION_COLOR, DefaultVertexFormat.POSITION_COLOR)
+            .withBlend(McBlendFactor.SRC_ALPHA, McBlendFactor.ONE)
+            .build();
+    private static final McRenderPipeline CELESTIAL = backdrop(McShaders.Core.POSITION_TEX, DefaultVertexFormat.POSITION_TEX)
+            .withBlend(McBlendFactor.SRC_ALPHA, McBlendFactor.ONE)
+            .build();
+    private static final McRenderPipeline GLOW = backdrop(McShaders.Core.POSITION_TEX_COLOR, DefaultVertexFormat.POSITION_TEX_COLOR)
+            .withDefaultBlend()
+            .build();
+    private static final McRenderPipeline GLOW_ADDITIVE = backdrop(McShaders.Core.POSITION_TEX_COLOR, DefaultVertexFormat.POSITION_TEX_COLOR)
+            .withBlend(McBlendFactor.SRC_ALPHA, McBlendFactor.ONE)
+            .build();
+    private static final McRenderPipeline CLOUDS = McRenderPipeline.builder(McShaders.Core.POSITION_COLOR,
+                    DefaultVertexFormat.POSITION_COLOR, PrimitiveTopology.QUADS)
+            .withDefaultBlend()
+            .build();
 
     // ---- FRAME STATE ----
     private static final AtumColorMutable currentZenith = DAY_ZENITH.asMutable();
@@ -404,6 +434,13 @@ public final class VRMenuSky {
     private VRMenuSky() {
     }
 
+    private static McRenderPipeline.Builder backdrop(McShaders.Core shader, VertexFormat format) {
+        return McRenderPipeline.builder(shader, format, PrimitiveTopology.QUADS)
+                .withoutDepthTest()
+                .withDepthWrite(false)
+                .withCull(false);
+    }
+
 
     // ====== ENTRY POINTS ======
 
@@ -424,13 +461,6 @@ public final class VRMenuSky {
 
         // --- Setup ---
         McGlState.clear(GL11C.GL_COLOR_BUFFER_BIT | GL11C.GL_DEPTH_BUFFER_BIT);
-        McShaders.use(McShaders.Core.POSITION_COLOR);
-        McGlState.setShaderColor(1, 1, 1, 1);
-        McGlState.depthMask(false);
-        McGlState.disableDepthTest();
-        McGlState.disableCull();
-        McGlState.enableBlend();
-        McGlState.defaultBlendFunc();
 
         // --- Render ---
         renderSkyBox(builder, pose);
@@ -444,26 +474,12 @@ public final class VRMenuSky {
         renderUfo(builder, pose);
 
         renderUserDots(builder, pose);
-
-        // --- Restore ---
-        McGlState.enableCull();
-        McGlState.enableDepthTest();
-        McGlState.depthMask(true);
     }
 
     public static void renderLast(PoseStack poseStack) {
         // --- Prepare variables ---
         McVertexBuilder builder = McVertexBuilder.get();
         Matrix4f pose = poseStack.last().pose();
-
-        // --- Setup ---
-        McShaders.use(McShaders.Core.POSITION_COLOR);
-        McGlState.setShaderColor(1, 1, 1, 1);
-        McGlState.enableBlend();
-        McGlState.defaultBlendFunc();
-        McGlState.enableDepthTest();
-        McGlState.depthMask(true);
-        McGlState.enableCull();
 
         // --- Render ---
         renderClouds(builder, pose);
@@ -584,7 +600,7 @@ public final class VRMenuSky {
 
     private static void renderSkyBox(McVertexBuilder builder,
                                      Matrix4f pose){
-        builder.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        builder.begin(SKY);
 
         // -Z wall
         horizon(builder, pose, -SKY_BOX, -SKY_BOX, -SKY_BOX);
@@ -637,7 +653,7 @@ public final class VRMenuSky {
                 )
         );
         float size = SUN_SIZE * (1f + 0.45f * currentTwilight);
-        McRenderUtils.CelestialSprite sun = McRenderUtils.sunSprite();
+        McSkyRenderer.CelestialSprite sun = McSkyRenderer.sunSprite();
         if (sun == null) {
             return;
         }
@@ -655,7 +671,7 @@ public final class VRMenuSky {
         if (visible <= 0f) {
             return;
         }
-        McRenderUtils.CelestialSprite moon = McRenderUtils.moonSprite(currentMoonPhase());
+        McSkyRenderer.CelestialSprite moon = McSkyRenderer.moonSprite(currentMoonPhase());
         if (moon == null) {
             return;
         }
@@ -669,7 +685,7 @@ public final class VRMenuSky {
 
     private static void renderCelestial(McVertexBuilder builder, Matrix4f pose,
                                         Vector3f dir, float visible,
-                                        McRenderUtils.CelestialSprite sprite, float distance, float size,
+                                        McSkyRenderer.CelestialSprite sprite, float distance, float size,
                                         AtumColor color) {
         scratchCenter.set(dir).mul(distance);
         billboardBasis(dir, scratchRight, scratchUp);
@@ -678,20 +694,14 @@ public final class VRMenuSky {
         float u1 = sprite.u1();
         float v1 = sprite.v1();
 
-        McShaders.use(McShaders.Core.POSITION_TEX);
-        McGlState.setShaderTexture(0, sprite.texture());
-        McGlState.setShaderColor(color.getRed(), color.getGreen(), color.getBlue(), visible);
-        McGlState.blendFunc(McGlState.Blend.SRC_ALPHA, McGlState.Blend.ONE);
-
-        builder.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX);
+        builder.begin(CELESTIAL);
         billboardVertex(builder, pose, scratchCenter, scratchRight, scratchUp, -size, -size, u0, v0);
         billboardVertex(builder, pose, scratchCenter, scratchRight, scratchUp,  size, -size, u1, v0);
         billboardVertex(builder, pose, scratchCenter, scratchRight, scratchUp,  size,  size, u1, v1);
         billboardVertex(builder, pose, scratchCenter, scratchRight, scratchUp, -size,  size, u0, v1);
-        builder.draw();
-
-        McGlState.defaultBlendFunc();
-        McGlState.setShaderColor(1, 1, 1, 1);
+        builder.draw(new McDrawInputs()
+                .texture(0, sprite.texture())
+                .color(color.getRed(), color.getGreen(), color.getBlue(), visible));
     }
 
     // ====== STARS ======
@@ -702,11 +712,7 @@ public final class VRMenuSky {
             return;
         }
 
-        McShaders.use(McShaders.Core.POSITION_COLOR);
-        McGlState.setShaderColor(1, 1, 1, 1);
-        McGlState.blendFunc(McGlState.Blend.SRC_ALPHA, McGlState.Blend.ONE);
-
-        builder.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        builder.begin(STARS);
         for (int star = 0; star < STAR_QUAD.length; star++) {
             float twinkle = 0.65f + 0.35f * (float) Math.sin(currentTimeSec * 1.6f + STAR_PHASE[star]);
             int alpha = (int) (255f * night * twinkle * STAR_BRIGHT);
@@ -720,8 +726,6 @@ public final class VRMenuSky {
         emitShootingStar(builder, pose, night);
 
         builder.draw();
-
-        McGlState.defaultBlendFunc();
     }
 
     private static void emitShootingStar(McVertexBuilder builder, Matrix4f pose,
@@ -868,12 +872,7 @@ public final class VRMenuSky {
         float fade = clamp01(Math.min(ageSec, UFO_LIFETIME - ageSec) / UFO_FADE_SEC);
         int chaseStep = (int) (ageSec * UFO_LIGHT_STEP_HZ) % UFO_LIGHT_GROUPS;
 
-        McShaders.use(McShaders.Core.POSITION_TEX_COLOR);
-        McGlState.setShaderTexture(0, GLOW_SPRITE);
-        McGlState.setShaderColor(1, 1, 1, 1);
-        McGlState.blendFunc(McGlState.Blend.SRC_ALPHA, McGlState.Blend.ONE);
-
-        builder.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        builder.begin(GLOW_ADDITIVE);
         for (int i = 0; i < UFO_DOTS_AMOUNT; i++) {
             float dotX = ufoX + scratchRight.x * UFO_LX[i] + scratchUp.x * UFO_LY[i];
             float dotY = ufoY + scratchRight.y * UFO_LX[i] + scratchUp.y * UFO_LY[i];
@@ -895,10 +894,7 @@ public final class VRMenuSky {
                         UFO_DOT_CORE, UFO_BODY_CORE, (int) (235 * fade));
             }
         }
-        builder.draw();
-
-        McGlState.defaultBlendFunc();
-        McGlState.setShaderColor(1, 1, 1, 1);
+        builder.draw(new McDrawInputs().texture(0, GLOW_SPRITE));
     }
 
     private static void ufoParkingDir(int cycle, Vector3f out) {
@@ -929,22 +925,10 @@ public final class VRMenuSky {
         float gleamPos = (float) (currentTimeSec * VISOR_GLEAM_SPEED) % (VISOR_TOTAL_COLS + VISOR_GLEAM_W * 2f) - VISOR_GLEAM_W;
         boolean asCloudDots = currentDay >= VISOR_DAY_THRESHOLD;
 
-        McShaders.use(McShaders.Core.POSITION_TEX_COLOR);
-        McGlState.setShaderTexture(0, GLOW_SPRITE);
-        McGlState.setShaderColor(1, 1, 1, 1);
-        if (asCloudDots) {
-            McGlState.defaultBlendFunc();
-        } else {
-            McGlState.blendFunc(McGlState.Blend.SRC_ALPHA, McGlState.Blend.ONE); // additive
-        }
-
-        builder.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        builder.begin(asCloudDots ? GLOW : GLOW_ADDITIVE);
         emitSignDots(builder, pose, VISOR_SIGN, gleamPos, asCloudDots);
         emitSignDots(builder, pose, VISOR_ICON, gleamPos, asCloudDots);
-        builder.draw();
-
-        McGlState.defaultBlendFunc();
-        McGlState.setShaderColor(1, 1, 1, 1);
+        builder.draw(new McDrawInputs().texture(0, GLOW_SPRITE));
     }
 
     private static void emitSignDots(McVertexBuilder builder, Matrix4f pose,
@@ -987,7 +971,7 @@ public final class VRMenuSky {
 
         float cullDistance = CLOUD_RANGE + 24f;
 
-        builder.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        builder.begin(CLOUDS);
         for (int cellX = minCellX; cellX <= maxCellX; cellX++) {
             for (int cellZ = minCellZ; cellZ <= maxCellZ; cellZ++) {
                 if (hash01(cellX, cellZ, 0) > CLOUD_FILL) {
@@ -1159,17 +1143,7 @@ public final class VRMenuSky {
 
         boolean showClouds = currentDay >= VISOR_DAY_THRESHOLD;
 
-        McShaders.use(McShaders.Core.POSITION_TEX_COLOR);
-        McGlState.setShaderTexture(0, GLOW_SPRITE);
-        McGlState.setShaderColor(1, 1, 1, 1);
-        if (showClouds) {
-            McGlState.defaultBlendFunc();
-        } else {
-            McGlState.blendFunc(McGlState.Blend.SRC_ALPHA, McGlState.Blend.ONE); // additive
-        }
-
-
-        builder.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        builder.begin(showClouds ? GLOW : GLOW_ADDITIVE);
         for (int i = 0; i < userDotCount; i++) {
             scratchDir.set(userDotX[i], userDotY[i], userDotZ[i]);
             billboardBasis(scratchDir, scratchRight, scratchUp);
@@ -1189,10 +1163,7 @@ public final class VRMenuSky {
                 dotQuad(builder, pose, scratchRight, scratchUp, cx, cy, cz, VISOR_STAR_CORE, colorCore, 255);
             }
         }
-        builder.draw();
-
-        McGlState.defaultBlendFunc();
-        McGlState.setShaderColor(1, 1, 1, 1);
+        builder.draw(new McDrawInputs().texture(0, GLOW_SPRITE));
     }
     static Identifier glowSprite() {
         ensureGlowSprite();
@@ -1345,11 +1316,11 @@ public final class VRMenuSky {
                 alpha = alpha * alpha; // tighter core, softer halo
                 int alphaByte = (int) (alpha * 255f);
 
-                McRenderUtils.setPixelArgb(img, x, y, (alphaByte << 24) | 0x00FFFFFF);
+                McNativeImage.setPixelArgb(img, x, y, (alphaByte << 24) | 0x00FFFFFF);
             }
         }
-        DynamicTexture tex = McRenderUtils.newDynamicTexture("visor_glow", img);
-        GLOW_SPRITE = McRenderUtils.registerDynamicTexture("visor_glow", tex);
+        DynamicTexture tex = McDynamicTexture.create("visor_glow", img);
+        GLOW_SPRITE = McTextureManager.register(VisorAPI.MOD_ID, "visor_glow", tex);
     }
 
     // ---- VISOR SIGN
@@ -1413,7 +1384,7 @@ public final class VRMenuSky {
             int y = (int) ((row + 0.5f) * image.getHeight() / VISOR_ICON_ROWS);
             for (int col = 0; col < VISOR_ICON_COLS; col++) {
                 int x = (int) ((col + 0.5f) * image.getWidth() / VISOR_ICON_COLS);
-                lit[row][col] = (McRenderUtils.getPixelArgb(image, x, y) >>> 24) >= VISOR_ICON_MIN_ALPHA;
+                lit[row][col] = (McNativeImage.getPixelArgb(image, x, y) >>> 24) >= VISOR_ICON_MIN_ALPHA;
             }
         }
         return lit;

@@ -4,12 +4,12 @@ package org.vmstudio.visor.mixin.client;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McModelViewStack;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McModelViewStack;
 //? if >=1.21.5 {
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
 //?}
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McDeltaTracker;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.render.VRRenderState;
@@ -113,7 +113,7 @@ public abstract class MinecraftLoopMixin implements MinecraftExtension {
             ClientContext.visor
                     .preRenderVR(
                             new PreRenderContext(
-                                    McVersionClientUtils.profiler(), tick,
+                                    McMinecraftClient.profiler(), tick,
                                     visor$getPartialTicks()
                             )
                     );
@@ -185,7 +185,7 @@ public abstract class MinecraftLoopMixin implements MinecraftExtension {
             ClientContext.visor
                     .renderVR(
                             new RenderContext(
-                                    McVersionClientUtils.profiler(),
+                                    McMinecraftClient.profiler(),
                                     renderLevel,
                                     nanoTime,
                                     visor$getPartialTicks()
@@ -230,6 +230,6 @@ public abstract class MinecraftLoopMixin implements MinecraftExtension {
 
     @Override
     public float visor$getPartialTicks() {
-        return McRenderUtils.partialTick();
+        return McDeltaTracker.partialTick();
     }
 }

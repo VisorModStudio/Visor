@@ -2,12 +2,12 @@ package org.vmstudio.visor.mixin.client.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
 //? if >=1.21.9 {
-import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 //?}
 import org.vmstudio.visor.api.client.gui.overlays.framework.VROverlayScreen;
 import org.vmstudio.visor.api.client.input.InputHelper;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import net.minecraft.client.KeyboardHandler;
@@ -21,6 +21,9 @@ import net.minecraft.network.chat.Component;
 //? if <26.3 {
 /*import org.lwjgl.glfw.GLFW;
 *///?}
+//? if >=1.21.9 && <26.3 {
+/*import com.mojang.blaze3d.platform.Window;
+*///?}
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -28,8 +31,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
-
 
 
 public class KeyboardMixins {
@@ -96,10 +97,10 @@ public class KeyboardMixins {
             if(attachedScreen instanceof VROverlayScreen overlay
                     && keyboardAccessor.isVisible()){
                 if (actionType == 0) {
-                    overlay.keyReleased(keyCode, keyScan, keyModifiers);
+                    overlay.mcKeyReleased(keyCode, keyScan, keyModifiers);
                 } else {
                     //pressed - 1, heldDown - 2
-                    overlay.keyPressed(keyCode, keyScan, keyModifiers);
+                    overlay.mcKeyPressed(keyCode, keyScan, keyModifiers);
                 }
                 ci.cancel();
             }
@@ -141,7 +142,7 @@ public class KeyboardMixins {
                     overlayBase = overlayScreen;
                 }
                 Screen screenFocused = overlayBase == null
-                        ? McVersionClientUtils.screen()
+                        ? McMinecraftClient.screen()
                         : overlayBase;
                 keyboardAccessor.showKeyboard(
                         screenFocused

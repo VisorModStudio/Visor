@@ -14,8 +14,8 @@ import org.vmstudio.visor.api.client.gui.overlays.options.types.properties.Prope
 import org.vmstudio.visor.api.client.gui.widgets.info.WidgetInfoButtonImaged;
 import org.vmstudio.visor.api.client.gui.widgets.info.WidgetInfoEditBox;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.settings.VROverlaySettings;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
 
 import java.util.List;
 
@@ -59,7 +59,7 @@ public class VROverlayItemPoseTest extends VROverlayScreen {
 
     @Override
     protected boolean updateVisibility() {
-        if(McVersionClientUtils.screen() != null){
+        if(McMinecraftClient.screen() != null){
             return false;
         }
         return MC.player != null;

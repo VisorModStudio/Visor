@@ -1,6 +1,5 @@
 package org.vmstudio.visor.core.client;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import org.vmstudio.visor.api.client.input.InputHelper;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,7 +14,7 @@ import org.vmstudio.visor.api.client.events.SessionStateChangedVREvent;
 import org.vmstudio.visor.api.client.render.RenderPhase;
 import org.vmstudio.visor.api.client.render.VRRenderPass;
 import org.vmstudio.visor.api.client.render.VRSceneType;
-
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.gui.screens.VRInactiveScreen;
 import org.vmstudio.visor.core.client.gui.screens.VRPauseMenuScreen;
 import org.vmstudio.visor.core.client.gui.screens.VRErrorReportScreen;
@@ -25,8 +24,7 @@ import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.vmstudio.visor.api.common.utils.LoggerUtils;
 import org.jetbrains.annotations.NotNull;
 import org.vmstudio.visor.core.client.utils.ClientUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
+import org.vmstudio.visor.api.compatibility.mcversion.render.device.McGpuDevice;
 
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
@@ -71,8 +69,8 @@ public class VisorState implements VisorClientState {
         //HANDLE DELAYED ERROR IN WORLD
         if(MC != null){
             if(delayedErrorHandling != null
-                    && (McVersionClientUtils.screen() instanceof DisconnectedScreen
-                    || McVersionClientUtils.screen() instanceof TitleScreen)){
+                    && (McMinecraftClient.screen() instanceof DisconnectedScreen
+                    || McMinecraftClient.screen() instanceof TitleScreen)){
                 delayedErrorHandling.run();
                 delayedErrorHandling = null;
             }
@@ -115,7 +113,7 @@ public class VisorState implements VisorClientState {
             } else {
                 if (state != VRStateMode.ACTIVE) {
                     if (MC.level != null) {
-                        McVersionClientUtils.setScreen(new VRPauseMenuScreen());
+                        McMinecraftClient.setScreen(new VRPauseMenuScreen());
                     }
                 }
                 setState(VRStateMode.ACTIVE);
@@ -171,7 +169,7 @@ public class VisorState implements VisorClientState {
         try {
             VisorClientImpl.LOGGER.info("Initializing VR session...");
 
-            if (!McGlState.isOpenGl()) {
+            if (!McGpuDevice.isOpenGl()) {
                 throw new IllegalStateException("Visor renders VR with OpenGL and the game runs on another graphics API:"
                         + " select OpenGL as the graphics API in the video settings and restart the game");
             }
@@ -208,23 +206,23 @@ public class VisorState implements VisorClientState {
         }
 
         resizeDisplay();
-        McVersionClientUtils.updateVsync(MC);
+        McMinecraftClient.updateVsync(MC);
         ClientContext.renderer.prepareReinit("Switched state");
         return true;
     }
 
     private static void resizeDisplay() {
         try {
-            McVersionClientUtils.resizeDisplay(MC);
+            McMinecraftClient.resizeDisplay(MC);
         } catch (Throwable e) {
-            Screen screen = McVersionClientUtils.screen();
+            Screen screen = McMinecraftClient.screen();
             if (screen == null) {
                 throw e;
             }
             VisorClientImpl.LOGGER.error("Closing {}, it failed to re-init on the VR state switch",
                     screen.getClass().getName(), e);
-            McVersionClientUtils.setScreen(null);
-            McVersionClientUtils.resizeDisplay(MC);
+            McMinecraftClient.setScreen(null);
+            McMinecraftClient.resizeDisplay(MC);
         }
     }
 
@@ -255,7 +253,7 @@ public class VisorState implements VisorClientState {
                             ? MC.getCameraEntity() : null
             );
         }
-        if (McVersionClientUtils.screen() != null || MC.level == null) {
+        if (McMinecraftClient.screen() != null || MC.level == null) {
             MC.mouseHandler.releaseMouse();
             InputHelper.grabOrReleaseMouse(
                     InputHelper.CURSOR_NORMAL,
@@ -273,7 +271,7 @@ public class VisorState implements VisorClientState {
     }
 
     private static void updateInactiveScreen() {
-        Screen screen = McVersionClientUtils.screen();
+        Screen screen = McMinecraftClient.screen();
         if (ClientContext.visor.isSessionVisible()) {
             sessionHiddenSinceTick = -1;
             if (screen instanceof VRInactiveScreen inactiveScreen) {
@@ -286,10 +284,10 @@ public class VisorState implements VisorClientState {
         }
         if (TICK_COUNT - sessionHiddenSinceTick < 40 //INACTIVE_SCREEN_DELAY_TICKS
                 || screen instanceof VRInactiveScreen
-                || McVersionClientUtils.isLevelTransitionScreen(screen)) {
+                || McMinecraftClient.isLevelTransitionScreen(screen)) {
             return;
         }
-        McVersionClientUtils.setScreen(new VRInactiveScreen(screen));
+        McMinecraftClient.setScreen(new VRInactiveScreen(screen));
     }
 
     public static void destroyVRWithErrorScreen(Throwable throwable) {

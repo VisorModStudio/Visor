@@ -1,7 +1,7 @@
 // #!MC-VERSION:: 1.21.8-26.2
 package org.vmstudio.visor.mixin.client.renderer;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -62,8 +62,8 @@ public abstract class ScreenEffectRendererMixin {
         }
         RenderPoseHelper.applyCameraPose(currentCamera, poseStack);
         original.call(poseStack, popScale, popScale, popScale);
-        McRenderUtils.rotate(poseStack, Axis.YP.rotation(-cameraPose.getYaw()));
-        McRenderUtils.rotate(poseStack, Axis.XP.rotation(-cameraPose.getPitch()));
+        McPoseStack.rotate(poseStack, Axis.YP.rotation(-cameraPose.getYaw()));
+        McPoseStack.rotate(poseStack, Axis.XP.rotation(-cameraPose.getPitch()));
     }
 
     @WrapOperation(method = "renderItemActivationAnimation", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V"))

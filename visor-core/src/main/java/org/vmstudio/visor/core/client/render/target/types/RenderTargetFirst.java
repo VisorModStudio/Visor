@@ -7,7 +7,7 @@ import org.vmstudio.visor.core.client.VisorClientImpl;
 
 import org.vmstudio.visor.core.client.render.target.RenderTargetHolder;
 import org.vmstudio.visor.core.client.render.target.VRRenderTarget;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
 
 //First Person Mirror
 public class RenderTargetFirst implements RenderTargetHolder {

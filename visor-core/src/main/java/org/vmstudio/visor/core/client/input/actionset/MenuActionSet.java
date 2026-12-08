@@ -8,13 +8,10 @@ import org.vmstudio.visor.api.client.input.action.VRActions;
 import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.jetbrains.annotations.NotNull;
-import org.vmstudio.visor.core.client.input.actions.*;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 
 import java.util.List;
 import java.util.Map;
-
-import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
 @RegisterActionSet
 public class MenuActionSet extends VRActionSet {
@@ -52,7 +49,7 @@ public class MenuActionSet extends VRActionSet {
 
     @Override
     public boolean canActivate() {
-        return McVersionClientUtils.screen() != null;
+        return McMinecraftClient.screen() != null;
     }
 
     @Override

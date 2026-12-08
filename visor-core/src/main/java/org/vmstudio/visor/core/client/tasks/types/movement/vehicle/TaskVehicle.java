@@ -1,7 +1,6 @@
 package org.vmstudio.visor.core.client.tasks.types.movement.vehicle;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McEntity;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McEntity;
 import org.vmstudio.visor.core.common.CommonUtils;
 import lombok.Getter;
 import org.vmstudio.visor.api.common.player.VRPose;
@@ -245,7 +244,7 @@ public class TaskVehicle extends VisorTask {
         if (player == null) return null;
 
         final Entity entity = player.getVehicle();
-        if (entity instanceof AbstractHorse || McVersionUtils.isBoat(entity)) {
+        if (entity instanceof AbstractHorse || McEntity.isBoat(entity)) {
             if (player.zza <= 0) return null;
             return ClientContext.localPlayer
                     .getRotationElement(PlayerPoseType.TICK)

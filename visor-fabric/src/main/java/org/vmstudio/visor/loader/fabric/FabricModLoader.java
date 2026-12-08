@@ -10,7 +10,7 @@ import net.minecraft.resources.Identifier;
 import org.vmstudio.visor.api.ModLoader;
 import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.client.render.RenderPipelineCallback;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McDeltaTracker;
 import org.vmstudio.visor.api.client.render.RenderPipelineStage;
 import org.vmstudio.visor.api.common.VRException;
 import org.vmstudio.visor.api.common.network.VisorChannel;
@@ -120,7 +120,7 @@ public class FabricModLoader implements ModLoader {
     @Override
     //?}
     public void fireLevelStage(RenderPipelineStage stage) {
-        fireCallbacks(stage, new PoseStack(), McRenderUtils.partialTick());
+        fireCallbacks(stage, new PoseStack(), McDeltaTracker.partialTick());
     }
     //?} else {
     /*// matrixStack() is null for some events

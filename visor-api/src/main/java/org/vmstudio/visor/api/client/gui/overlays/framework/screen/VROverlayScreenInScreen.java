@@ -7,10 +7,12 @@ import org.vmstudio.visor.api.client.gui.overlays.framework.VROverlayScreen;
 import org.vmstudio.visor.api.common.addon.component.ComponentPriority;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiInput;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McScreen;
 
 /**
  * The {@link VROverlayScreen} that renders other {@link Screen}
@@ -40,7 +42,7 @@ public abstract class VROverlayScreenInScreen<T extends Screen> extends VROverla
     @Override
     protected void init() {
         if(screen!=null){
-            McGuiUtils.initScreen(screen, width, height);
+            McScreen.initScreen(screen, width, height);
         }
     }
 
@@ -50,14 +52,14 @@ public abstract class VROverlayScreenInScreen<T extends Screen> extends VROverla
                             float partialTicks) {
 
         if(screen!=null) {
-            McGuiUtils.renderWithTooltip(screen, guiGraphics, mouseX, mouseY, partialTicks);
+            McScreen.renderScreenWithTooltip(screen, guiGraphics, mouseX, mouseY, partialTicks);
         }
 
     }
 
 
     @Override
-    protected boolean onMouseClicked(double mouseX, double mouseY, int buttonType) {
+    public boolean mcMouseClicked(double mouseX, double mouseY, int buttonType, int modifiers, boolean doubleClick) {
         if (buttonType == InputConstants.MOUSE_BUTTON_LEFT && isCursorOnResizeHandle(getRawMouseX(), getRawMouseY())) {
             startResizing();
             return true;
@@ -67,11 +69,11 @@ public abstract class VROverlayScreenInScreen<T extends Screen> extends VROverla
             return true;
         }
         if(screen==null) return true;
-        return McGuiUtils.mouseClicked(screen, mouseX, mouseY, buttonType);
+        return McGuiInput.mouseClicked(screen, mouseX, mouseY, buttonType, modifiers, doubleClick);
     }
 
     @Override
-    protected boolean onMouseReleased(double mouseX, double mouseY, int buttonType) {
+    public boolean mcMouseReleased(double mouseX, double mouseY, int buttonType, int modifiers) {
         if (buttonType == InputConstants.MOUSE_BUTTON_LEFT && isBeingResized()) {
             stopResizing();
             return true;
@@ -81,47 +83,47 @@ public abstract class VROverlayScreenInScreen<T extends Screen> extends VROverla
             return true;
         }
         if(screen==null) return true;
-        return McGuiUtils.mouseReleased(screen, mouseX, mouseY, buttonType);
+        return McGuiInput.mouseReleased(screen, mouseX, mouseY, buttonType, modifiers);
     }
 
     @Override
-    public void mouseMoved(double mouseX, double mouseY) {
+    public void mcMouseMoved(double mouseX, double mouseY) {
         if(screen==null) return;
         screen.mouseMoved(mouseX, mouseY);
     }
 
     @Override
-    protected boolean onMouseDragged(double mouseX, double mouseY,
-                                     int buttonType,
-                                     double dragX, double dragY
+    public boolean mcMouseDragged(double mouseX, double mouseY,
+                                  int buttonType, int modifiers,
+                                  double dragX, double dragY
     ) {
         if(screen==null) return true;
-        return McGuiUtils.mouseDragged(screen, mouseX, mouseY, buttonType, dragX, dragY);
+        return McGuiInput.mouseDragged(screen, mouseX, mouseY, buttonType, modifiers, dragX, dragY);
     }
 
 
     @Override
-    protected boolean onMouseScrolled(double mouseX, double mouseY, double scrollDelta) {
+    public boolean mcMouseScrolled(double mouseX, double mouseY, double scrollDelta) {
         if(screen==null) return true;
-        return McGuiUtils.mouseScrolled(screen, mouseX, mouseY, scrollDelta);
+        return McGuiInput.mouseScrolled(screen, mouseX, mouseY, scrollDelta);
     }
 
     @Override
-    protected boolean onKeyPressed(int keyCode, int keyScan, int modifiers) {
+    public boolean mcKeyPressed(int keyCode, int keyScan, int modifiers) {
         if(screen==null) return true;
-        return McGuiUtils.keyPressed(screen, keyCode, keyScan, modifiers);
+        return McGuiInput.keyPressed(screen, keyCode, keyScan, modifiers);
     }
 
     @Override
-    protected boolean onKeyReleased(int keyCode, int keyScan, int modifiers) {
+    public boolean mcKeyReleased(int keyCode, int keyScan, int modifiers) {
         if(screen==null) return true;
-        return McGuiUtils.keyReleased(screen, keyCode, keyScan, modifiers);
+        return McGuiInput.keyReleased(screen, keyCode, keyScan, modifiers);
     }
 
     @Override
-    protected boolean onCharTyped(char chr, int modifiers) {
+    public boolean mcCharTyped(char chr, int modifiers) {
         if(screen==null) return true;
-        return McGuiUtils.charTyped(screen, chr, modifiers);
+        return McGuiInput.charTyped(screen, chr, modifiers);
     }
 
     @Override

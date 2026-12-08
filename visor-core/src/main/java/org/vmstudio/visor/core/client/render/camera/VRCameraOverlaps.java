@@ -1,10 +1,8 @@
 package org.vmstudio.visor.core.client.render.camera;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import lombok.Getter;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
-import org.vmstudio.visor.api.ModLoader;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
 import org.vmstudio.visor.api.client.render.VRRenderPass;
 import org.vmstudio.visor.core.client.ClientContext;
@@ -68,10 +66,7 @@ public class VRCameraOverlaps {
 
 
         onFire = VRRenderState.getRenderPass() != VRRenderPass.THIRD_PERSON
-                && MC.player.isOnFire()
-                && !ModLoader.get().renderFireOverlay(
-                MC.player, new PoseStack()
-        );
+                && MC.player.isOnFire();
     }
 
 }

@@ -1,14 +1,14 @@
 package org.vmstudio.visor.api.client.gui.widgets.sets;
 
 import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiEventListener;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.McGuiEventListener;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import org.vmstudio.visor.api.client.gui.GuiTexture;
 import org.vmstudio.visor.api.client.gui.overlays.options.OptionTextures;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McWidget;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.McWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -212,7 +212,7 @@ public class WidgetsList extends DynamicWidgetSet {
     // ---------- mouse scroll integration ----------
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if (scrollbar.mouseScrolled(mouseX, mouseY, delta)) return true;
+        if (scrollbar.mcMouseScrolled(mouseX, mouseY, delta)) return true;
 
         // if over viewport, scroll content
         if (mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height) {
@@ -281,7 +281,7 @@ public class WidgetsList extends DynamicWidgetSet {
         }
 
         @Override
-        protected void renderWidget(GuiGraphicsExtractor gg, int mx, int my, float pt) {
+        protected void mcRenderWidget(GuiGraphicsExtractor gg, int mx, int my, float pt) {
             if (!this.visible) return;
             int ty = thumbY();
             int th = thumbHeight();
@@ -292,7 +292,7 @@ public class WidgetsList extends DynamicWidgetSet {
         }
 
         @Override
-        public void onClick(double mouseX, double mouseY) {
+        public void mcClicked(double mouseX, double mouseY) {
             if (maxScroll <= 0) return;
             int ty = thumbY();
             int th = thumbHeight();
@@ -307,12 +307,12 @@ public class WidgetsList extends DynamicWidgetSet {
         }
 
         @Override
-        public void onRelease(double mouseX, double mouseY) {
+        public void mcReleased(double mouseX, double mouseY) {
             dragging = false;
         }
 
         @Override
-        protected void onDrag(double mouseX, double mouseY, double dragX, double dragY) {
+        protected void mcDragged(double mouseX, double mouseY, double dragX, double dragY) {
             if (!dragging || maxScroll <= 0) return;
             int vh = viewH();
             int th = thumbHeight();
@@ -325,7 +325,7 @@ public class WidgetsList extends DynamicWidgetSet {
         }
 
         @Override
-        public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        public boolean mcMouseScrolled(double mouseX, double mouseY, double delta) {
             if (!this.visible) return false;
             if (mouseX >= this.getX() && mouseX < this.getX() + this.getWidth()
                     && mouseY >= this.getY() && mouseY < this.getY() + this.height) {

@@ -1,8 +1,8 @@
 package org.vmstudio.visor.core.client.render.decoration.effects;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McShaders;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McVertexBuilder;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McDrawInputs;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import me.phoenixra.atumvr.api.misc.color.AtumColorImmutable;
 import net.minecraft.world.entity.Pose;
@@ -24,9 +24,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
-import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL11C;
-import org.lwjgl.opengl.GL43C;
 
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
@@ -39,12 +37,11 @@ public class GameEffectShadow extends VRGameEffect {
             0,0,0,
             64
     );
-    private int glCacheBlendSrcA;
-    private int glCacheBlendDstA;
-    private int glCacheBlendSrcRGB;
-    private int glCacheBlendDstRGB;
-    private boolean glCacheBlend;
-    private boolean glCacheCull;
+    private static final McRenderPipeline PIPELINE = RenderHelper.shapePipeline()
+            .withDefaultBlend()
+            .withDepthTest(GL11C.GL_ALWAYS)
+            .withCull(false)
+            .build();
 
     public GameEffectShadow(@NotNull VisorAddon owner) {
         super(owner);
@@ -72,16 +69,6 @@ public class GameEffectShadow extends VRGameEffect {
                 .subtract(camPos)
                 .add(0, 0.005, 0);
 
-        // --- GL setup ---
-        McGlState.disableCull();
-        setupPolygonGlState(true);
-        McGlState.enableDepthTest();
-        McGlState.depthFunc(GL11C.GL_ALWAYS);
-
-        McShaders.use(McShaders.Core.POSITION_COLOR);
-        McGlState.setShaderTexture(0, TexturesHelper.getWhiteTexture());
-
-
         // --- Pose setup ---
         poseStack.pushPose();
 
@@ -91,8 +78,9 @@ public class GameEffectShadow extends VRGameEffect {
 
 
         // --- Render ---
-        RenderHelper.renderFlatQuad(
-                McVertexBuilder.get(),
+        McVertexBuilder buf = McVertexBuilder.get().begin(PIPELINE);
+        RenderHelper.addFlatQuad(
+                buf,
                 poseStack.last().pose(),
                 VRMathUtils.ZERO_VECTOR,
                 playerWidth,
@@ -100,43 +88,9 @@ public class GameEffectShadow extends VRGameEffect {
                 0f,
                 SHADOW_COLOR
         );
-
-        // --- Restore GL & pose ---
-        McGlState.depthFunc(GL11C.GL_LEQUAL);
-        setupPolygonGlState(false);
-        McGlState.enableCull();
+        buf.draw(new McDrawInputs().texture(0, TexturesHelper.getWhiteTexture()));
 
         poseStack.popPose();
-    }
-
-
-    private void setupPolygonGlState(boolean enable) {
-
-        if (enable) {
-            glCacheBlendSrcA = McGlState.blendSourceAlpha();
-            glCacheBlendDstA = McGlState.blendDestinationAlpha();
-            glCacheBlendSrcRGB = McGlState.blendSourceRgb();
-            glCacheBlendDstRGB = McGlState.blendDestinationRgb();
-            glCacheBlend = GL43C.glIsEnabled(GL11.GL_BLEND);
-            glCacheCull = true;
-            McGlState.enableBlend();
-            McGlState.defaultBlendFunc();
-            McGlState.disableCull();
-
-        } else {
-            McGlState.blendFuncSeparate(glCacheBlendSrcRGB, glCacheBlendDstRGB, glCacheBlendSrcA,
-                    glCacheBlendDstA);
-
-            if (!glCacheBlend) {
-                McGlState.disableBlend();
-            }
-
-            if (glCacheCull) {
-                McGlState.enableCull();
-            }
-
-
-        }
     }
 
     @Override

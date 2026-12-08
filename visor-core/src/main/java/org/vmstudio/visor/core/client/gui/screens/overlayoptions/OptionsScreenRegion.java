@@ -1,11 +1,12 @@
 package org.vmstudio.visor.core.client.gui.screens.overlayoptions;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McShaders;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McVertexBuilder;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McDrawInputs;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McShaders;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.vertex.*;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;
@@ -46,6 +47,14 @@ public class OptionsScreenRegion extends OptionsScreen<OverlayOptionsScreenRegio
     private static final int EDGE_GRAB_SLOP = 4;
 
     private static final int MIN_INNER_MOVE_PX = KNOB_SIZE;
+    //? if <1.21.6 {
+    /*private static final McRenderPipeline PREVIEW = McRenderPipeline.builder(McShaders.Core.POSITION_TEX,
+                    DefaultVertexFormat.POSITION_TEX, VertexFormat.Mode.QUADS)
+            .withoutDepthTest()
+            .withDefaultBlend()
+            .withCull(false)
+            .build();
+    *///?}
 
     private enum DragHandle {
         NONE,
@@ -345,8 +354,8 @@ public class OptionsScreenRegion extends OptionsScreen<OverlayOptionsScreenRegio
     }
 
     @Override
-    protected void renderContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.renderContents(guiGraphics, mouseX, mouseY, partialTick);
+    protected void mcRenderContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.mcRenderContents(guiGraphics, mouseX, mouseY, partialTick);
         computePreviewArea();
         drawFramebufferPreview(guiGraphics);
         drawInteractiveRegionOverlay(guiGraphics);
@@ -396,7 +405,7 @@ public class OptionsScreenRegion extends OptionsScreen<OverlayOptionsScreenRegio
         RenderTarget target = optionsGroup.getTargetSupplier().get();
         if (target == null || McRenderTarget.colorTextureId(target) <= 0) {
             gui.fill(previewX, previewY, previewX + previewW, previewY + previewH, 0xFF202020);
-            McGuiUtils.renderOutline(gui, previewX, previewY, previewW, previewH, 0x55FFFFFF);
+            McGuiGraphics.renderOutline(gui, previewX, previewY, previewW, previewH, 0x55FFFFFF);
             return;
         }
 
@@ -424,17 +433,8 @@ public class OptionsScreenRegion extends OptionsScreen<OverlayOptionsScreenRegio
         *///?} else {
         /*gui.flush();
 
-        McGlState.setShaderTexture(0, target);
-
-        McGlState.disableDepthTest();
-        McGlState.enableBlend();
-        McGlState.defaultBlendFunc();
-        McShaders.use(McShaders.Core.POSITION_TEX);
-        McGlState.setShaderColor(1f, 1f, 1f, 1f);
-
         Matrix4f pose = gui.pose().last().pose();
-        McVertexBuilder buf = McVertexBuilder.get();
-        buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        McVertexBuilder buf = McVertexBuilder.get().begin(PREVIEW);
         // bottom-left
         buf.vertex(pose, previewX, previewY + previewH, 0).uv(0.0f, 0.0f).endVertex();
         // bottom-right
@@ -443,13 +443,10 @@ public class OptionsScreenRegion extends OptionsScreen<OverlayOptionsScreenRegio
         buf.vertex(pose, previewX + previewW, previewY, 0).uv(uMax, vMax).endVertex();
         // top-left
         buf.vertex(pose, previewX, previewY, 0).uv(0.0f, vMax).endVertex();
-        buf.draw();
-
-        McGlState.disableBlend();
-        McGlState.enableDepthTest();
+        buf.draw(new McDrawInputs().texture(0, target));
         *///?}
 
-        McGuiUtils.renderOutline(gui, previewX, previewY, previewW, previewH, 0x80FFFFFF);
+        McGuiGraphics.renderOutline(gui, previewX, previewY, previewW, previewH, 0x80FFFFFF);
     }
 
     private void drawInteractiveRegionOverlay(GuiGraphicsExtractor gui) {
@@ -597,8 +594,8 @@ public class OptionsScreenRegion extends OptionsScreen<OverlayOptionsScreenRegio
     }
 
     @Override
-    protected boolean onMouseClicked(double mouseX, double mouseY, int button) {
-        boolean base = super.onMouseClicked(mouseX, mouseY, button);
+    public boolean mcMouseClicked(double mouseX, double mouseY, int button, int modifiers, boolean doubleClick) {
+        boolean base = super.mcMouseClicked(mouseX, mouseY, button, modifiers, doubleClick);
         if (button != InputConstants.MOUSE_BUTTON_LEFT) return base;
 
         if (!inPreview((int) mouseX, (int) mouseY)) {
@@ -621,12 +618,12 @@ public class OptionsScreenRegion extends OptionsScreen<OverlayOptionsScreenRegio
     }
 
     @Override
-    protected boolean onMouseDragged(double mouseX, double mouseY, int button, double dragDX, double dragDY) {
+    public boolean mcMouseDragged(double mouseX, double mouseY, int button, int modifiers, double dragDX, double dragDY) {
         if (activeHandle == DragHandle.NONE) {
-            return super.onMouseDragged(mouseX, mouseY, button, dragDX, dragDY);
+            return super.mcMouseDragged(mouseX, mouseY, button, modifiers, dragDX, dragDY);
         }
         if (button != InputConstants.MOUSE_BUTTON_LEFT) {
-            return super.onMouseDragged(mouseX, mouseY, button, dragDX, dragDY);
+            return super.mcMouseDragged(mouseX, mouseY, button, modifiers, dragDX, dragDY);
         }
 
         int dxPx = (int) Math.round((mouseX - dragStartMouseX) / Math.max(0.00001, previewScale));
@@ -704,8 +701,8 @@ public class OptionsScreenRegion extends OptionsScreen<OverlayOptionsScreenRegio
     }
 
     @Override
-    protected boolean onMouseReleased(double mouseX, double mouseY, int button) {
-        boolean base = super.onMouseReleased(mouseX, mouseY, button);
+    public boolean mcMouseReleased(double mouseX, double mouseY, int button, int modifiers) {
+        boolean base = super.mcMouseReleased(mouseX, mouseY, button, modifiers);
         if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             activeHandle = DragHandle.NONE;
         }

@@ -1,8 +1,7 @@
 package org.vmstudio.visor.core.client.tasks.types;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McUseAnim;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.world.item.McItemUseAnim;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.api.client.input.HapticFeedback;
 import lombok.Getter;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
@@ -82,7 +81,7 @@ public class TaskRoomConsume extends VisorTask {
                 continue;
             }
 
-            int hapticDelay = switch (McVersionUtils.useAnimation(foodItem)) {
+            int hapticDelay = switch (McItemUseAnim.fromVanilla(foodItem.getUseAnimation())) {
                 case EAT, DRINK -> HAPTIC_DELAY_EAT_DRINK;
                 case TOOT_HORN -> HAPTIC_DELAY_TOOT_HORN;
                 default -> -1;
@@ -130,7 +129,7 @@ public class TaskRoomConsume extends VisorTask {
                 || !player.isAlive() || player.isSleeping() || player.isSpectator()) {
             return false;
         }
-        if(McVersionClientUtils.screen() != null){
+        if(McMinecraftClient.screen() != null){
             return false;
         }
         return isConsumable(player.getMainHandItem())
@@ -168,9 +167,9 @@ public class TaskRoomConsume extends VisorTask {
         if (item == ItemStack.EMPTY) {
             return false;
         }
-        McUseAnim useAnim = McVersionUtils.useAnimation(item);
-        return useAnim == McUseAnim.EAT
-                || useAnim == McUseAnim.DRINK
-                || useAnim == McUseAnim.TOOT_HORN;
+        McItemUseAnim useAnim = McItemUseAnim.fromVanilla(item.getUseAnimation());
+        return useAnim == McItemUseAnim.EAT
+                || useAnim == McItemUseAnim.DRINK
+                || useAnim == McItemUseAnim.TOOT_HORN;
     }
 }

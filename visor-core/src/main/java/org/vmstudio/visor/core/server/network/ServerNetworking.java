@@ -1,7 +1,6 @@
 package org.vmstudio.visor.core.server.network;
 
 import org.jetbrains.annotations.NotNull;
-import org.vmstudio.visor.api.compatibility.mcversion.McEntity;
 import org.vmstudio.visor.api.ModLoader;
 import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.common.network.VisorChannel;
@@ -12,6 +11,7 @@ import org.vmstudio.visor.api.common.network.buffer.PoseDataBuffer;
 import org.vmstudio.visor.api.common.network.buffer.PoseHandsBuffer;
 import org.vmstudio.visor.api.common.network.buffer.PoseTrackersBuffer;
 import org.vmstudio.visor.api.common.network.toclient.vrstate.other.*;
+import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McPlayer;
 import org.vmstudio.visor.api.server.VRServerSettings;
 import org.vmstudio.visor.api.server.player.VRServerPlayer;
 import org.vmstudio.visor.compatibility.flashback.FlashbackCompatHelper;
@@ -72,7 +72,7 @@ public class ServerNetworking {
 
     public static void kickDelayedIfNoVR(ServerPlayer serverPlayer) {
         scheduler.schedule(() -> {
-            if(McEntity.serverLevel(serverPlayer).getServer().isShutdown()){
+            if(McPlayer.serverLevel(serverPlayer).getServer().isShutdown()){
                 return;
             }
             if(serverPlayer.hasDisconnected()){
@@ -81,7 +81,7 @@ public class ServerNetworking {
             VRServerPlayer vrPlayer = VisorAPI.server()
                     .getVRPlayer(serverPlayer);
 
-            if(McEntity.serverLevel(serverPlayer).getServer().getPlayerList()
+            if(McPlayer.serverLevel(serverPlayer).getServer().getPlayerList()
                     //? if >=1.21.9 {
                     .isOp(serverPlayer.nameAndId())){
                     //?} else {
@@ -298,7 +298,7 @@ public class ServerNetworking {
 
 
     public static Set<ServerPlayerConnection> getTrackedVRPlayers(ServerPlayer trackedBy) {
-        ChunkMap chunkMap = McEntity.serverLevel(trackedBy).getChunkSource().chunkMap;
+        ChunkMap chunkMap = McPlayer.serverLevel(trackedBy).getChunkSource().chunkMap;
         var vrServer = VisorServerImpl.INSTANCE;
 
         TrackedEntityAccessor entityAccessor = ((ChunkMapAccessor) chunkMap).getEntityMap()

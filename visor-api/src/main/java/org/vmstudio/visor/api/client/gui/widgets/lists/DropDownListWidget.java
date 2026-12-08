@@ -1,13 +1,13 @@
 package org.vmstudio.visor.api.client.gui.widgets.lists;
 
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiEventListener;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.McGuiEventListener;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McButton;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.types.McButton;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -74,7 +74,7 @@ public class DropDownListWidget extends McButton implements McGuiEventListener {
      * Called when the main button is pressed. Here we simply toggle the expanded state.
      */
     @Override
-    public void onPress() {
+    public void mcPressed() {
         expanded = !expanded;
     }
 
@@ -85,9 +85,9 @@ public class DropDownListWidget extends McButton implements McGuiEventListener {
      * Renders the base button and, if expanded, the dropdown list along with the interactive scrollbar.
      */
     @Override
-    protected void renderContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void mcRenderContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         // Render the base button (background, border, and label)
-        renderDefaultButton(guiGraphics, mouseX, mouseY, partialTick);
+        mcRenderDefaultButton(guiGraphics, mouseX, mouseY, partialTick);
 
         if (expanded) {
             int dropdownX = this.getX();
@@ -158,7 +158,7 @@ public class DropDownListWidget extends McButton implements McGuiEventListener {
                         }
 
                         guiGraphics.enableScissor(dropdownX + padding, itemY, dropdownX + padding + availableWidth, itemY + ITEM_HEIGHT);
-                        McGuiUtils.drawString(guiGraphics, font, text, dropdownX + padding - offset, itemY + (ITEM_HEIGHT - 8) / 2, textColor);
+                        McGuiGraphics.drawString(guiGraphics, font, text, dropdownX + padding - offset, itemY + (ITEM_HEIGHT - 8) / 2, textColor);
                         guiGraphics.disableScissor();
                     } else {
                         if(elementScrollingText == i) {
@@ -166,11 +166,11 @@ public class DropDownListWidget extends McButton implements McGuiEventListener {
                         }
                         // Not hovered: draw truncated text
                         String truncatedText = font.plainSubstrByWidth(text, availableWidth);
-                        McGuiUtils.drawString(guiGraphics, font, truncatedText, dropdownX + padding, itemY + (ITEM_HEIGHT - 8) / 2, textColor);
+                        McGuiGraphics.drawString(guiGraphics, font, truncatedText, dropdownX + padding, itemY + (ITEM_HEIGHT - 8) / 2, textColor);
                     }
                 } else {
                     // If text fits, center it.
-                    McGuiUtils.drawCenteredString(guiGraphics, font, text, dropdownX + this.getWidth() / 2, itemY + (ITEM_HEIGHT - 8) / 2, textColor);
+                    McGuiGraphics.drawCenteredString(guiGraphics, font, text, dropdownX + this.getWidth() / 2, itemY + (ITEM_HEIGHT - 8) / 2, textColor);
                 }
             }
 
@@ -196,7 +196,7 @@ public class DropDownListWidget extends McButton implements McGuiEventListener {
      * When dragging the scrollbar thumb, update the scroll offset based on the drag delta.
      */
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mcMouseDragged(double mouseX, double mouseY, int button, int modifiers, double dragX, double dragY) {
         if (draggingScrollbar) {
 
             int scrollbarHeight = visibleItems * ITEM_HEIGHT;
@@ -214,26 +214,26 @@ public class DropDownListWidget extends McButton implements McGuiEventListener {
             scrollOffset = Mth.clamp(newScrollOffset, 0, maxScroll);
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        return super.mcMouseDragged(mouseX, mouseY, button, modifiers, dragX, dragY);
     }
 
     /**
      * When the mouse button is released, stop dragging the scrollbar.
      */
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mcMouseReleased(double mouseX, double mouseY, int button, int modifiers) {
         if (draggingScrollbar) {
             draggingScrollbar = false;
             return true;
         }
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mcMouseReleased(mouseX, mouseY, button, modifiers);
     }
     /**
      * Handle mouse clicks. In addition to toggling the dropdown or selecting an item,
      * we check if the user clicked on the scrollbar thumb to initiate dragging.
      */
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mcMouseClicked(double mouseX, double mouseY, int button, int modifiers, boolean doubleClick) {
         if (!this.active || !this.visible) {
             return false;
         }
@@ -285,7 +285,7 @@ public class DropDownListWidget extends McButton implements McGuiEventListener {
 
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollDelta) {
+    public boolean mcMouseScrolled(double mouseX, double mouseY, double scrollDelta) {
         if (expanded && items.size() > visibleItems) {
             scrollOffset = (int) Mth.clamp(scrollOffset - scrollDelta, 0, items.size() - visibleItems);
             return true;

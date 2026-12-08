@@ -4,7 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McButton;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.types.McButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
@@ -36,14 +36,14 @@ public class ColorSampleButton extends McButton {
     }
 
     @Override
-    public void onPress() {
+    public void mcPressed() {
         this.onPress.accept(this);
     }
 
     @Override
-    protected void renderContents(GuiGraphicsExtractor guiGraphics,
-                                int mouseX, int mouseY,
-                                float partialTick) {
+    protected void mcRenderContents(GuiGraphicsExtractor guiGraphics,
+                                    int mouseX, int mouseY,
+                                    float partialTick) {
         int x = getX();
         int y = getY();
         int width = getWidth();

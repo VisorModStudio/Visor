@@ -31,10 +31,10 @@ dependencies {
     coreJava      project(path: corePath, configuration: "coreJava")
     coreResources project(path: corePath, configuration: "coreResources")
 
-    // Compile-time stubs of optional mods' internals, never shipped
+    // Stubs
     compileOnly project(":visor-core:stubs")
 
-    // Optional mods the core mixins target
+    // Optional mods
     modCompileOnly "maven.modrinth:sodium:${sodium_version}"
     modCompileOnly("maven.modrinth:iris:${iris_version}") { transitive = false }
 
@@ -50,7 +50,7 @@ compileJava {
     dependsOn configurations.apiJava, configurations.coreJava
     source configurations.apiJava, configurations.coreJava
 }
-// pack.mcmeta of the mod jar, written by the multiversion plugin
+// ---- pack.mcmeta -----
 multiversion {
     modLoaderTools.packMcmeta {
         description = mod_description

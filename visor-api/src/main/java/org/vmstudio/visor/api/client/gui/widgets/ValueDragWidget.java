@@ -4,7 +4,7 @@ import lombok.Getter;
 import org.vmstudio.visor.api.client.gui.GuiTexture;
 import org.vmstudio.visor.api.client.gui.widgets.info.WidgetInfoValueDrag;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McWidget;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.McWidget;
 import net.minecraft.network.chat.Component;
 
 
@@ -29,7 +29,7 @@ public class ValueDragWidget extends McWidget {
     }
 
     @Override
-    public void onClick(double mouseX, double mouseY) {
+    public void mcClicked(double mouseX, double mouseY) {
         this.dragging = true;
         this.lastDragCall = System.currentTimeMillis();
         this.dragStartMouseX = mouseX;
@@ -37,12 +37,12 @@ public class ValueDragWidget extends McWidget {
     }
 
     @Override
-    public void onRelease(double mouseX, double mouseY) {
+    public void mcReleased(double mouseX, double mouseY) {
         this.dragging = false;
     }
 
     @Override
-    protected void onDrag(double mouseX, double mouseY, double dragX, double dragY) {
+    protected void mcDragged(double mouseX, double mouseY, double dragX, double dragY) {
         if (!dragging) return;
 
         lastDragCall = System.currentTimeMillis();
@@ -66,9 +66,9 @@ public class ValueDragWidget extends McWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphicsExtractor guiGraphics,
-                                int mouseX, int mouseY,
-                                float partialTick) {
+    protected void mcRenderWidget(GuiGraphicsExtractor guiGraphics,
+                                  int mouseX, int mouseY,
+                                  float partialTick) {
         if(dragging && lastDragCall + 150 < System.currentTimeMillis()){
             dragging = false;
         }

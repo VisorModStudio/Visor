@@ -12,7 +12,7 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import org.vmstudio.visor.api.client.ClientFeature;
 import org.vmstudio.visor.api.client.render.VRRenderPass;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McFeatureRenderer;
+import org.vmstudio.visor.api.compatibility.mcversion.render.McFeatureRenderDispatcher;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.render.VRRenderState;
@@ -81,7 +81,7 @@ public abstract class GameRendererMixin {
     private void visor$endFrameInPCMode(CallbackInfo ci) {
         if (VisorState.get().isNotActive()) {
             // fixes memory leak after flashback export in PC mode
-            McFeatureRenderer.endFrame();
+            McFeatureRenderDispatcher.endFrame();
         }
     }
 

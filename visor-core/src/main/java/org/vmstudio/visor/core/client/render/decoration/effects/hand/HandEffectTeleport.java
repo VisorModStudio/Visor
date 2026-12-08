@@ -1,14 +1,11 @@
 package org.vmstudio.visor.core.client.render.decoration.effects.hand;
 
 import net.minecraft.world.level.lighting.LightEngine;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McShaderProgram;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McShaders;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McVertexBuilder;
-import com.mojang.blaze3d.systems.RenderSystem;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McDrawInputs;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
 import com.mojang.blaze3d.vertex.*;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;
 import org.vmstudio.visor.api.client.gui.helpers.TexturesHelper;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
@@ -22,6 +19,7 @@ import org.vmstudio.visor.compatibility.ShaderCompatHelper;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.render.VRShaders;
+import org.vmstudio.visor.core.client.render.helpers.RenderHelper;
 import org.vmstudio.visor.core.client.render.helpers.RenderPoseHelper;
 import org.vmstudio.visor.core.client.render.helpers.RenderShaderHelper;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
@@ -42,6 +40,10 @@ public class HandEffectTeleport extends VRHandEffect {
 
     private static final float BEAM_WIDTH = 0.1f;
     private static final float BEAM_ANIMATION_SPEED = 2.4f;
+    private static final McRenderPipeline PIPELINE = RenderHelper.shapePipeline()
+            .withDefaultBlend()
+            .withDepthWrite(false)
+            .build();
 
 
     private final AtumColor tpUnlimitedColor = AtumColor.immutable(
@@ -84,32 +86,17 @@ public class HandEffectTeleport extends VRHandEffect {
         poseStack.setIdentity();
         RenderPoseHelper.applyCameraOrientation(renderPass, poseStack);
 
-        McGlState.enableBlend();
-        McGlState.defaultBlendFunc();
-
         // Render the teleport arc and landing pad effect
-        McGlState.enableDepthTest();
-
-        McGlState.depthMask(false);
-
         renderTeleportArc(renderPass, poseStack);
-
-        McGlState.depthMask(true);
 
         poseStack.popPose();
     }
 
     private void renderTeleportArc(VRRenderPass renderPass,
                                    PoseStack poseStack) {
-        McVersionClientUtils.profiler().push("visorTeleportArc");
+        McMinecraftClient.profiler().push("visorTeleportArc");
 
-        McGlState.enableCull();
-        McShaders.use(McShaders.Core.POSITION_COLOR);
-        McGlState.setShaderTexture(0, TexturesHelper.getWhiteTexture());
-
-        McVertexBuilder builder = McVertexBuilder.get();
-        builder.begin(PrimitiveTopology.QUADS,
-                DefaultVertexFormat.POSITION_COLOR_NORMAL);
+        McVertexBuilder builder = McVertexBuilder.get().begin(PIPELINE);
 
         Vec3 dest = TaskTeleport.getDestination();
         boolean validLocation = dest != null;
@@ -185,25 +172,20 @@ public class HandEffectTeleport extends VRHandEffect {
                     poseStack
             );
         }
-        builder.draw();
+        builder.draw(new McDrawInputs().texture(0, TexturesHelper.getWhiteTexture()));
 
         // Custom Shader Landing Pad Effect using our own shader
         if (validLocation && TaskTeleport.getInstance().isArcActive()) {
-
-            McGlState.disableCull();
-
             //? if >=1.21.6 {
             VRShaders.getTeleportPoint().prepare(timer, color);
             //?} else {
             /*VRShaders.getTeleportPoint().prepare(
-                    RenderSystem.getModelViewMatrix(),
-                    RenderSystem.getProjectionMatrix(),
+                    com.mojang.blaze3d.systems.RenderSystem.getModelViewMatrix(),
+                    com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix(),
                     timer,
                     color
             );
             *///?}
-            McShaderProgram shaderInstance = VRShaders.getTeleportPoint().getHandle();
-
 
             // Calculate destination relative to camera and add slight offset to avoid z-fighting
             Vec3 destinationRelative = new Vec3(dest.x, dest.y, dest.z)
@@ -212,13 +194,9 @@ public class HandEffectTeleport extends VRHandEffect {
             float quadSize = 0.8F;
 
             drawQuad(destinationRelative, quadSize, poseStack);
-
-
-            shaderInstance.clear();
-            McGlState.enableCull();
         }
 
-        McVersionClientUtils.profiler().pop();
+        McMinecraftClient.profiler().pop();
 
     }
 
@@ -228,18 +206,13 @@ public class HandEffectTeleport extends VRHandEffect {
         Matrix4f matrix = poseStack.last().pose();
 
         RenderShaderHelper.renderQuad(
-                VRShaders.getTeleportPoint().getHandle().vertexFormat(),
+                VRShaders.getTeleportPoint().getPipeline(),
                 matrix,
                 (float) center.x - halfSize,
                 (float) center.y,
                 (float) center.z - halfSize,
                 (float) center.x + halfSize,
-                (float) center.z + halfSize,
-                //? if >=1.21.6 {
-                true
-                //?} else {
-                /*false
-                *///?}
+                (float) center.z + halfSize
         );
     }
 

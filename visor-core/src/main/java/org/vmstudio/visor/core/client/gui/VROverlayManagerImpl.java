@@ -1,11 +1,10 @@
 package org.vmstudio.visor.core.client.gui;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McProjection;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McModelViewStack;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderTarget;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiRenderer;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McProjection;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McModelViewStack;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -34,6 +33,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.vmstudio.visor.api.client.gui.overlays.options.types.*;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McBlendFactor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -111,10 +111,10 @@ public class VROverlayManagerImpl implements VROverlayManager {
         McModelViewStack.translate(0.0F, 0.0F, -11000.0F);
         McModelViewStack.apply();
         McGlState.blendFuncSeparate(
-                McGlState.Blend.SRC_ALPHA,
-                McGlState.Blend.ONE_MINUS_SRC_ALPHA,
-                McGlState.Blend.ONE,
-                McGlState.Blend.ONE
+                McBlendFactor.SRC_ALPHA,
+                McBlendFactor.ONE_MINUS_SRC_ALPHA,
+                McBlendFactor.ONE,
+                McBlendFactor.ONE
         );
 
         try {
@@ -149,7 +149,7 @@ public class VROverlayManagerImpl implements VROverlayManager {
 
                     //render overlay texture, each overlay is its own GUI frame
                     overlayScreen.renderToTarget(
-                            McGuiRenderer.begin(overlayScreen.getMouseX(), overlayScreen.getMouseY()), partialTicks);
+                            McGuiGraphics.begin(overlayScreen.getMouseX(), overlayScreen.getMouseY()), partialTicks);
 
                 }else if(overlay instanceof VROverlayFrameBuffer overlayFrameBuffer){
                     // rendering is fully handled by VROverlayFrameBuffer,
@@ -165,7 +165,7 @@ public class VROverlayManagerImpl implements VROverlayManager {
                 //therefore to not cause crash because of some silly UI mods,
                 //we should drain these GL errors instead
                 RenderStateHelper.drainExternalGLErrors("VROverlay texture " + overlay.getId());
-                McRenderUtils.endRenderPass();
+                RenderStateHelper.endRenderPass();
             }
 
         } finally {

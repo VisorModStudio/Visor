@@ -6,7 +6,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McCamera;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.render.camera.VRCameraEntitySwap;
@@ -52,7 +52,7 @@ public abstract class LevelExtractorMixin implements LevelRendererExtension {
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;isDetached()Z")
     )
     private boolean visor$renderSpectatedVRSelfView(Camera camera, Operation<Boolean> original) {
-        if (VRRenderState.isSpectatedVRView(McVersionClientUtils.cameraEntity(camera))) {
+        if (VRRenderState.isSpectatedVRView(McCamera.entity(camera))) {
             return true;
         }
         return original.call(camera);

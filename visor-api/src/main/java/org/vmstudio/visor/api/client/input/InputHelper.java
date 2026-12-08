@@ -14,8 +14,9 @@ import org.lwjgl.sdl.SDLKeyboard;
 //?} else {
 /*import org.lwjgl.glfw.GLFW;
 *///?}
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiInput;
+import org.vmstudio.visor.api.compatibility.mcversion.util.McClientUtils;
 //? if >=1.21.9 {
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -222,7 +223,7 @@ public class InputHelper {
         //vanilla reads these from raw key events
         return key != options.keyFullscreen
                 && key != options.keyScreenshot
-                && !McVersionClientUtils.isDebugKeyMapping(key);
+                && !McClientUtils.isDebugKeyMapping(key);
     }
 
 
@@ -285,13 +286,13 @@ public class InputHelper {
         Screen screen = keyboardAccessor.getAttachedTo();
         if(screen instanceof VROverlayScreen overlay){
             //overlays
-            overlay.charTyped(character,modifiers);
+            overlay.mcCharTyped(character,modifiers);
             return true;
         }
         Minecraft mc = Minecraft.getInstance();
-        if(McVersionClientUtils.screen() != null) {
+        if(McMinecraftClient.screen() != null) {
             //? if >=1.21.9 {
-            mc.keyboardHandler.charTyped(windowHandle(), McGuiUtils.characterEvent(character, modifiers));
+            mc.keyboardHandler.charTyped(windowHandle(), McGuiInput.characterEvent(character, modifiers));
             //?} else {
             /*mc.keyboardHandler.charTyped(windowHandle(), character, modifiers);
             *///?}

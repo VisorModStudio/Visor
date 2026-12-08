@@ -1,6 +1,6 @@
 package org.vmstudio.visor.core.client.network;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
@@ -16,6 +16,7 @@ import org.vmstudio.visor.api.common.network.toserver.HandshakePayloadToServer;
 import org.vmstudio.visor.api.common.network.VisorPayloadToServer;
 import org.vmstudio.visor.api.common.network.toserver.vrstate.*;
 import org.vmstudio.visor.api.common.player.VRPlayer;
+import org.vmstudio.visor.api.compatibility.mcversion.util.McClientUtils;
 import org.vmstudio.visor.api.server.VRServerSettings;
 import org.vmstudio.visor.compatibility.RecorderModHelper;
 import org.vmstudio.visor.compatibility.replaymod.ReplayCompatHelper;
@@ -25,7 +26,6 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -33,8 +33,6 @@ import net.minecraft.world.phys.Vec3;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.common.addon.CoreAddonClient;
 import org.vmstudio.visor.core.server.network.ServerPacketHandler;
-
-import java.util.List;
 
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
@@ -108,7 +106,7 @@ public class ClientNetworking {
         float yaw = (float) Math.toDegrees(Mth.atan2(-view.x, view.z));
 
         ((LocalPlayer) player).connection.send(
-                McVersionClientUtils.rotationPacket(player, yaw, pitch)
+                McClientUtils.rotationPacket(player, yaw, pitch)
         );
     }
 
@@ -220,7 +218,7 @@ public class ClientNetworking {
 
     protected static void receivedHandShake(){
         if (!Minecraft.getInstance().isLocalServer()) {
-            McGuiUtils.addChatMessage(McVersionClientUtils.chat(),
+            McGuiUtils.addChatMessage(McMinecraftClient.chat(),
                     Component.translatable(
                             "visor.messages.server_supports"
                     )

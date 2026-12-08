@@ -1,6 +1,6 @@
 package org.vmstudio.visor.mixin.client.world;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McPlayerInput;
+import org.vmstudio.visor.api.compatibility.mcversion.world.player.McClientInput;
 import com.llamalad7.mixinextras.sugar.Local;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
 import org.vmstudio.visor.api.common.HandType;
@@ -53,12 +53,12 @@ public abstract class BoatMixin extends Entity {
 
     @ModifyConstant(constant = @Constant(floatValue = 1F, ordinal = 0), method = "controlBoat()V")
     public float visor$analogTurnLeft(float vanillaStep) {
-        return visor$hasAnalogSteering() ? McPlayerInput.leftImpulse(MC.player) : vanillaStep;
+        return visor$hasAnalogSteering() ? McClientInput.getLeftMoveVector(MC.player.input) : vanillaStep;
     }
 
     @ModifyConstant(constant = @Constant(floatValue = 1F, ordinal = 1), method = "controlBoat()V")
     public float visor$analogTurnRight(float vanillaStep) {
-        return visor$hasAnalogSteering() ? -McPlayerInput.leftImpulse(MC.player) : vanillaStep;
+        return visor$hasAnalogSteering() ? -McClientInput.getLeftMoveVector(MC.player.input) : vanillaStep;
     }
 
     @Unique

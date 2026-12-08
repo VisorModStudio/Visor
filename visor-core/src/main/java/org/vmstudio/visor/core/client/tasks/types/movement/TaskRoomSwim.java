@@ -11,11 +11,11 @@ import org.vmstudio.visor.api.client.tasks.VisorTask;
 import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.vmstudio.visor.api.common.utils.VRMathUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.player.pose.LocalPlayerPose;
 
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Pose;
 import org.jetbrains.annotations.NotNull;
@@ -118,7 +118,7 @@ public class TaskRoomSwim extends VisorTask {
             return false;
         }
         if(!VRClientSettings.isRoomSwimEnabled()) return false;
-        if (McVersionClientUtils.screen() != null) return false;
+        if (McMinecraftClient.screen() != null) return false;
         if (MC.gameMode == null) return false;
         if (p == null || !RoomTasksUtils.isBodyFree(p)) return false;
         if (ClientContext.localPlayer.isClimbing()) return false;

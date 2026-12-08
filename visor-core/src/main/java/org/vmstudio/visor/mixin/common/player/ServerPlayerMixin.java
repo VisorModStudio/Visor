@@ -4,13 +4,13 @@ package org.vmstudio.visor.mixin.common.player;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 //?} else {
-/*import org.vmstudio.visor.api.compatibility.mcversion.McNbt;
+/*import org.vmstudio.visor.api.compatibility.mcversion.McCompoundTag;
 *///?}
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.McUseAnim;
+import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McPlayer;
+import org.vmstudio.visor.api.compatibility.mcversion.world.item.McItemStack;
+import org.vmstudio.visor.api.compatibility.mcversion.world.item.McItemUseAnim;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.tags.DamageTypeTags;
 import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.common.HandType;
@@ -21,8 +21,14 @@ import org.vmstudio.visor.api.server.player.VRServerPlayer;
 import org.vmstudio.visor.extensions.common.ServerPlayerExtension;
 //? if >=1.21.11 {
 import net.minecraft.core.particles.ParticleOptions;
-//?}
-import net.minecraft.core.particles.ParticleTypes;
+//?} else {
+/*import net.minecraft.core.particles.ParticleTypes;
+*///?}
+//? if <1.21.5 {
+/*import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.world.entity.item.ItemEntity;
+import org.joml.Vector3f;
+*///?}
 //? if <1.21.6 {
 /*import net.minecraft.nbt.CompoundTag;
 *///?}
@@ -37,12 +43,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -97,8 +101,8 @@ public abstract class ServerPlayerMixin
     /*@WrapMethod(method = "readAdditionalSaveData")
     protected void visor$wrapReadData(CompoundTag compound, Operation<Void> original) {
         original.call(compound);
-        visor$rotationYCached = McNbt.getFloat(compound, "visor$rotation_y", 0.0F);
-        visor$offhandSlotCached = McNbt.getInt(compound, "visor$offhand_slot", -1);
+        visor$rotationYCached = McCompoundTag.getFloatOrDefault(compound, "visor$rotation_y", 0.0F);
+        visor$offhandSlotCached = McCompoundTag.getIntOrDefault(compound, "visor$offhand_slot", -1);
     }
     @WrapMethod(method = "addAdditionalSaveData")
     protected void visor$wrapSaveData(CompoundTag compound, Operation<Void> original) {
@@ -334,7 +338,7 @@ public abstract class ServerPlayerMixin
                             : EquipmentSlot.OFFHAND
             );
             if (!visor$isShield(stack)
-                    || McVersionUtils.isOnCooldown(player, stack)) {
+                    || McPlayer.isOnCooldown(player, stack)) {
                 continue;
             }
             if (visor$shieldCovers(vrPlayer, hand, threatPos, fromProjectile)) {
@@ -374,7 +378,7 @@ public abstract class ServerPlayerMixin
     private boolean visor$isShield(ItemStack stack) {
         return !stack.isEmpty()
                 && (ItemClassifier.SHIELD.is(stack)
-                || McVersionUtils.useAnimation(stack) == McUseAnim.BLOCK);
+                || McItemUseAnim.fromVanilla(stack.getUseAnimation()) == McItemUseAnim.BLOCK);
     }
 
     //? if >=26.1 {
@@ -458,7 +462,7 @@ public abstract class ServerPlayerMixin
                     .add(0,-0.8,0);
             if (this.level() instanceof ServerLevel) {
                 ((ServerLevel)this.level()).sendParticles(
-                        McVersionUtils.itemParticle(itemStack),
+                        McItemStack.itemParticle(itemStack),
                         particlePos.x,
                         particlePos.y,
                         particlePos.z,
@@ -469,7 +473,7 @@ public abstract class ServerPlayerMixin
                 );
             }else {
                 this.level().addParticle(
-                        McVersionUtils.itemParticle(itemStack),
+                        McItemStack.itemParticle(itemStack),
                         particlePos.x,
                         particlePos.y,
                         particlePos.z,

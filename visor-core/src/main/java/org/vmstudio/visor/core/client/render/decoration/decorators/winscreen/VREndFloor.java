@@ -1,9 +1,11 @@
 package org.vmstudio.visor.core.client.render.decoration.decorators.winscreen;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McShaders;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McVertexBuilder;
+import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
+import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McDrawInputs;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McShaders;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
@@ -11,9 +13,7 @@ import com.mojang.math.Axis;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Vector2f;
-import org.lwjgl.opengl.GL11C;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.player.pose.LocalPlayerPose;
 import org.vmstudio.visor.core.client.render.VRRenderState;
@@ -23,7 +23,7 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 
 public final class VREndFloor {
     private static final Identifier TEXTURE =
-            McVersionUtils.newResourceLoc("textures/block/obsidian.png");
+            McIdentifier.create("textures/block/obsidian.png");
 
     private static final float MARGIN = 1.0f;
     private static final float THICKNESS = 0.6f;
@@ -31,6 +31,12 @@ public final class VREndFloor {
     private static final int TOP_SHADE = 255;
     private static final int SIDE_SHADE = 190;
     private static final int BOTTOM_SHADE = 140;
+
+    private static final McRenderPipeline PIPELINE = McRenderPipeline.builder(McShaders.Core.POSITION_TEX_COLOR,
+                    DefaultVertexFormat.POSITION_TEX_COLOR, PrimitiveTopology.QUADS)
+            .withDefaultBlend()
+            .withCull(false)
+            .build();
 
     private VREndFloor() {
     }
@@ -44,16 +50,6 @@ public final class VREndFloor {
         );
         var origin = renderPose.getOrigin();
 
-        McShaders.use(McShaders.Core.POSITION_TEX_COLOR);
-        McGlState.setShaderTexture(0, TEXTURE);
-        McGlState.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
-        McGlState.enableBlend();
-        McGlState.defaultBlendFunc();
-        McGlState.disableCull();
-        McGlState.enableDepthTest();
-        McGlState.depthFunc(GL11C.GL_LEQUAL);
-        McGlState.depthMask(true);
-
         poseStack.pushPose();
         try {
             poseStack.translate(
@@ -61,7 +57,7 @@ public final class VREndFloor {
                     origin.y() - eye.y(),
                     origin.z() - eye.z()
             );
-            McRenderUtils.rotate(poseStack, Axis.YN.rotation(-renderPose.getRotationY()));
+            McPoseStack.rotate(poseStack, Axis.YN.rotation(-renderPose.getRotationY()));
             float scale = renderPose.getWorldScale();
             poseStack.scale(scale, scale, scale);
 
@@ -71,8 +67,7 @@ public final class VREndFloor {
             float y = -THICKNESS;
 
             Matrix4f pose = poseStack.last().pose();
-            McVertexBuilder bufferBuilder = McVertexBuilder.get();
-            bufferBuilder.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            McVertexBuilder bufferBuilder = McVertexBuilder.get().begin(PIPELINE);
 
             // top
             quad(bufferBuilder, pose, TOP_SHADE,
@@ -108,11 +103,9 @@ public final class VREndFloor {
                     x, y, z, 2 * z, THICKNESS,
                     x, y, -z, 0, THICKNESS);
 
-            bufferBuilder.draw();
+            bufferBuilder.draw(new McDrawInputs().texture(0, TEXTURE));
         } finally {
             poseStack.popPose();
-            McGlState.disableBlend();
-            McGlState.enableCull();
         }
     }
 

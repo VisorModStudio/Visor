@@ -1,7 +1,6 @@
 package org.vmstudio.visor.compatibility.flashback.mixin;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
-import net.minecraft.client.Minecraft;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import net.minecraft.client.gui.screens.AlertScreen;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,9 +23,9 @@ public class FlashbackScreenMixin {
     private void visor$stopIllegalFlashbackEntry(CallbackInfo ci) {
         if (!VisorState.get().isInitialized()) return;
 
-        McVersionClientUtils.schedule(() -> {
-            McVersionClientUtils.setScreen(new AlertScreen(
-                    () -> McVersionClientUtils.setScreen(null),
+        McMinecraftClient.schedule(() -> {
+            McMinecraftClient.setScreen(new AlertScreen(
+                    () -> McMinecraftClient.setScreen(null),
                     Component.literal("§cReplay editor is disabled in VR mode or WORLD_ONLY playMode"),
                     Component.literal("Replay editing is disabled in VR.\n" +
                             "Please switch back to PC (NonVR to use Replay editor")

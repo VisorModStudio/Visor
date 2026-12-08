@@ -1,10 +1,9 @@
 package org.vmstudio.visor.api.compatibility;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
 
 //@TODO use it in more cases with ItemClassifier
 public class VisorItemTags {
@@ -16,6 +15,6 @@ public class VisorItemTags {
     public static final TagKey<Item> SHIELDS = tag("shields");
 
     private static TagKey<Item> tag(String name) {
-        return TagKey.create(Registries.ITEM, McVersionUtils.newResourceLoc("visor", name));
+        return TagKey.create(Registries.ITEM, McIdentifier.create("visor", name));
     }
 }

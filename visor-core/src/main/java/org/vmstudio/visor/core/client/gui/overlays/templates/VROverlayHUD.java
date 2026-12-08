@@ -3,8 +3,8 @@ package org.vmstudio.visor.core.client.gui.overlays.templates;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import net.minecraft.network.chat.Component;
 import org.vmstudio.visor.api.VisorAPI;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderTarget;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
 import org.vmstudio.visor.api.client.ClientFeature;
 import org.vmstudio.visor.api.client.gui.overlays.options.OptionTextures;
 import org.vmstudio.visor.api.client.gui.overlays.options.types.OverlayOptionsGeneral;
@@ -77,7 +77,7 @@ public class VROverlayHUD extends VROverlayTemplateFrameBuffer implements VREven
 
     @Override
     public boolean updateVisibility() {
-        return McVersionClientUtils.screen() == null
+        return McMinecraftClient.screen() == null
                 && MC.player != null;
     }
 

@@ -1,9 +1,10 @@
 package org.vmstudio.visor.core.client.render.decoration.hand;
 
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.McUseAnim;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
+import org.vmstudio.visor.api.compatibility.mcversion.world.item.McEnchantmentHelper;
+import org.vmstudio.visor.api.compatibility.mcversion.world.item.McItemStack;
+import org.vmstudio.visor.api.compatibility.mcversion.world.item.McItemUseAnim;
 import org.vmstudio.visor.api.client.input.HapticFeedback;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -42,6 +43,7 @@ import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.vmstudio.visor.api.common.addon.component.ComponentPriority;
 import org.vmstudio.visor.api.compatibility.ItemClassifier;
+import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McLivingEntity;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.VROverlayItemPoseTest;
@@ -83,9 +85,9 @@ public class VRItemPoseDefault extends VRHandItemPose {
 
         PoseParams params = computeParams(item, player,vrPlayer, mcHand, handDir, equipProgress, partialTicks);
 
-        McRenderUtils.rotate(stack, params.preRotation);
+        McPoseStack.rotate(stack, params.preRotation);
         stack.translate(params.offsetX, params.offsetY, params.offsetZ);
-        McRenderUtils.rotate(stack, params.rotation);
+        McPoseStack.rotate(stack, params.rotation);
         stack.scale(params.scale, params.scale, params.scale);
     }
 
@@ -245,7 +247,7 @@ public class VRItemPoseDefault extends VRHandItemPose {
                 preYaw = 90;
 
                 float progress = 0.0F;
-                float riptideLevel = McVersionUtils.riptideStrength(itemStack, player);
+                float riptideLevel = McEnchantmentHelper.riptideStrength(itemStack, player);
 
                 if (player.isUsingItem()
                         && player.getUseItemRemainingTicks() > 0
@@ -253,7 +255,7 @@ public class VRItemPoseDefault extends VRHandItemPose {
 
                     if (riptideLevel <= 0 || player.isInWaterOrRain()) {
                         progress =
-                                McVersionUtils.useDuration(itemStack, player) - (player.getUseItemRemainingTicks() - partialTicks + 1.0F);
+                                McItemStack.useDuration(itemStack, player) - (player.getUseItemRemainingTicks() - partialTicks + 1.0F);
 
                         if (progress > TridentItem.THROW_THRESHOLD_TIME) {
                             float rotationProgress = progress - TridentItem.THROW_THRESHOLD_TIME;
@@ -337,8 +339,8 @@ public class VRItemPoseDefault extends VRHandItemPose {
         KineticWeapon weapon = itemStack.get(DataComponents.KINETIC_WEAPON);
         float reach = weapon != null ? weapon.forwardMovement() : 0.38f;
 
-        if (McVersionUtils.swingingArm(player) == mcHand && McVersionUtils.isStabSwing(player)) {
-            float attack = McVersionUtils.attackAnim(player, partialTicks);
+        if (McLivingEntity.swingingArm(player) == mcHand && McLivingEntity.isStabSwing(player)) {
+            float attack = McLivingEntity.attackAnim(player, partialTicks);
             float windUp = Ease.inOutSine(progress(attack, 0.0f, 0.05f));
             float thrust = Ease.outBack(progress(attack, 0.05f, 0.2f));
             float retract = Ease.inOutExpo(progress(attack, 0.4f, 1.0f));
@@ -374,7 +376,7 @@ public class VRItemPoseDefault extends VRHandItemPose {
     }
 
     public static boolean isSpearStab(AbstractClientPlayer player, InteractionHand hand) {
-        return McVersionUtils.isStabSwing(player) && ItemClassifier.SPEAR.is(player.getItemInHand(hand));
+        return McLivingEntity.isStabSwing(player) && ItemClassifier.SPEAR.is(player.getItemInHand(hand));
     }
     //? if >=1.21.4 {
     private static final ItemStackRenderState ITEM_RENDER_STATE = new ItemStackRenderState();
@@ -384,9 +386,10 @@ public class VRItemPoseDefault extends VRHandItemPose {
                                                  AbstractClientPlayer player) {
         TransformType transformType = TransformType.DEFAULT;
         Item item = itemStack.getItem();
+        var useAnim = itemStack.getUseAnimation();
 
-        if (McVersionUtils.useAnimation(itemStack) == McUseAnim.EAT
-                || McVersionUtils.useAnimation(itemStack) == McUseAnim.DRINK) {
+        if (McItemUseAnim.fromVanilla(itemStack.getUseAnimation()) == McItemUseAnim.EAT
+                || McItemUseAnim.fromVanilla(useAnim) == McItemUseAnim.DRINK) {
             return TransformType.CONSUMABLE;
         }
 
@@ -447,7 +450,7 @@ public class VRItemPoseDefault extends VRHandItemPose {
         } else if (item instanceof BowItem) {
             transformType = TransformType.BOW;
 
-        } else if (McVersionUtils.useAnimation(itemStack) == McUseAnim.TOOT_HORN) {
+        } else if (McItemUseAnim.fromVanilla(useAnim) == McItemUseAnim.TOOT_HORN) {
             transformType = TransformType.HORN;
         } else if (ItemClassifier.MACE.is(item)) {
             transformType = TransformType.MACE;

@@ -1,13 +1,14 @@
 package org.vmstudio.visor.core.client.gui.screens;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.mcversion.util.McClientUtils;
 import org.vmstudio.visor.core.client.exceptions.VisorException;
 import org.vmstudio.visor.api.common.utils.LoggerUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import org.vmstudio.visor.api.compatibility.mcversion.gui.McScreen;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -54,7 +55,7 @@ public class VRErrorReportScreen extends McScreen {
         // Back
         addRenderableWidget(Button.builder(
                         Component.translatable("gui.back"),
-                        b -> McVersionClientUtils.setScreen(new TitleScreen()))
+                        b -> McMinecraftClient.setScreen(new TitleScreen()))
                 .size(btnW, btnH)
                 .pos(startX, bottomY)
                 .build()
@@ -63,7 +64,7 @@ public class VRErrorReportScreen extends McScreen {
         // Open Logs folder
         addRenderableWidget(Button.builder(
                         Component.translatable("visor.button.open_logs"),
-                        b -> McVersionClientUtils.openUri(logsFolderUrl))
+                        b -> McClientUtils.openUri(logsFolderUrl))
                 .size(btnW, btnH)
                 .pos(startX + (btnW + gap), bottomY)
                 .build()
@@ -72,7 +73,7 @@ public class VRErrorReportScreen extends McScreen {
         // Discord
         addRenderableWidget(Button.builder(
                         Component.translatable("visor.button.discord"),
-                        b -> McVersionClientUtils.openUri(discordUrl))
+                        b -> McClientUtils.openUri(discordUrl))
                 .size(btnW, btnH)
                 .pos(startX + (btnW + gap) * 2, bottomY)
                 .build()
@@ -80,18 +81,18 @@ public class VRErrorReportScreen extends McScreen {
     }
 
     @Override
-    protected void renderContents(@NotNull GuiGraphicsExtractor gfx, int mx, int my, float pt) {
-        McGuiUtils.drawCenteredString(gfx, this.font, this.title, this.width/2, 15, 0xFF5555);
+    protected void mcRenderContents(@NotNull GuiGraphicsExtractor gfx, int mx, int my, float pt) {
+        McGuiGraphics.drawCenteredString(gfx, this.font, this.title, this.width/2, 15, 0xFF5555);
 
         int y = 40;
         for (var line : summaryLines) {
             int lineWidth = this.font.width(line);
             int x = (this.width - lineWidth) / 2;
-            McGuiUtils.drawString(gfx, this.font, line, x, y, 0xFFFFFF, false);
+            McGuiGraphics.drawString(gfx, this.font, line, x, y, 0xFFFFFF, false);
             y += this.font.lineHeight;
         }
 
-        super.renderContents(gfx, mx, my, pt);
+        super.mcRenderContents(gfx, mx, my, pt);
     }
 
     public static void catchError(Throwable t, boolean log) {
@@ -101,8 +102,8 @@ public class VRErrorReportScreen extends McScreen {
                 ? vx.getTitle()
                 : Component.translatable("visor.messages.error.generic");
 
-        McVersionClientUtils.schedule(() ->
-                McVersionClientUtils.setScreen(new VRErrorReportScreen(title, t))
+        McMinecraftClient.schedule(() ->
+                McMinecraftClient.setScreen(new VRErrorReportScreen(title, t))
         );
     }
 }

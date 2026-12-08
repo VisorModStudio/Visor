@@ -4,7 +4,7 @@ import lombok.Getter;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
 
 @Getter
 public class GuiTexture {
@@ -96,7 +96,7 @@ public class GuiTexture {
                      int targetWidth, int targetHeight) {
 
         if (drawMode == DrawMode.STRETCH) {
-            McGuiUtils.blit(
+            McGuiGraphics.blit(
                     gui,
                     resourceLocation,
                     xPos, yPos,
@@ -106,7 +106,7 @@ public class GuiTexture {
                     textureWidth, textureHeight
             );
         } else {
-            McGuiUtils.blit(
+            McGuiGraphics.blit(
                     gui,
                     resourceLocation,
                     xPos, yPos,

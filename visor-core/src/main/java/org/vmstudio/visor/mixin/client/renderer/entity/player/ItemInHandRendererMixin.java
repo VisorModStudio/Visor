@@ -1,7 +1,7 @@
 // #!MC-VERSION:: 26.3+
 package org.vmstudio.visor.mixin.client.renderer.entity.player;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
@@ -76,8 +76,8 @@ public abstract class ItemInHandRendererMixin implements ItemInHandRendererExten
                                 SubmitNodeCollector bufferSource,
                                 int pCombinedLight,
                                 ItemStack itemStack) {
-        McRenderUtils.rotate(poseStack, Axis.YP.rotationDegrees(180.0F));
-        McRenderUtils.rotate(poseStack, Axis.ZP.rotationDegrees(180.0F));
+        McPoseStack.rotate(poseStack, Axis.YP.rotationDegrees(180.0F));
+        McPoseStack.rotate(poseStack, Axis.ZP.rotationDegrees(180.0F));
         poseStack.scale(0.38F, 0.38F, 0.38F);
         poseStack.translate(-0.5F, -0.5F, 0.0F);
         poseStack.scale(0.0078125F, 0.0078125F, 0.0078125F);

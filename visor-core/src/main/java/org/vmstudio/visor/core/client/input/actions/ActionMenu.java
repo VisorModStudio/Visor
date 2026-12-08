@@ -7,8 +7,8 @@ import org.vmstudio.visor.api.client.input.InputHelper;
 import org.vmstudio.visor.api.client.input.action.ActionBinding;
 import org.vmstudio.visor.api.client.input.action.VRActionSet;
 import org.vmstudio.visor.api.client.input.action.framework.VRActionButton;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.gui.screens.VRPauseMenuScreen;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
 import net.minecraft.client.gui.screens.TitleScreen;
 import org.jetbrains.annotations.NotNull;
 
@@ -27,15 +27,15 @@ public class ActionMenu extends VRActionButton {
 
     @Override
     protected void onPress() {
-        if (McVersionClientUtils.screen() != null) {
+        if (McMinecraftClient.screen() != null) {
             InputHelper.pressKey(InputConstants.KEY_ESCAPE);
             InputHelper.releaseKey(InputConstants.KEY_ESCAPE);
         } else {
             if(MC.level == null){
-                McVersionClientUtils.setScreen(new TitleScreen());
+                McMinecraftClient.setScreen(new TitleScreen());
                 return;
             }
-            McVersionClientUtils.setScreen(new VRPauseMenuScreen());
+            McMinecraftClient.setScreen(new VRPauseMenuScreen());
         }
     }
 

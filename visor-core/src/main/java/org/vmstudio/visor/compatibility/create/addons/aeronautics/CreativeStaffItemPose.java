@@ -1,6 +1,6 @@
 package org.vmstudio.visor.compatibility.create.addons.aeronautics;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -43,7 +43,7 @@ public class CreativeStaffItemPose extends VRHandItemPose {
         rotation.mul(Axis.XP.rotationDegrees(yaw));
 
         stack.translate(translateX, translateY, translateZ);
-        McRenderUtils.rotate(stack, rotation);
+        McPoseStack.rotate(stack, rotation);
         stack.scale(scale, scale, scale);
     }
 

@@ -1,6 +1,6 @@
 package org.vmstudio.visor.core.client.gui.overlays.builtin.keyboard;
 
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McPlainButton;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.types.McPlainButton;
 import org.vmstudio.visor.core.client.gui.screens.VRKeyboardScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -38,7 +38,7 @@ public class KeyboardButton extends McPlainButton {
 
     // before super.renderContents: the button sprite reads isHovered()
     @Override
-    protected void renderContents(GuiGraphicsExtractor guiGraphics, int i, int j, float f) {
+    protected void mcRenderContents(GuiGraphicsExtractor guiGraphics, int i, int j, float f) {
         VROverlayKeyboard overlayKeyboard = keyboardScreen.getOverlayKeyboard();
         if(overlayKeyboard.getInactiveCursorData().isInGui()){
             int mX = overlayKeyboard.getInactiveCursorData().getCursorX();
@@ -51,7 +51,7 @@ public class KeyboardButton extends McPlainButton {
             hoveredSecondary = false;
         }
 
-        super.renderContents(guiGraphics, i, j, f);
+        super.mcRenderContents(guiGraphics, i, j, f);
     }
 
     //? if >=1.21.9 {

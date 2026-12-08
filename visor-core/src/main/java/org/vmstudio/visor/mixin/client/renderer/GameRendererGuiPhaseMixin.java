@@ -2,8 +2,7 @@
 package org.vmstudio.visor.mixin.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.DeltaTracker;
@@ -17,9 +16,7 @@ import org.lwjgl.opengl.GL11;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
@@ -49,7 +46,7 @@ public abstract class GameRendererGuiPhaseMixin implements GameRendererExtension
         }
 
         info.cancel();
-        McVersionClientUtils.profiler().pop();
+        McMinecraftClient.profiler().pop();
 
         // the cancel lands before the tail of render(), where 1.21.9 ends the submit and feature frames
         ((GameRenderer) (Object) this).renderBuffers().endFrame();

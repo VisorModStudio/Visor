@@ -1,11 +1,9 @@
 package org.vmstudio.visor.core.client.render.helpers;
 
 
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McShaders;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McVertexBuilder;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McVertexFormats;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McShaders;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;
@@ -17,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
-
+import org.vmstudio.visor.api.compatibility.mcversion.util.McUtils;
 
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
@@ -31,16 +29,22 @@ public class RenderHelper {
             return false;
         }
         BlockPos pos = BlockPos.containing(in.x(), in.y(), in.z());
-        return McVersionUtils.isSolidRender(MC.level.getBlockState(pos), MC.level, pos);
+        return McUtils.isSolidRender(MC.level.getBlockState(pos), MC.level, pos);
     }
 
-    public static void renderCuboid(McVertexBuilder bufferBuilder,
-                                    Matrix4f poseMatrix,
-                                    Vector3fc start,
-                                    Vector3fc end,
-                                    float innerWidth, float outerWidth,
-                                    float innerHeight, float outerHeight,
-                                    AtumColor color) {
+    // the shapes below write POSITION_COLOR_NORMAL quads
+    public static McRenderPipeline.Builder shapePipeline() {
+        return McRenderPipeline.builder(McShaders.Core.POSITION_COLOR,
+                DefaultVertexFormat.POSITION_COLOR_NORMAL, PrimitiveTopology.QUADS);
+    }
+
+    public static void addCuboid(McVertexBuilder bufferBuilder,
+                                 Matrix4f poseMatrix,
+                                 Vector3fc start,
+                                 Vector3fc end,
+                                 float innerWidth, float outerWidth,
+                                 float innerHeight, float outerHeight,
+                                 AtumColor color) {
 
         // --- Prepare variables ---
         var forward = end.sub(start, new Vector3f()).normalize();
@@ -78,11 +82,7 @@ public class RenderHelper {
         };
 
 
-        // --- Render ---
-        bufferBuilder.begin(
-                PrimitiveTopology.QUADS,
-                DefaultVertexFormat.POSITION_COLOR_NORMAL
-        );
+        // --- Vertices ---
         for (int f = 0; f < faceIndices.length; f++) {
             Vector3f normal = faceNormals[f];
             for (int idx : faceIndices[f]) {
@@ -93,17 +93,16 @@ public class RenderHelper {
                 addVertex(bufferBuilder, poseMatrix, pos, color, normal);
             }
         }
-        bufferBuilder.draw();
     }
 
 
-    public static void renderFlatQuad(McVertexBuilder bufferBuilder,
-                                      Matrix4f poseMatrix,
-                                      Vector3fc pos,
-                                      float width,
-                                      float height,
-                                      float yaw,
-                                      AtumColor color) {
+    public static void addFlatQuad(McVertexBuilder bufferBuilder,
+                                   Matrix4f poseMatrix,
+                                   Vector3fc pos,
+                                   float width,
+                                   float height,
+                                   float yaw,
+                                   AtumColor color) {
         // --- Prepare variables ---
         float halfW = width  * 0.5f;
         float halfH = height * 0.5f;
@@ -123,32 +122,27 @@ public class RenderHelper {
         };
 
 
-        // --- Render ---
-        bufferBuilder.begin(PrimitiveTopology.QUADS,
-                DefaultVertexFormat.POSITION_COLOR_NORMAL);
+        // --- Vertices ---
         for (float[] vertex : vertices) {
             bufferBuilder.vertex(poseMatrix, vertex[0], vertex[1], vertex[2])
                     .color(r, g, b, a)
                     .normal(normal.x(), normal.y(), normal.z())
                     .endVertex();
         }
-        bufferBuilder.draw();
-
     }
 
 
-    public static void renderDisplayQuad(Matrix4f poseMatrix,
-                                         AtumColor color,
-                                         float displayWidth,
-                                         float displayHeight,
-                                         float size) {
+    // POSITION_TEX quad
+    public static void addDisplayQuad(McVertexBuilder buf,
+                                      Matrix4f poseMatrix,
+                                      float displayWidth,
+                                      float displayHeight,
+                                      float size) {
         // --- Prepare variables ---
         float aspect = displayHeight / displayWidth;
         float halfSize = size * 0.5f;
         float halfHeight = halfSize * aspect;
         float u0 = 0f, u1 = 1f, v0 = 0f, v1 = 1f;
-        float r = color.getRed(), g = color.getGreen(),
-                b = color.getBlue(), a = color.getAlpha();
 
 
         float[][] vertices = {
@@ -158,35 +152,24 @@ public class RenderHelper {
                 { -halfSize,  halfHeight, 0f,   u0, v1 }
         };
 
-        // --- Setup ---
-        McShaders.use(McShaders.Core.POSITION_TEX);
-        McGlState.setShaderColor(r, g, b, a);
-
-        // --- Render ---
-        McVertexBuilder buf = McVertexBuilder.get();
-        buf.begin(PrimitiveTopology.QUADS,
-                DefaultVertexFormat.POSITION_TEX);
-
+        // --- Vertices ---
         for (float[] vertex : vertices) {
             buf.vertex(poseMatrix, vertex[0], vertex[1], vertex[2])
                     .uv(vertex[3], vertex[4])
                     .endVertex();
         }
-        buf.draw();
-
-        // --- Restore ---
-        McGlState.setShaderColor(1f, 1f, 1f, 1f);
-
     }
 
 
-    public static void renderDisplayQuadWithLight(Matrix4f poseMatrix,
-                                                  AtumColor color,
-                                                  float displayWidth,
-                                                  float displayHeight,
-                                                  float size,
-                                                  int packedLight,
-                                                  boolean flipY) {
+    // POSITION_COLOR_TEX_LIGHTMAP quad
+    public static void addDisplayQuadWithLight(McVertexBuilder buf,
+                                               Matrix4f poseMatrix,
+                                               AtumColor color,
+                                               float displayWidth,
+                                               float displayHeight,
+                                               float size,
+                                               int packedLight,
+                                               boolean flipY) {
         // --- Prepare variables ---
         float red = color.getRed();
         float green = color.getGreen();
@@ -214,14 +197,7 @@ public class RenderHelper {
                 { uMin, vMax }
         };
 
-        // --- Setup ---
-        McShaders.use(McShaders.Core.RENDERTYPE_TEXT);
-        McGlState.turnOnLightLayer();
-
-        // --- Render ---
-        McVertexBuilder buf = McVertexBuilder.get();
-        buf.begin(PrimitiveTopology.QUADS, McVertexFormats.POSITION_COLOR_TEX_LIGHTMAP);
-
+        // --- Vertices ---
         for (int i = 0; i < 4; i++) {
             buf.vertex(poseMatrix, pos[i][0], pos[i][1], 0f)
                     .color(red, green, blue, alpha)
@@ -229,11 +205,6 @@ public class RenderHelper {
                     .uv2(packedLight)
                     .endVertex();
         }
-
-        buf.draw();
-
-        // --- Restore ---
-        McGlState.turnOffLightLayer();
     }
 
 
@@ -257,7 +228,7 @@ public class RenderHelper {
             for (int y = minY; y <= maxY; y++) {
                 for (int z = minZ; z <= maxZ; z++) {
                     mPos.set(x, y, z);
-                    if (!McVersionUtils.isSolidRender(level.getBlockState(mPos), level, mPos)) {
+                    if (!McUtils.isSolidRender(level.getBlockState(mPos), level, mPos)) {
                         continue;
                     }
                     double dx = Math.max(0.0, Math.max(x - origin.x, origin.x - (x + 1.0)));

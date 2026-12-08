@@ -15,7 +15,7 @@ atumvr_version        = "1.14.0beta-snapshot#28"
 atumconfig_version    = "1.2.0pre3"
 lwjgl_version         = "3.3.6"
 mixin_extras_version  = "0.4.1"
-# Forge 50 and NeoForge 20.6 ship Mixin 0.8.5, which knows no level above JAVA_18
+# To keep compatible with the oldest supported mc versions
 mixin_compat_level    = 17
 lombok_version        = "1.18.46"
 jetbrains_annotations_version = "26.1.0"

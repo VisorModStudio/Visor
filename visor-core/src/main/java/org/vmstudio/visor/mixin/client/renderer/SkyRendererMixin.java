@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.SkyRenderer;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
 
 @Mixin(SkyRenderer.class)
 public abstract class SkyRendererMixin {

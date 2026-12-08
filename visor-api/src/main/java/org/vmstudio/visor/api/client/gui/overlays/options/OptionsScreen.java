@@ -45,16 +45,16 @@ public abstract class OptionsScreen<T extends OverlayOptionGroup<?>> extends McS
     }
 
     @Override
-    protected void renderScreenBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void mcRenderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         if(background != Background.EMPTY) {
             background.render(guiGraphics, cursorBoundsX, cursorBoundsY);
         }
     }
 
     @Override
-    protected void renderContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void mcRenderContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         onRender(guiGraphics, mouseX, mouseY, partialTick);
-        super.renderContents(guiGraphics, mouseX, mouseY, partialTick);
+        super.mcRenderContents(guiGraphics, mouseX, mouseY, partialTick);
     }
 
 

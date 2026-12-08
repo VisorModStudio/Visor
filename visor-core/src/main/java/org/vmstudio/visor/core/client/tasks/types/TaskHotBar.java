@@ -3,15 +3,13 @@ package org.vmstudio.visor.core.client.tasks.types;
 import org.vmstudio.visor.api.client.input.HapticFeedback;
 import lombok.Getter;
 import lombok.Setter;
-import org.vmstudio.visor.api.VisorAPI;
-import org.vmstudio.visor.api.client.ClientFeature;
 import org.vmstudio.visor.api.client.tasks.RegisterVisorTask;
 import org.vmstudio.visor.api.client.tasks.TaskType;
 import org.vmstudio.visor.api.client.tasks.VisorTask;
 import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
-import org.vmstudio.visor.api.compatibility.mcversion.McInventory;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.world.player.McInventory;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.api.server.VRServerSettings;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.hotbar.VROverlayHotBar;
@@ -239,7 +237,7 @@ public class TaskHotBar extends VisorTask {
     @Override
     public boolean isActive(@Nullable LocalPlayer player) {
         if(player == null) return false;
-        if(McVersionClientUtils.screen() != null) return false;
+        if(McMinecraftClient.screen() != null) return false;
         if(player.isSpectator()) return false;
         return true;
     }

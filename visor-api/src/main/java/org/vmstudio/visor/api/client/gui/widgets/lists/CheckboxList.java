@@ -19,12 +19,12 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McSelectionList;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.types.McSelectionList;
 
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
 
 public class CheckboxList extends McSelectionList<CheckboxList.CheckboxEntry> {
 
@@ -69,16 +69,16 @@ public class CheckboxList extends McSelectionList<CheckboxList.CheckboxEntry> {
         this.onChanged = onChanged;
 
 
-        this.setRenderTopAndBottom(false);
-        this.setRenderBackground(false);
-        this.setRenderSelection(false);
+        this.mcSetRenderTopAndBottom(false);
+        this.mcSetRenderBackground(false);
+        this.mcSetRenderSelection(false);
 
         resetEntries(rawEntries, selectedEntries);
     }
 
 
     @Override
-    public void renderContents(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void mcRenderContents(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         this.hovered = this.isMouseOver(mouseX, mouseY) ? this.getEntryAtPosition(mouseX, mouseY) : null;
         if (VisorAPI.clientState().stateMode().isActive()
                 && scrolling
@@ -88,22 +88,22 @@ public class CheckboxList extends McSelectionList<CheckboxList.CheckboxEntry> {
         }
 
         this.enableScissor(guiGraphics);
-        this.renderRows(guiGraphics, mouseX, mouseY, partialTick);
+        this.mcRenderRows(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.disableScissor();
 
-        int scrollX = this.scrollbarX();
+        int scrollX = this.mcScrollbarX();
 
-        int maxScroll = this.maxScroll();
+        int maxScroll = this.mcMaxScroll();
         if (maxScroll > 0) {
-            int trackTop = listTop() + this.paddingTop;
-            int trackBottom = listBottom() - this.paddingTop;
+            int trackTop = mcListTop() + this.paddingTop;
+            int trackBottom = mcListBottom() - this.paddingTop;
             int viewH = trackBottom - trackTop;
 
             int thumbH = (int)(viewH * (float)viewH / ((float)viewH + maxScroll));
             thumbH = Mth.clamp(thumbH, 32, viewH - 8);
 
             int thumbY = trackTop
-                    + (int)(this.scrollValue() * (viewH - thumbH) / (float)maxScroll);
+                    + (int)(this.mcScrollValue() * (viewH - thumbH) / (float)maxScroll);
             var scrollBarTex = scrolling
                     ? widgetInfo.getTextureScrollBarActive()
                     : widgetInfo.getTextureScrollBar();
@@ -118,17 +118,17 @@ public class CheckboxList extends McSelectionList<CheckboxList.CheckboxEntry> {
     }
 
     @Override
-    protected void renderRows(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void mcRenderRows(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         int i = this.getRowLeft();
         int j = this.getRowWidth();
-        int k = entryHeight() - paddingTop;
+        int k = mcEntryHeight() - paddingTop;
         int l = this.getItemCount();
 
         for(int m = 0; m < l; ++m) {
             int n = this.getRowTop(m);
             int o = this.getRowBottom(m);
-            if (o >= listTop() && n <= listBottom()) {
-                this.renderRow(guiGraphics, mouseX, mouseY, partialTick, m, i, n, j, k);
+            if (o >= mcListTop() && n <= mcListBottom()) {
+                this.mcRenderRow(guiGraphics, mouseX, mouseY, partialTick, m, i, n, j, k);
             }
         }
 
@@ -234,7 +234,7 @@ public class CheckboxList extends McSelectionList<CheckboxList.CheckboxEntry> {
     }
 
     public void scrollTo(@NotNull CheckboxEntry entry) {
-        int maxScroll = this.maxScroll();
+        int maxScroll = this.mcMaxScroll();
         if (maxScroll <= 0) {
             return;
         }
@@ -242,19 +242,19 @@ public class CheckboxList extends McSelectionList<CheckboxList.CheckboxEntry> {
         if (idx < 0) {
             return;
         }
-        double desired = (double)idx * entryHeight();
+        double desired = (double)idx * mcEntryHeight();
         this.setScrollAmount(desired);
     }
 
     @Override
     protected @Nullable CheckboxEntry getEntryAtPosition(double mouseX, double mouseY) {
         int i = this.getRowWidth() / 2;
-        int j = listLeft() + this.width / 2;
+        int j = mcListLeft() + this.width / 2;
         int k = j - i;
         int l = j + i;
-        int m = Mth.floor(mouseY - (double)listTop()) - listHeaderHeight() + (int)this.scrollValue() - 4;
-        int n = m / entryHeight();
-        var entry = mouseX < (double)this.scrollbarX()
+        int m = Mth.floor(mouseY - (double)mcListTop()) - mcListHeaderHeight() + (int)this.mcScrollValue() - 4;
+        int n = m / mcEntryHeight();
+        var entry = mouseX < (double)this.mcScrollbarX()
                 && mouseX >= (double)k
                 && mouseX <= (double)l && n >= 0
                 && m >= 0
@@ -271,32 +271,32 @@ public class CheckboxList extends McSelectionList<CheckboxList.CheckboxEntry> {
     }
 
     @Override
-    protected void onScrollStateUpdated(double mouseX, double mouseY, int button) {
+    protected void mcScrollStateUpdated(double mouseX, double mouseY, int button) {
         if(scrolling){
             lastDragCall = System.currentTimeMillis();
         }
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mcMouseDragged(double mouseX, double mouseY, int button, int modifiers, double dragX, double dragY) {
         if(scrolling) {
             lastDragCall = System.currentTimeMillis();
         }
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        return super.mcMouseDragged(mouseX, mouseY, button, modifiers, dragX, dragY);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mcMouseReleased(double mouseX, double mouseY, int button, int modifiers) {
         if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             this.scrolling = false;
         }
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mcMouseReleased(mouseX, mouseY, button, modifiers);
     }
 
 
     @Override
-    protected int scrollbarX() {
-        return listLeft() + this.width
+    protected int mcScrollbarX() {
+        return mcListLeft() + this.width
                 - (scrollBarWidth + 2)  - paddingCheckbox;
     }
 
@@ -309,12 +309,12 @@ public class CheckboxList extends McSelectionList<CheckboxList.CheckboxEntry> {
 
     @Override
     public int getRowLeft() {
-        return listLeft() + paddingLeft;
+        return mcListLeft() + paddingLeft;
     }
 
     @Override
     public int getRowTop(int index) {
-        return listTop() + paddingTop - (int)this.scrollValue() + index * entryHeight() + listHeaderHeight();
+        return mcListTop() + paddingTop - (int)this.mcScrollValue() + index * mcEntryHeight() + mcListHeaderHeight();
     }
 
     @Override
@@ -323,7 +323,7 @@ public class CheckboxList extends McSelectionList<CheckboxList.CheckboxEntry> {
     }
 
     @Override
-    protected void updateListNarration(@NotNull NarrationElementOutput narrationElementOutput) {
+    protected void mcUpdateNarration(@NotNull NarrationElementOutput narrationElementOutput) {
 
     }
 
@@ -365,13 +365,13 @@ public class CheckboxList extends McSelectionList<CheckboxList.CheckboxEntry> {
 
 
         @Override
-        protected void renderRow(@NotNull GuiGraphicsExtractor guiGraphics,
-                           int index,
-                           int top, int left,
-                           int rowWidth, int rowHeight,
-                           int mouseX, int mouseY,
-                           boolean hovering,
-                           float fractionalTick
+        protected void mcRenderRow(@NotNull GuiGraphicsExtractor guiGraphics,
+                                   int index,
+                                   int top, int left,
+                                   int rowWidth, int rowHeight,
+                                   int mouseX, int mouseY,
+                                   boolean hovering,
+                                   float fractionalTick
         ) {
 
             if(selected){
@@ -454,7 +454,7 @@ public class CheckboxList extends McSelectionList<CheckboxList.CheckboxEntry> {
             int rowTop = CheckboxList.this.getRowTop(idx);
             int rowWidth = CheckboxList.this.getRowWidth();
 
-            int cbSize = entryHeight() - paddingTop;
+            int cbSize = mcEntryHeight() - paddingTop;
 
             int iconX;
             if (widgetInfo.isCheckboxLeftSided()) {
@@ -470,7 +470,7 @@ public class CheckboxList extends McSelectionList<CheckboxList.CheckboxEntry> {
 
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        public boolean mcMouseClicked(double mouseX, double mouseY, int button, int modifiers, boolean doubleClick) {
             if(button == InputConstants.MOUSE_BUTTON_LEFT){
                 CheckboxList.this.playSelectedSound(Minecraft.getInstance().getSoundManager());
                 return true;

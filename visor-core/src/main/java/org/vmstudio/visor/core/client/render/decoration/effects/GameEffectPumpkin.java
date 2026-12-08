@@ -1,15 +1,11 @@
 package org.vmstudio.visor.core.client.render.decoration.effects;
 
 import net.minecraft.world.entity.EquipmentSlot;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McVertexBuilder;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
-
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McDrawInputs;
+import org.vmstudio.visor.api.compatibility.mcversion.McDeltaTracker;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -17,7 +13,6 @@ import net.minecraft.world.level.block.Blocks;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.lwjgl.opengl.GL11C;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
 import org.vmstudio.visor.api.client.player.pose.VRPlayerPoseClient;
 import org.vmstudio.visor.api.client.render.VRRenderPass;
@@ -27,6 +22,7 @@ import org.vmstudio.visor.api.client.render.decoration.effects.VRGameEffect;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.vmstudio.visor.api.common.player.VRPose;
+import org.vmstudio.visor.api.compatibility.mcversion.world.item.McItemStack;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.render.VRShaders;
 
@@ -37,7 +33,7 @@ import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 public class GameEffectPumpkin extends VRGameEffect {
 
     public static final String ID = "pumpkin";
-    private static final Identifier PUMPKIN_BLUR_LOCATION = McVersionUtils.newResourceLoc("textures/misc/pumpkinblur.png");
+    private static final Identifier PUMPKIN_BLUR_LOCATION = McIdentifier.create("textures/misc/pumpkinblur.png");
 
     private static final float FACE_DISTANCE = 0.24F;
     private static final float FACE_RADIUS = 0.24F;
@@ -66,15 +62,6 @@ public class GameEffectPumpkin extends VRGameEffect {
         // --- Prepare shader ---
         VRShaders.getPumpkinOverlay().prepare(opacity);
 
-        // --- GL setup ---
-        VRShaders.getPumpkinOverlay().getHandle().use();
-        McGlState.setShaderTexture(0, PUMPKIN_BLUR_LOCATION);
-        McGlState.enableBlend();
-        McGlState.defaultBlendFunc();
-        McGlState.depthFunc(GL11C.GL_ALWAYS);
-        McGlState.depthMask(false);
-        McGlState.disableCull();
-
         // --- Render ---
         VRPlayerPoseClient renderPose = ClientContext.localPlayer.getPoseData(PlayerPoseType.RENDER);
         float scale = renderPose.getWorldScale();
@@ -87,12 +74,6 @@ public class GameEffectPumpkin extends VRGameEffect {
                 FACE_RADIUS * BORDER_SCALE * scale
         );
         poseStack.popPose();
-
-        // --- Restore GL ---
-        McGlState.enableCull();
-        McGlState.depthMask(true);
-        McGlState.depthFunc(GL11C.GL_LEQUAL);
-        McGlState.disableBlend();
     }
 
     private Vector3f faceCenter(VRPlayerPoseClient renderPose,
@@ -117,20 +98,19 @@ public class GameEffectPumpkin extends VRGameEffect {
         float uv0 = 0.5F - 0.5F * BORDER_SCALE;
         float uv1 = 0.5F + 0.5F * BORDER_SCALE;
 
-        McVertexBuilder buf = McVertexBuilder.get();
-        buf.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX);
+        McVertexBuilder buf = McVertexBuilder.get().begin(VRShaders.getPumpkinOverlay().getPipeline());
         buf.vertex(matrix, x0, y0, center.z).uv(uv0, uv1).endVertex();
         buf.vertex(matrix, x1, y0, center.z).uv(uv1, uv1).endVertex();
         buf.vertex(matrix, x1, y1, center.z).uv(uv1, uv0).endVertex();
         buf.vertex(matrix, x0, y1, center.z).uv(uv0, uv0).endVertex();
-        buf.draw();
+        buf.draw(new McDrawInputs().texture(0, PUMPKIN_BLUR_LOCATION));
     }
 
     private void updateOpacity() {
         float target = isMasked() ? 1.0F : 0.0F;
 
         opacity = Mth.lerp(
-                Math.min(1.0F, McRenderUtils.deltaFrameTicks() * FADE_SPEED),
+                Math.min(1.0F, McDeltaTracker.deltaFrameTicks() * FADE_SPEED),
                 opacity,
                 target
         );
@@ -147,7 +127,7 @@ public class GameEffectPumpkin extends VRGameEffect {
         }
         ItemStack headItem = MC.player.getItemBySlot(EquipmentSlot.HEAD);
         return headItem.getItem() == Blocks.CARVED_PUMPKIN.asItem()
-                && McVersionUtils.customModelData(headItem) == 0;
+                && McItemStack.customModelData(headItem) == 0;
     }
 
     @Override

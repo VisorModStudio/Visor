@@ -1,12 +1,12 @@
 package org.vmstudio.visor.core.client.render.decoration.decorators.mainmenu;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McShaders;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McVertexBuilder;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McDrawInputs;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McShaders;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.math.Axis;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;
@@ -41,8 +41,6 @@ import org.vmstudio.visor.core.client.render.helpers.RenderPoseHelper;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.vmstudio.visor.api.client.settings.enums.MainMenuSceneMode;
 
-import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
-
 //@TODO IT IS PROTOTYPE! REWORK FROM SCRATCH AFTER 0.7.0
 public final class VRMenuSkyCanvas implements VREventListener {
 
@@ -52,6 +50,19 @@ public final class VRMenuSkyCanvas implements VREventListener {
     private static final int CURSOR_DASH_COUNT = 8;
     private static final float CURSOR_DASH_START = 0.15f;
     private static final float CURSOR_DASH_DUTY = 0.4f;
+    private static final McRenderPipeline DASHES = RenderHelper.shapePipeline()
+            .withDepthTest(GL11C.GL_ALWAYS)
+            .withDepthWrite(false)
+            .withDefaultBlend()
+            .withCull(false)
+            .build();
+    private static final McRenderPipeline RING = McRenderPipeline.builder(McShaders.Core.POSITION_TEX_COLOR,
+                    DefaultVertexFormat.POSITION_TEX_COLOR, PrimitiveTopology.QUADS)
+            .withDepthTest(GL11C.GL_ALWAYS)
+            .withDepthWrite(false)
+            .withDefaultBlend()
+            .withCull(false)
+            .build();
 
     private static final AtumColorImmutable DRAW_COLOR = AtumColor.immutable(228, 228, 228);
     private static final AtumColorImmutable ERASE_COLOR = AtumColor.immutable(255, 118, 118);
@@ -235,28 +246,19 @@ public final class VRMenuSkyCanvas implements VREventListener {
         RenderPoseHelper.applyHandPose(hand, poseStack);
         Matrix4f poseMatrix = poseStack.last().pose();
 
-        // --- GL setup ---
-        McGlState.enableDepthTest();
-        McGlState.depthFunc(GL11C.GL_ALWAYS);
-        McGlState.depthMask(false);
-        McGlState.enableBlend();
-        McGlState.defaultBlendFunc();
-        McGlState.disableCull();
-        McShaders.use(McShaders.Core.POSITION_COLOR);
-        McGlState.setShaderColor(1, 1, 1, 1);
-        if (McVersionClientUtils.overlay() == null) {
-            var whiteTex = TexturesHelper.getWhiteTexture();
-            McGlState.setShaderTexture(0, whiteTex);
+        McDrawInputs dashInputs = new McDrawInputs();
+        if (McMinecraftClient.overlay() == null) {
+            dashInputs.texture(0, TexturesHelper.getWhiteTexture());
         }
 
-        McVertexBuilder builder = McVertexBuilder.get();
+        McVertexBuilder builder = McVertexBuilder.get().begin(DASHES);
         float dashSpan = aim.distance - CURSOR_DASH_START;
         for (int i = 0; i < CURSOR_DASH_COUNT; i++) {
             float nearFrac = i / (float) CURSOR_DASH_COUNT;
             float farFrac = (i + CURSOR_DASH_DUTY) / (float) CURSOR_DASH_COUNT;
             float nearDist = CURSOR_DASH_START + dashSpan * nearFrac * nearFrac;
             float farDist = CURSOR_DASH_START + dashSpan * farFrac * farFrac;
-            RenderHelper.renderCuboid(
+            RenderHelper.addCuboid(
                     builder, poseMatrix,
                     new Vector3f(0, 0, -nearDist),
                     new Vector3f(0, 0, -farDist),
@@ -265,18 +267,16 @@ public final class VRMenuSkyCanvas implements VREventListener {
                     color
             );
         }
+        builder.draw(dashInputs);
 
         // eraser ring marker
         var glowSprite = VRMenuSky.glowSprite();
         if (erase && glowSprite != null) {
-            McShaders.use(McShaders.Core.POSITION_TEX_COLOR);
-            McGlState.setShaderTexture(0, glowSprite);
-
             int[] colorInt = color.asIntArray(false);
 
             float hitDistance = aim.distance;
             float seconds = (float) ((Util.getMillis() % 100_000L) / 1000.0);
-            builder.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            builder.begin(RING);
             float ringRadius = hitDistance * ERASE_RING_SIN;
             float spinAngle = seconds * ERASE_RING_SPIN;
             for (int i = 0; i < ERASE_RING_DOTS; i++) {
@@ -287,14 +287,9 @@ public final class VRMenuSkyCanvas implements VREventListener {
             }
             markerQuad(builder, poseMatrix, 0, 0, -hitDistance, 0.35f, colorInt, 120);
 
-            builder.draw();
+            builder.draw(new McDrawInputs().texture(0, glowSprite));
         }
 
-        // --- restore GL ---
-        McGlState.enableCull();
-        McGlState.depthFunc(GL11C.GL_LEQUAL);
-        McGlState.depthMask(true);
-        McGlState.setShaderColor(1, 1, 1, 1);
         poseStack.popPose();
     }
 
