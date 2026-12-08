@@ -26,6 +26,20 @@ public class DhClientApiVRMixin {
         }
     }
 
+    @Inject(method = "renderLodsFromApi", at = @At("HEAD"), cancellable = true, require = 0, expect = 0, remap = false)
+    private void visor$skipApiLodsForNonEyePass(CallbackInfo ci) {
+        if (DhCompatHelper.shouldSkipDhRender()) {
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "renderFadeFromApi", at = @At("HEAD"), cancellable = true, require = 0, expect = 0, remap = false)
+    private void visor$skipApiFadeForNonEyePass(CallbackInfo ci) {
+        if (DhCompatHelper.shouldSkipDhRender()) {
+            ci.cancel();
+        }
+    }
+
     @Inject(method = "renderFadeOpaque", at = @At("HEAD"), cancellable = true, require = 0, expect = 0, remap = false)
     private void visor$skipFadeOpaqueForNonEyePass(CallbackInfo ci) {
         if (DhCompatHelper.shouldSkipDhRender()) {

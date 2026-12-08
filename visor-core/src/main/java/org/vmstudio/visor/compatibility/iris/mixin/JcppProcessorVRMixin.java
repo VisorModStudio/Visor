@@ -15,12 +15,17 @@ import org.vmstudio.visor.api.client.settings.VRClientSettings;
         "net.coderbot.iris.shaderpack.preprocessor.JcppProcessor"
 }, remap = false)
 public class JcppProcessorVRMixin {
-    @ModifyVariable(method = "glslPreprocessSource", at = @At("HEAD"), ordinal = 0, argsOnly = true, remap = false)
+    @Unique
+    private static final ThreadLocal<String> visor$lastPatched = new ThreadLocal<>();
+
+    @ModifyVariable(method = "glslPreprocessSource*", at = @At("HEAD"), ordinal = 0, argsOnly = true, remap = false)
     private static String visor$patchShaderSource(String source) {
-        if (source != null && visor$shouldPatchForVr()) {
-            return ShaderPatcher.patchShader(source);
+        if (source == null || source == visor$lastPatched.get() || !visor$shouldPatchForVr()) {
+            return source;
         }
-        return source;
+        String patched = ShaderPatcher.patchShader(source);
+        visor$lastPatched.set(patched);
+        return patched;
     }
 
     @Unique
