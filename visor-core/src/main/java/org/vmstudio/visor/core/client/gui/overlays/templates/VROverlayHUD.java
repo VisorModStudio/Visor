@@ -5,6 +5,7 @@ import net.minecraft.network.chat.Component;
 import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McTextureTarget;
 import org.vmstudio.visor.api.client.ClientFeature;
 import org.vmstudio.visor.api.client.gui.overlays.options.OptionTextures;
 import org.vmstudio.visor.api.client.gui.overlays.options.types.OverlayOptionsGeneral;
@@ -44,7 +45,7 @@ public class VROverlayHUD extends VROverlayTemplateFrameBuffer implements VREven
     private OverlayOptionsScreenRegion optionsScreenRegion;
     private PropertyBool hudLayerProperty;
 
-    private RegionRenderTarget regionTarget;
+    private RenderTarget regionTarget;
 
     public VROverlayHUD(@NotNull VisorAddon owner,
                         @NotNull String id) {
@@ -120,8 +121,7 @@ public class VROverlayHUD extends VROverlayTemplateFrameBuffer implements VREven
 
         // Lazily create/resize the region target
         if (regionTarget == null) {
-            regionTarget = new RegionRenderTarget(false);
-            McRenderTarget.resize(regionTarget, rw, rh);
+            regionTarget = McTextureTarget.create("visor_hud_region", rw, rh, false);
         } else if (regionTarget.width != rw || regionTarget.height != rh) {
             McRenderTarget.resize(regionTarget, rw, rh);
         }
@@ -200,22 +200,5 @@ public class VROverlayHUD extends VROverlayTemplateFrameBuffer implements VREven
                 ),
                 optionsScreenRegion
         );
-    }
-
-
-    // Minimal concrete RenderTarget for region copies
-    private static final class RegionRenderTarget extends RenderTarget {
-        public RegionRenderTarget(boolean useDepth) {
-            //? if >=26.3 {
-            super("visor_hud_region", com.mojang.renderpearl.api.GpuFormat.RGBA8_UNORM,
-                    useDepth ? com.mojang.renderpearl.api.GpuFormat.D32_FLOAT : null);
-            //?} elif >=26.2 {
-            /*super("visor_hud_region", useDepth, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM);
-            *///?} elif >=1.21.5 {
-            /*super("visor_hud_region", useDepth);
-            *///?} else {
-            /*super(useDepth);
-            *///?}
-        }
     }
 }

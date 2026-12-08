@@ -8,11 +8,11 @@ import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.blaze3d.framegraph.FramePass;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.pipeline.TextureTarget;
 import org.jetbrains.annotations.Nullable;
 import java.util.EnumMap;
 import org.vmstudio.visor.api.client.render.VRRenderPass;
 import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McTextureTarget;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.render.camera.VRCameraEntitySwap;
@@ -155,7 +155,7 @@ public abstract class LevelRendererMixin implements LevelRendererExtension {
         VRRenderPass renderPass = VRRenderState.getRenderPass();
         RenderTarget outline = this.visor$passOutlineTargets.get(renderPass);
         if (outline == null) {
-            outline = new TextureTarget("visor_vr_outline", width, height, true);
+            outline = McTextureTarget.create("visor_vr_outline", width, height, true);
             McRenderTarget.setClearColor(outline, 0.0F, 0.0F, 0.0F, 0.0F);
             this.visor$passOutlineTargets.put(renderPass, outline);
         } else if (McRenderTarget.viewWidth(outline) != width || McRenderTarget.viewHeight(outline) != height) {

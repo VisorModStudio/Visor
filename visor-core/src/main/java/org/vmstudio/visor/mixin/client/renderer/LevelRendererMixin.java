@@ -3,14 +3,13 @@ package org.vmstudio.visor.mixin.client.renderer;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.blaze3d.framegraph.FramePass;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.pipeline.TextureTarget;
 import java.util.EnumMap;
 import org.vmstudio.visor.api.client.render.VRRenderPass;
 import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McFog;
 import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McTextureTarget;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.core.client.render.helpers.RenderEffectsHelper;
@@ -117,7 +116,7 @@ public abstract class LevelRendererMixin {
         VRRenderPass renderPass = VRRenderState.getRenderPass();
         RenderTarget outline = this.visor$passOutlineTargets.get(renderPass);
         if (outline == null) {
-            outline = new TextureTarget("visor_vr_outline", width, height, GpuFormat.RGBA8_UNORM, null);
+            outline = McTextureTarget.create("visor_vr_outline", width, height, false);
             McRenderTarget.setClearColor(outline, 0.0F, 0.0F, 0.0F, 0.0F);
             this.visor$passOutlineTargets.put(renderPass, outline);
         } else if (McRenderTarget.viewWidth(outline) != width || McRenderTarget.viewHeight(outline) != height) {
