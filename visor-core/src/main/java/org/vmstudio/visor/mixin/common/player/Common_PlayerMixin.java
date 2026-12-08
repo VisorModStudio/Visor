@@ -185,7 +185,7 @@ public abstract class Common_PlayerMixin extends Common_LivingEntityMixin
     }
 
 
-    @Inject(at = @At("HEAD"), method = "hasCorrectToolForDrops",
+    @Inject(at = @At("HEAD"), method = "hasCorrectToolForDrops(Lnet/minecraft/world/level/block/state/BlockState;)Z",
             cancellable = true)
     public void visor$hasCorrectToolForDrops(BlockState blockState,
                                              CallbackInfoReturnable<Boolean> ci
