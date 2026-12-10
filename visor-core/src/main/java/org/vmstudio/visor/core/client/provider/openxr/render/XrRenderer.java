@@ -27,8 +27,7 @@ import java.util.Map;
 import org.lwjgl.sdl.SDLError;
 import org.lwjgl.sdl.SDLVideo;
 //?} else {
-/*import static org.lwjgl.glfw.GLFW.glfwMakeContextCurrent;
-*///?}
+//?}
 
 public class XrRenderer extends VRRendererBase {
     @Getter
@@ -581,7 +580,7 @@ public class XrRenderer extends VRRendererBase {
             }
             glContextRestoreFailed = !restored;
             //?} else {
-            /*glfwMakeContextCurrent(getWindowHandle());
+            /*org.lwjgl.glfw.GLFW.glfwMakeContextCurrent(getWindowHandle());
             *///?}
         }
     }

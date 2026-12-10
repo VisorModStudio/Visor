@@ -2,9 +2,6 @@ package org.vmstudio.visor.loader.forge.mixin;
 
 import net.minecraft.client.renderer.LevelRenderer;
 import org.spongepowered.asm.mixin.Mixin;
-//? if >=1.21.2 {
-import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -12,6 +9,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.vmstudio.visor.api.ModLoader;
 import org.vmstudio.visor.api.client.render.RenderPipelineStage;
 import org.vmstudio.visor.loader.forge.ForgeModLoader;
+//? if >=1.21.2 {
+import net.minecraft.client.renderer.rendertype.RenderType;
 //?}
 
 @Mixin(LevelRenderer.class)
@@ -64,7 +63,7 @@ public class ForgeLevelRendererStageMixin {
     }
 
     @Inject(method = "renderSectionLayer", at = @At("TAIL"))
-    private void visor$afterTranslucent(CallbackInfo ci, @Local(argsOnly = true) RenderType renderType) {
+    private void visor$afterTranslucent(CallbackInfo ci, @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) RenderType renderType) {
         if (renderType == RenderType.translucent()) {
             visor$fire(RenderPipelineStage.AFTER_TRANSLUCENT);
         }

@@ -31,17 +31,16 @@ import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.player.VRClientPlayers;
 import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.extensions.client.render.ItemInHandRendererExtension;
-//? if >=1.21.11 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import org.vmstudio.visor.core.client.render.player.VRPlayerRenderState;
+//? if >=1.21.11 {
 import net.minecraft.client.model.HumanoidModel;
 //?}
 //? if >=1.21.4 {
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
-import org.vmstudio.visor.core.client.render.player.VRPlayerRenderState;
 //?} else {
 /*import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import org.vmstudio.visor.core.client.render.player.VRPlayerRenderState;
 *///?}
 
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;

@@ -13,10 +13,10 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import org.vmstudio.visor.api.compatibility.mcversion.world.item.McItemStack;
 import net.minecraft.world.entity.player.Abilities;
+import org.vmstudio.visor.core.common.player.VROffhandEquipment;
 //? if >=1.21.5 {
 import net.minecraft.world.entity.EntityEquipment;
 import net.minecraft.world.entity.player.Inventory;
-import org.vmstudio.visor.core.common.player.VROffhandEquipment;
 //?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;

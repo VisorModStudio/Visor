@@ -8,9 +8,6 @@ import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import org.joml.Matrix4fc;
-//? if >=26.2 {
-import org.joml.Vector4fc;
-//?}
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.vmstudio.visor.api.client.ClientFeature;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
@@ -34,6 +31,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.vmstudio.visor.core.client.render.helpers.RenderPoseHelper;
 
 import java.nio.file.Path;
+import org.joml.Vector4fc;
 
 // common mixin
 @Mixin(GameRenderer.class)

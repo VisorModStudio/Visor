@@ -4,9 +4,8 @@ import net.minecraft.util.Mth;
 import org.vmstudio.visor.api.client.input.HapticFeedback;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-//? if >=1.21.2 {
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-//?}
+import org.vmstudio.visor.core.client.player.VRAimPicker;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
 import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.network.toserver.TeleportMovePayloadToServer;
@@ -49,7 +48,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 //? if >=1.21.11 {
 import net.minecraft.world.phys.HitResult;
-import org.vmstudio.visor.core.client.player.VRAimPicker;
 //?}
 
 

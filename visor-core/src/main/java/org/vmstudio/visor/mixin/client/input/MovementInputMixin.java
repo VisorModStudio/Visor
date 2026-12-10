@@ -1,9 +1,7 @@
 package org.vmstudio.visor.mixin.client.input;
 
 
-//? if >=1.21.2 {
 import org.objectweb.asm.Opcodes;
-//?}
 import org.spongepowered.asm.mixin.Unique;
 import org.vmstudio.visor.api.compatibility.mcversion.world.player.McClientInput;
 import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;

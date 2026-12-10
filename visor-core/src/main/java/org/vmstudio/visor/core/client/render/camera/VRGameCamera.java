@@ -1,5 +1,12 @@
 package org.vmstudio.visor.core.client.render.camera;
 
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McProjection;
+import org.vmstudio.visor.core.client.VisorState;
+import org.vmstudio.visor.core.client.render.helpers.CullFrustumHelper;
+import org.vmstudio.visor.extensions.client.render.GameRendererExtension;
+import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 //? if <1.21 {
 /*import com.mojang.math.Axis;
 *///?}
@@ -14,12 +21,6 @@ import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;
 //? if >=26.1 {
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import org.joml.Matrix4f;
-import org.joml.Quaternionf;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McProjection;
-import org.vmstudio.visor.core.client.VisorState;
-import org.vmstudio.visor.core.client.render.helpers.CullFrustumHelper;
-import org.vmstudio.visor.extensions.client.render.GameRendererExtension;
 //?} elif >=1.21.11 {
 /*import net.minecraft.world.level.Level;
 *///?} else {
@@ -32,9 +33,6 @@ import org.joml.Vector3f;
 import org.vmstudio.visor.core.client.ClientContext;
 //? if >=26.3 {
 import net.minecraft.client.DeltaTracker;
-//?}
-//? if >=26.1 {
-import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 //?}
 
 

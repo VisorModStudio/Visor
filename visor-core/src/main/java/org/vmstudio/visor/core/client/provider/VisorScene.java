@@ -22,9 +22,7 @@ import org.vmstudio.visor.core.client.render.VRShaders;
 import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.compatibility.ShaderCompatHelper;
 import org.vmstudio.visor.core.client.render.camera.VRCameraEntitySwap;
-//? if >=26.1 {
 import org.vmstudio.visor.core.client.render.camera.VRCameraOverlaps;
-//?}
 import org.vmstudio.visor.core.client.render.helpers.RenderStateHelper;
 import org.jetbrains.annotations.NotNull;
 

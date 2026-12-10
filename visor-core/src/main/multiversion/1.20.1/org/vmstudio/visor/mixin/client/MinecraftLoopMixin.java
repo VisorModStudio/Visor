@@ -6,9 +6,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McModelViewStack;
-//? if >=1.21.5 {
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
-//?}
 import org.vmstudio.visor.api.compatibility.mcversion.McDeltaTracker;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
@@ -19,6 +16,7 @@ import org.vmstudio.visor.extensions.client.MinecraftExtension;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.util.Util;
+import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
 //? if >=1.21 {
 import net.minecraft.client.DeltaTracker;
 //?}

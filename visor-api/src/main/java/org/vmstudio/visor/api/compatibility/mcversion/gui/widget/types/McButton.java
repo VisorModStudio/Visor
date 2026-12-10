@@ -64,7 +64,7 @@ public abstract class McButton extends AbstractButton {
         renderDefaultLabel(guiGraphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE));
         *///?} else {
         /*super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
-        *///?}
+         *///?}
     }
 
     public void mcReleased(double mouseX, double mouseY) {
@@ -75,7 +75,7 @@ public abstract class McButton extends AbstractButton {
         return super.mouseClicked(McGuiInput.mouseButtonEvent(mouseX, mouseY, button, modifiers), doubleClick);
         //?} else {
         /*return super.mouseClicked(mouseX, mouseY, button);
-        *///?}
+         *///?}
     }
 
     public boolean mcMouseReleased(double mouseX, double mouseY, int button, int modifiers) {
@@ -83,7 +83,7 @@ public abstract class McButton extends AbstractButton {
         return super.mouseReleased(McGuiInput.mouseButtonEvent(mouseX, mouseY, button, modifiers));
         //?} else {
         /*return super.mouseReleased(mouseX, mouseY, button);
-        *///?}
+         *///?}
     }
 
     public boolean mcMouseDragged(double mouseX, double mouseY, int button, int modifiers,
@@ -92,7 +92,7 @@ public abstract class McButton extends AbstractButton {
         return super.mouseDragged(McGuiInput.mouseButtonEvent(mouseX, mouseY, button, modifiers), dragX, dragY);
         //?} else {
         /*return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
-        *///?}
+         *///?}
     }
 
     public boolean mcKeyPressed(int keyCode, int scanCode, int modifiers) {
@@ -100,7 +100,7 @@ public abstract class McButton extends AbstractButton {
         return super.keyPressed(new KeyEvent(keyCode, scanCode, modifiers));
         //?} else {
         /*return super.keyPressed(keyCode, scanCode, modifiers);
-        *///?}
+         *///?}
     }
 
     public boolean mcKeyReleased(int keyCode, int scanCode, int modifiers) {
@@ -108,7 +108,7 @@ public abstract class McButton extends AbstractButton {
         return super.keyReleased(new KeyEvent(keyCode, scanCode, modifiers));
         //?} else {
         /*return super.keyReleased(keyCode, scanCode, modifiers);
-        *///?}
+         *///?}
     }
 
     public boolean mcCharTyped(char chr, int modifiers) {
@@ -116,7 +116,7 @@ public abstract class McButton extends AbstractButton {
         return super.charTyped(McGuiInput.characterEvent(chr, modifiers));
         //?} else {
         /*return super.charTyped(chr, modifiers);
-        *///?}
+         *///?}
     }
 
 
@@ -259,7 +259,7 @@ public abstract class McButton extends AbstractButton {
             super(source.message, source.narration, source.component(), source.style());
             //?} else {
             /*super(source.message, source.narration);
-            *///?}
+             *///?}
             this.positioner = positioner;
         }
 

@@ -22,9 +22,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
-//? if >=1.21.2 {
 import org.vmstudio.visor.core.client.render.VRRenderState;
-//?}
 
 @Mixin(Gui.class)
 public abstract class GuiMixin implements GuiExtension {

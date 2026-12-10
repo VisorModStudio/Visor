@@ -5,9 +5,6 @@ import org.lwjgl.opengl.GL30;
 import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
 import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
 import org.vmstudio.visor.api.compatibility.mcversion.render.device.McGpuDevice;
-//? if <1.21.5 {
-/*import org.vmstudio.visor.api.compatibility.mcversion.render.device.McGlStateManager;
-*///?}
 
 
 //@TODO maybe move it to mcversion folder?
@@ -104,10 +101,10 @@ public class XrRenderTarget extends RenderTarget {
             this.viewHeight = height;
             this.width = width;
             this.height = height;
-            this.frameBufferId = McGlStateManager.genFramebuffer();
+            this.frameBufferId = org.vmstudio.visor.api.compatibility.mcversion.render.device.McGlStateManager.genFramebuffer();
 
 
-            McGlStateManager.bindFramebuffer(36160, this.frameBufferId);
+            org.vmstudio.visor.api.compatibility.mcversion.render.device.McGlStateManager.bindFramebuffer(36160, this.frameBufferId);
             //Binding our eye texture here
             GL30.glFramebufferTexture2D(
                     GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0,

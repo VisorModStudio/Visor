@@ -7,11 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.layouts.SpacerElement;
-//? if >=1.21 {
 import net.minecraft.client.gui.screens.options.OptionsScreen;
-//?} else {
-/*import net.minecraft.client.gui.screens.OptionsScreen;
-*///?}
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;

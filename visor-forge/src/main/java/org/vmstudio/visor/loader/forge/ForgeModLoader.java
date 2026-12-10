@@ -5,6 +5,11 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.netty.buffer.Unpooled;
 import net.minecraft.resources.Identifier;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import java.util.concurrent.RejectedExecutionException;
+import org.vmstudio.visor.api.compatibility.mcversion.McDeltaTracker;
+import java.util.concurrent.ConcurrentHashMap;
 //? if >=1.20.2 {
 import net.minecraftforge.event.network.CustomPayloadEvent;
 import net.minecraftforge.network.ChannelBuilder;
@@ -30,9 +35,6 @@ import net.minecraft.network.PacketListener;
 import net.minecraft.network.PacketProcessor;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.PacketType;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-import java.util.concurrent.RejectedExecutionException;
 //?}
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
@@ -43,7 +45,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.ForgeHooksClient;
 //? if >=1.21.2 {
-import org.vmstudio.visor.api.compatibility.mcversion.McDeltaTracker;
 //?} else {
 /*import net.minecraftforge.client.event.RenderLevelStageEvent;
 *///?}
@@ -61,11 +62,7 @@ import net.minecraftforge.forgespi.language.ModFileScanData;
 import net.minecraftforge.network.NetworkDirection;
 //? if >=1.20.5 {
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import java.util.concurrent.ConcurrentHashMap;
 //?}
-//? if <1.20.2 {
-/*import org.apache.commons.lang3.tuple.ImmutablePair;
-*///?}
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
@@ -317,7 +314,7 @@ public class ForgeModLoader implements ModLoader {
         //?} elif >=1.20.2 {
         /*return NetworkDirection.PLAY_TO_CLIENT.buildPacket(buffer, channelId).getThis();
         *///?} else {
-        /*return NetworkDirection.PLAY_TO_CLIENT.buildPacket(new ImmutablePair<>(buffer, 0), channelId).getThis();
+        /*return NetworkDirection.PLAY_TO_CLIENT.buildPacket(new org.apache.commons.lang3.tuple.ImmutablePair<>(buffer, 0), channelId).getThis();
         *///?}
     }
 
@@ -331,7 +328,7 @@ public class ForgeModLoader implements ModLoader {
         //?} elif >=1.20.2 {
         /*return NetworkDirection.PLAY_TO_SERVER.buildPacket(buffer, channelId).getThis();
         *///?} else {
-        /*return NetworkDirection.PLAY_TO_SERVER.buildPacket(new ImmutablePair<>(buffer, 0), channelId).getThis();
+        /*return NetworkDirection.PLAY_TO_SERVER.buildPacket(new org.apache.commons.lang3.tuple.ImmutablePair<>(buffer, 0), channelId).getThis();
         *///?}
     }
 

@@ -4,8 +4,7 @@ package org.vmstudio.visor.mixin.common.player;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 //?} else {
-/*import org.vmstudio.visor.api.compatibility.mcversion.McCompoundTag;
-*///?}
+//?}
 import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McPlayer;
 import org.vmstudio.visor.api.compatibility.mcversion.world.item.McItemStack;
 import org.vmstudio.visor.api.compatibility.mcversion.world.item.McItemUseAnim;
@@ -25,9 +24,7 @@ import net.minecraft.core.particles.ParticleOptions;
 /*import net.minecraft.core.particles.ParticleTypes;
 *///?}
 //? if <1.21.5 {
-/*import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.world.entity.item.ItemEntity;
-import org.joml.Vector3f;
+/*import net.minecraft.world.entity.item.ItemEntity;
 *///?}
 //? if <1.21.6 {
 /*import net.minecraft.nbt.CompoundTag;
@@ -101,8 +98,8 @@ public abstract class ServerPlayerMixin
     /*@WrapMethod(method = "readAdditionalSaveData")
     protected void visor$wrapReadData(CompoundTag compound, Operation<Void> original) {
         original.call(compound);
-        visor$rotationYCached = McCompoundTag.getFloatOrDefault(compound, "visor$rotation_y", 0.0F);
-        visor$offhandSlotCached = McCompoundTag.getIntOrDefault(compound, "visor$offhand_slot", -1);
+        visor$rotationYCached = org.vmstudio.visor.api.compatibility.mcversion.McCompoundTag.getFloatOrDefault(compound, "visor$rotation_y", 0.0F);
+        visor$offhandSlotCached = org.vmstudio.visor.api.compatibility.mcversion.McCompoundTag.getIntOrDefault(compound, "visor$offhand_slot", -1);
     }
     @WrapMethod(method = "addAdditionalSaveData")
     protected void visor$wrapSaveData(CompoundTag compound, Operation<Void> original) {
@@ -155,7 +152,7 @@ public abstract class ServerPlayerMixin
                                 boolean dropAround,
                                 boolean includeName,
                                 CallbackInfoReturnable<ItemEntity> info,
-                                @Local ItemEntity itemEntity) {
+                                @com.llamalad7.mixinextras.sugar.Local ItemEntity itemEntity) {
         VRServerPlayer vrPlayer = visor$getVrPlayer();
         if (vrPlayer == null
                 || dropAround) {
@@ -164,7 +161,7 @@ public abstract class ServerPlayerMixin
 
         var mainHand = vrPlayer.getPoseData().getMainHand();
         var handDir = mainHand.getDirection()
-                .mul(0.3F, new Vector3f());
+                .mul(0.3F, new org.joml.Vector3f());
         var handPos = mainHand.getPosition();
         itemEntity.setDeltaMovement(
                 handDir.x,

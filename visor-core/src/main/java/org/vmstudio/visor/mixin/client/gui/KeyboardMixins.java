@@ -18,9 +18,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.client.gui.screens.inventory.BookEditScreen;
 import net.minecraft.network.chat.Component;
-//? if <26.3 {
-/*import org.lwjgl.glfw.GLFW;
-*///?}
 //? if >=1.21.9 && <26.3 {
 /*import com.mojang.blaze3d.platform.Window;
 *///?}
@@ -53,7 +50,7 @@ public class KeyboardMixins {
         /*@Inject(at = @At("HEAD"), method = "isKeyDown", cancellable = true)
         private static void visor$keyDown(Window window, int i, CallbackInfoReturnable<Boolean> cir) {
             cir.setReturnValue(
-                    GLFW.glfwGetKey(window.handle(), i) == 1
+                    org.lwjgl.glfw.GLFW.glfwGetKey(window.handle(), i) == 1
                             || (VisorState.get().isActive() && InputHelper.isKeyDown(i))
             );
         }
@@ -61,7 +58,7 @@ public class KeyboardMixins {
         /*@Inject(at = @At("HEAD"), method = "isKeyDown", cancellable = true)
         private static void visor$keyDown(long l, int i, CallbackInfoReturnable<Boolean> cir) {
             cir.setReturnValue(
-                    GLFW.glfwGetKey(l, i) == 1
+                    org.lwjgl.glfw.GLFW.glfwGetKey(l, i) == 1
                             || (VisorState.get().isActive() && InputHelper.isKeyDown(i))
             );
         }

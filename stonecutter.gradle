@@ -31,7 +31,7 @@ def patch      = versionPart("version.patch").toInteger()
 def build      = versionPart("version.build").toInteger()
 
 ext.mod_version = (isSnapshot
-        ? "${major}.${minor}.${patch}${stage}-build${build}"
+        ? "${major}.${minor}.${patch}${stage}-b${build}"
         : "${major}.${minor}.${patch}${stage}").toString()
 logger.lifecycle("Versioning: ${mod_version} (${isSnapshot ? 'SNAPSHOT BUILD' : 'RELEASE BUILD'})")
 

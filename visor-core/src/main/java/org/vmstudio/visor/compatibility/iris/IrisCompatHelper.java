@@ -5,9 +5,7 @@ import me.phoenixra.atumvr.api.enums.EyeType;
 import org.jetbrains.annotations.NotNull;
 import org.vmstudio.visor.api.ModLoader;
 import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
-//? if >=1.21.5 {
 import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
-//?}
 import org.vmstudio.visor.api.client.render.VRRenderPass;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.vmstudio.visor.api.common.utils.LoggerUtils;

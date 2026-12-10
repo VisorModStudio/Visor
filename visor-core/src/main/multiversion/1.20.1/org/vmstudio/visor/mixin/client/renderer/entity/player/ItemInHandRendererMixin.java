@@ -4,15 +4,13 @@ package org.vmstudio.visor.mixin.client.renderer.entity.player;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
+import org.vmstudio.visor.api.compatibility.mcversion.render.McFeatureRenderDispatcher;
 //? if <26.2 {
 /*import net.minecraft.client.renderer.MultiBufferSource;
 *///?}
 //? if >=1.21.9 {
 import net.minecraft.client.renderer.SubmitNodeCollector;
 //?}
-//? if >=1.21.9 && <26.2 {
-/*import org.vmstudio.visor.api.compatibility.mcversion.render.McFeatureRenderDispatcher;
-*///?}
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;

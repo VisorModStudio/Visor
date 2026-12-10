@@ -12,8 +12,7 @@ import org.jetbrains.annotations.Nullable;
 //? if >=26.3 {
 import org.lwjgl.sdl.SDLKeyboard;
 //?} else {
-/*import org.lwjgl.glfw.GLFW;
-*///?}
+//?}
 import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiInput;
 import org.vmstudio.visor.api.compatibility.mcversion.util.McClientUtils;
@@ -30,7 +29,7 @@ public class InputHelper {
     //? if >=26.3 {
     public static final int MOD_SHIFT = InputConstants.MOD_SHIFT;
     //?} else {
-    /*public static final int MOD_SHIFT = GLFW.GLFW_MOD_SHIFT;
+    /*public static final int MOD_SHIFT = org.lwjgl.glfw.GLFW.GLFW_MOD_SHIFT;
     *///?}
     public static final int CURSOR_NORMAL = 0x34001;
     public static final int CURSOR_DISABLED = 0x34003;
@@ -181,7 +180,7 @@ public class InputHelper {
         return heldKeys.get(key) || InputConstants.isKeyDown(key);
         //?} else {
         /*return heldKeys.get(key)
-                || GLFW.glfwGetKey(windowHandle(), key) == GLFW.GLFW_PRESS;
+                || org.lwjgl.glfw.GLFW.glfwGetKey(windowHandle(), key) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
         *///?}
     }
     public static boolean isKeyDown(InputConstants.Key key) {
@@ -191,7 +190,7 @@ public class InputHelper {
                 && isKeyDown(key.getValue());
         //?} else {
         /*return key.getType() == InputConstants.Type.KEYSYM
-                && key.getValue() != GLFW.GLFW_KEY_UNKNOWN
+                && key.getValue() != org.lwjgl.glfw.GLFW.GLFW_KEY_UNKNOWN
                 && isKeyDown(key.getValue());
         *///?}
     }
