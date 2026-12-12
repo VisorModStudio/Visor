@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.1-1.21.8
-package org.vmstudio.visor.mixin.client.renderer.particle;
+//? if >=1.20.1 <=1.21.8 {
+/*package org.vmstudio.visor.mixin.client.renderer.particle;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -33,8 +33,8 @@ public class ItemPickupParticleMixin {
     //? if >=1.21.4 {
     private static final String RENDER = "renderCustom";
     //?} else {
-    /*private static final String RENDER = "render";
-    *///?}
+    /^private static final String RENDER = "render";
+    ^///?}
 
 
     @WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;lerp(DDD)D", ordinal = 0), method = RENDER)
@@ -78,3 +78,4 @@ public class ItemPickupParticleMixin {
         return original.call(partialTick, oldValue, newValue);
     }
 }
+*///?}

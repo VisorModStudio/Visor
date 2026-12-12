@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 1.21.3+
+//? if >=1.21.3 {
 package org.vmstudio.visor.mixin.client.renderer;
 
 import net.minecraft.client.renderer.PostChain;
@@ -8,3 +8,4 @@ import org.spongepowered.asm.mixin.Mixin;
 @Mixin(PostChain.class)
 public class PostChainMixin {
 }
+//?}

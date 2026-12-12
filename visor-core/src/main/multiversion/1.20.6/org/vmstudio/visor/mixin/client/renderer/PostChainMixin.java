@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.6-1.21.1
-package org.vmstudio.visor.mixin.client.renderer;
+//? if >=1.20.6 <=1.21.1 {
+/*package org.vmstudio.visor.mixin.client.renderer;
 
 import net.minecraft.client.renderer.PostChain;
 import org.spongepowered.asm.mixin.Mixin;
@@ -10,7 +10,7 @@ import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.core.client.render.target.MultiCameraRenderTarget;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -38,7 +38,7 @@ public class PostChainMixin {
     private void visor$onInit(TextureManager textureManager,
                               ResourceProvider resourceProvider,
                               RenderTarget screenTarget,
-                              Identifier name,
+                              ResourceLocation name,
                               CallbackInfo ci) throws IOException, JsonSyntaxException {
 
         if (VisorState.get().isNotInitialized()
@@ -112,3 +112,4 @@ public class PostChainMixin {
     }
 
 }
+*///?}

@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.1-26.2
-package org.vmstudio.visor.mixin.client.input;
+//? if >=1.20.1 <=26.2 {
+/*package org.vmstudio.visor.mixin.client.input;
 
 import org.vmstudio.visor.api.common.utils.Vector3fHistory;
 import org.vmstudio.visor.core.client.ClientContext;
@@ -27,9 +27,9 @@ public abstract class MouseHandlerMixin {
     private Minecraft minecraft;
 
 
-    /* ****************** *\
+    /^ ****************** *\
       //--------VR MOUSE--------\\
-        \* ****************** */
+        \* ****************** ^/
     // 1.20.5 split this into handleAccumulatedMovement (which also dispatches the screen
     // mouseMoved/mouseDragged events - cancelling THAT kills slider dragging) + turnPlayer(double)
     @Inject(at = @At("HEAD"), method = "turnPlayer", cancellable = true)
@@ -66,8 +66,8 @@ public abstract class MouseHandlerMixin {
     //? if >=1.21.9 {
     @ModifyArg(at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/InputConstants;grabOrReleaseMouse(Lcom/mojang/blaze3d/platform/Window;IDD)V"), index = 2, method = {"grabMouse", "releaseMouse"})
     //?} else {
-    /*@ModifyArg(at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/InputConstants;grabOrReleaseMouse(JIDD)V"), index = 2, method = {"grabMouse", "releaseMouse"})
-    *///?}
+    /^@ModifyArg(at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/InputConstants;grabOrReleaseMouse(JIDD)V"), index = 2, method = {"grabMouse", "releaseMouse"})
+    ^///?}
     public double visor$vrMouseXCenter(double x) {
         return VisorState.get().isActive()
                 ? (double) ((WindowExtension) (Object) minecraft.getWindow())
@@ -77,8 +77,8 @@ public abstract class MouseHandlerMixin {
     //? if >=1.21.9 {
     @ModifyArg(at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/InputConstants;grabOrReleaseMouse(Lcom/mojang/blaze3d/platform/Window;IDD)V"), index = 3, method = {"grabMouse", "releaseMouse"})
     //?} else {
-    /*@ModifyArg(at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/InputConstants;grabOrReleaseMouse(JIDD)V"), index = 3, method = {"grabMouse", "releaseMouse"})
-    *///?}
+    /^@ModifyArg(at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/InputConstants;grabOrReleaseMouse(JIDD)V"), index = 3, method = {"grabMouse", "releaseMouse"})
+    ^///?}
     public double visor$vrMouseYCenter(double y) {
         return VisorState.get().isActive()
                 ? (double) ((WindowExtension) (Object) minecraft.getWindow())
@@ -107,3 +107,4 @@ public abstract class MouseHandlerMixin {
 
 
 }
+*///?}

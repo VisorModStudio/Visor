@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.21.3-1.21.8
-package org.vmstudio.visor.mixin.client.renderer.entity.player.layers;
+//? if >=1.21.3 <=1.21.8 {
+/*package org.vmstudio.visor.mixin.client.renderer.entity.player.layers;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
@@ -32,3 +32,4 @@ public class CustomHeadLayerMixin {
                 || VRRenderState.isSpectatedVRView(entity));
     }
 }
+*///?}

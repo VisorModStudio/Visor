@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 1.21.3+
+//? if >=1.21.3 {
 package org.vmstudio.visor.mixin.common.world.item;
 
 import net.minecraft.world.entity.LivingEntity;
@@ -61,3 +61,4 @@ public abstract class BowItemMixin extends ProjectileWeaponItem {
 
     }*/
 }
+//?}

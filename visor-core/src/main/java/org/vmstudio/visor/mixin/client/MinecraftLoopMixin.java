@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 26.1.2+
+//? if >=26.1.2 {
 package org.vmstudio.visor.mixin.client;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -314,3 +314,4 @@ public abstract class MinecraftLoopMixin implements MinecraftExtension {
         return McDeltaTracker.partialTick();
     }
 }
+//?}

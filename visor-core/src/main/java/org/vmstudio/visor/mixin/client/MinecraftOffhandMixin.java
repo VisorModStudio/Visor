@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 26.3+
+//? if >=26.3 {
 package org.vmstudio.visor.mixin.client;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
@@ -117,3 +117,4 @@ public abstract class MinecraftOffhandMixin {
         return original.call(instance, hand, animation, sendToSwingingEntity);
     }
 }
+//?}

@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.21.1-1.21.11
-package org.vmstudio.visor.mixin.client.renderer;
+//? if >=1.21.1 <=1.21.11 {
+/*package org.vmstudio.visor.mixin.client.renderer;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -36,9 +36,9 @@ public abstract class GameRendererCameraMixin {
     Minecraft minecraft;
 
 
-    /* ***************** *\
+    /^ ***************** *\
   //--------MIXINS--------\\
-    \* ***************** */
+    \* ***************** ^/
 
     @WrapOperation(method = "<init>", at = @At(value = "NEW", target = "net/minecraft/client/Camera"), require = 1)
     public Camera visor$useVRCamera(Operation<Camera> original) {
@@ -102,3 +102,4 @@ public abstract class GameRendererCameraMixin {
         }
     }
 }
+*///?}

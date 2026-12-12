@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 1.20.6+
+//? if >=1.20.6 {
 package org.vmstudio.visor.mixin.common.world.entity;
 
 import org.vmstudio.visor.api.VisorAPI;
@@ -105,3 +105,4 @@ public abstract class ProjectileMixin extends Entity implements TraceableEntity 
         return itemStack.getItem() instanceof BowItem;
     }
 }
+//?}

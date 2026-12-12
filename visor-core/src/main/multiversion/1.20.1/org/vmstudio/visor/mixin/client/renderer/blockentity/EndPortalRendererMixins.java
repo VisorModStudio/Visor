@@ -1,14 +1,14 @@
-// #!MC-VERSION:: 1.20.1-1.21.11
-package org.vmstudio.visor.mixin.client.renderer.blockentity;
+//? if >=1.20.1 <=1.21.11 {
+/*package org.vmstudio.visor.mixin.client.renderer.blockentity;
 
 import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.core.client.render.VRShaders;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.RenderType;
 //? if >=1.21.9 {
 import net.minecraft.client.renderer.blockentity.AbstractEndPortalRenderer;
 //?} else {
-/*import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
-*///?}
+/^import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
+^///?}
 import net.minecraft.client.renderer.blockentity.TheEndGatewayRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -33,8 +33,8 @@ public class EndPortalRendererMixins {
     //? if >=1.21.9 {
     @Mixin(AbstractEndPortalRenderer.class)
     //?} else {
-    /*@Mixin(TheEndPortalRenderer.class)
-    *///?}
+    /^@Mixin(TheEndPortalRenderer.class)
+    ^///?}
     public static class EndPortal {
 
         @Inject(method = "renderType", at = @At("HEAD"), cancellable = true)
@@ -45,3 +45,4 @@ public class EndPortalRendererMixins {
         }
     }
 }
+*///?}

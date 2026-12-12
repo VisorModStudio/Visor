@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 26.3+
+//? if >=26.3 {
 package org.vmstudio.visor.mixin.client.renderer;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -27,3 +27,4 @@ public abstract class PreparedRenderTypeMixin {
         McShaderProgram.bindRenderTypeDraw(pass, this.pipeline);
     }
 }
+//?}

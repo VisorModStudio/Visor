@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 26.2
-package org.vmstudio.visor.mixin.client.renderer;
+//? if =26.2 {
+/*package org.vmstudio.visor.mixin.client.renderer;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -38,9 +38,9 @@ public abstract class LevelRendererMixin {
     private RenderTarget visor$vanillaOutlineTarget;
 
 
-    /* ***************** *\
+    /^ ***************** *\
   //--------MIXINS--------\\
-    \* ***************** */
+    \* ***************** ^/
 
     @WrapOperation(method = "render", require = 1,
             at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/framegraph/FramePass;executes(Ljava/lang/Runnable;)V"))
@@ -72,12 +72,12 @@ public abstract class LevelRendererMixin {
     }
 
 
-    /**
+    /^*
      * That fixes issue with incorrect resolution
      * for post chain effects in some cases
      * (like for FIRST_PERSON, THIRD_PERSON VR cameras
      * that use different resolution from initial)
-     */
+     ^/
     // 1.21.2 imports one window-sized outline target into every pass, and its clear() leaves the viewport at that
     // size for entities, particles, clouds and weather drawn after it, so each VR pass gets one sized like its target
     @Inject(method = "render", at = @At("HEAD"))
@@ -138,3 +138,4 @@ public abstract class LevelRendererMixin {
         }
     }
 }
+*///?}

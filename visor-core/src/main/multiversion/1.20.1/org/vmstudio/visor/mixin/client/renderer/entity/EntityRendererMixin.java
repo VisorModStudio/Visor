@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.1-1.21.1
-package org.vmstudio.visor.mixin.client.renderer.entity;
+//? if >=1.20.1 <=1.21.1 {
+/*package org.vmstudio.visor.mixin.client.renderer.entity;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -56,3 +56,4 @@ public class EntityRendererMixin {
                 .visor$lookAtCameraOrientation(heightScale, 0.5f * heightScale);
     }
 }
+*///?}

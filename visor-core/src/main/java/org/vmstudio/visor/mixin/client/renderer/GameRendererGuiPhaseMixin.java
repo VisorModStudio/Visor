@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 26.2+
+//? if >=26.2 {
 package org.vmstudio.visor.mixin.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -105,3 +105,4 @@ public abstract class GameRendererGuiPhaseMixin implements GameRendererExtension
         visor$isVRGuiVisible = flag;
     }
 }
+//?}

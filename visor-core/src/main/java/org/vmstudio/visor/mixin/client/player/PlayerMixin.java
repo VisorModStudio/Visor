@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 1.20.6+
+//? if >=1.20.6 {
 package org.vmstudio.visor.mixin.client.player;
 
 import net.minecraft.client.Minecraft;
@@ -27,3 +27,4 @@ public abstract class PlayerMixin extends LivingEntity {
     // catch on whatever sits above the ledge
     // 1.20.5 canFallAtLeast already probes only below the feet
 }
+//?}

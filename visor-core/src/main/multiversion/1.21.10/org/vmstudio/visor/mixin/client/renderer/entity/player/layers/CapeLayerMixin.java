@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.21.10-26.2
-package org.vmstudio.visor.mixin.client.renderer.entity.player.layers;
+//? if >=1.21.10 <=26.2 {
+/*package org.vmstudio.visor.mixin.client.renderer.entity.player.layers;
 
 import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -7,9 +7,9 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.CapeLayer;
@@ -54,7 +54,7 @@ public abstract class CapeLayerMixin extends RenderLayer<AvatarRenderState, Play
         }
     }
 
-    @WrapOperation(method = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/AvatarRenderState;FF)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V"))
+    @WrapOperation(method = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/AvatarRenderState;FF)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/RenderType;IIILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V"))
     private void visor$capeAnchor(
         SubmitNodeCollector collector, Model model, Object renderState, PoseStack poseStack, RenderType renderType,
         int packedLight, int packedOverlay, int tint, ModelFeatureRenderer.CrumblingOverlay crumbling,
@@ -100,3 +100,4 @@ public abstract class CapeLayerMixin extends RenderLayer<AvatarRenderState, Play
         return player == null ? null : VRClientPlayers.getPlayer(player.getUUID());
     }
 }
+*///?}

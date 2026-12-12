@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 26.1.2+
+//? if >=26.1.2 {
 package org.vmstudio.visor.mixin.client.renderer;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -40,3 +40,4 @@ public abstract class GameRendererCameraMixin {
         }
     }
 }
+//?}

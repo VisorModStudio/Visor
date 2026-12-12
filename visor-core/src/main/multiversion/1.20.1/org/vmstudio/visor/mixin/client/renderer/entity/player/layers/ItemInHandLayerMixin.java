@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.1-1.21.1
-package org.vmstudio.visor.mixin.client.renderer.entity.player.layers;
+//? if >=1.20.1 <=1.21.1 {
+/*package org.vmstudio.visor.mixin.client.renderer.entity.player.layers;
 
 import org.vmstudio.visor.api.compatibility.mcversion.McDeltaTracker;
 import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
@@ -32,7 +32,7 @@ import org.vmstudio.visor.core.client.player.VRClientPlayers;
 import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.extensions.client.render.ItemInHandRendererExtension;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.model.PlayerModel;
 
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
@@ -62,7 +62,7 @@ public abstract class ItemInHandLayerMixin extends RenderLayer {
 
     @Inject(method = "renderArmWithItem",
             at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"))
+                    target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"))
     private void visor$applyItemHandPose(
             CallbackInfo ci,
             @Local(argsOnly = true) LivingEntity entity,
@@ -96,7 +96,7 @@ public abstract class ItemInHandLayerMixin extends RenderLayer {
         InteractionHand mcHand = hand == HandType.MAIN
                 ? InteractionHand.MAIN_HAND
                 : InteractionHand.OFF_HAND;
-        float equipProgress = ((ItemInHandRendererExtension) MC.gameRenderer.firstPersonHandsAndItemsRenderer)
+        float equipProgress = ((ItemInHandRendererExtension) MC.gameRenderer.itemInHandRenderer)
                 .visor$getEquipProgress(mcHand, McDeltaTracker.partialTick());
 
         //@TODO rework this since the change is globally applied and might be a problem for addons to work with
@@ -140,3 +140,4 @@ public abstract class ItemInHandLayerMixin extends RenderLayer {
         );
     }
 }
+*///?}

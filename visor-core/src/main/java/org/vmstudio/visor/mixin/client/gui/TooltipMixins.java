@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 1.21.8+
+//? if >=1.21.8 {
 package org.vmstudio.visor.mixin.client.gui;
 
 
@@ -39,3 +39,4 @@ public class TooltipMixins {
         }
     }
 }
+//?}

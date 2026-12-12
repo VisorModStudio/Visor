@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.1-1.21.1
-package org.vmstudio.visor.mixin.common.world.item;
+//? if >=1.20.1 <=1.21.1 {
+/*package org.vmstudio.visor.mixin.common.world.item;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -13,9 +13,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
+/^*
  * Shoot power modified
- */
+ ^/
 @Mixin(BowItem.class)
 public abstract class BowItemMixin extends ProjectileWeaponItem {
 
@@ -39,7 +39,7 @@ public abstract class BowItemMixin extends ProjectileWeaponItem {
         }
 
     }
-/*
+/^
     @Inject(method = "getPowerForTime", at = @At("HEAD"), cancellable = true)
     private static void visor$getPowerForTime(int i,
                                              CallbackInfoReturnable<Float> cir) {
@@ -59,5 +59,6 @@ public abstract class BowItemMixin extends ProjectileWeaponItem {
         }
         cir.setReturnValue(power);
 
-    }*/
+    }^/
 }
+*///?}

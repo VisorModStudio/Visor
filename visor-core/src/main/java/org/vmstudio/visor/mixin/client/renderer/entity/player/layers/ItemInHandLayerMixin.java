@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 1.21.3+
+//? if >=1.21.3 {
 package org.vmstudio.visor.mixin.client.renderer.entity.player.layers;
 
 import org.vmstudio.visor.api.compatibility.mcversion.McDeltaTracker;
@@ -239,3 +239,4 @@ public abstract class ItemInHandLayerMixin extends RenderLayer {
         );
     }
 }
+//?}

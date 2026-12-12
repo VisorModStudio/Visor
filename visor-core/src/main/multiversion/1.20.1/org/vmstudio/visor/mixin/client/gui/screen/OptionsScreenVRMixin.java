@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.1-1.20.4
-package org.vmstudio.visor.mixin.client.gui.screen;
+//? if >=1.20.1 <=1.20.4 {
+/*package org.vmstudio.visor.mixin.client.gui.screen;
 
 import org.vmstudio.visor.core.client.gui.screens.settings.VRSettingsScreen;
 import net.minecraft.client.Minecraft;
@@ -45,3 +45,4 @@ public class OptionsScreenVRMixin extends Screen {
     }
 
 }
+*///?}

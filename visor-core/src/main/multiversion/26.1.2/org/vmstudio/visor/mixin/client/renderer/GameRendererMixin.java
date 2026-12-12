@@ -1,11 +1,11 @@
-// #!MC-VERSION:: 26.1.2-26.2
-package org.vmstudio.visor.mixin.client.renderer;
+//? if >=26.1.2 <=26.2 {
+/*package org.vmstudio.visor.mixin.client.renderer;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.renderpearl.api.commands.CommandEncoder;
-import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.blaze3d.textures.GpuTexture;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import org.joml.Matrix4fc;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -42,30 +42,30 @@ public abstract class GameRendererMixin {
     Minecraft minecraft;
 
 
-    /* ****************** *\
+    /^ ****************** *\
   //--------AIM PICK--------\\
-    \* ****************** */
+    \* ****************** ^/
 
     // 1.20.5 moved the ray trace into pick(Entity,DDF), pick(F)V has no Vec3 locals left;
     // 1.21.11 moved it on into the static LocalPlayer.pick(Entity,DDF), see LocalPlayerMixin
 
 
-    /* ************************* *\
+    /^ ************************* *\
   //--------ITEM ACTIVATION--------\\
-    \* ************************* */
+    \* ************************* ^/
     // item activation animation: skipped in the GUI pass, GameEffectVanilla draws it
     // 1.21.6 moved it onto ScreenEffectRenderer, see ScreenEffectRendererMixin
 
-    /* ********************* *\
+    /^ ********************* *\
   //--------VANILLA OFF--------\\
-    \* ********************* */
+    \* ********************* ^/
     // vanilla GameRenderer behaviour turned off or gated in VR passes
 
-    /**
+    /^*
      * If no crosshair rendered,
      * don't render block outline as well
      * @param cir
-     */
+     ^/
     @Inject(at = @At("HEAD"), method = "shouldRenderBlockOutline", cancellable = true)
     public void visor$shouldDrawBlockOutline(CallbackInfoReturnable<Boolean> cir) {
         if (VRRenderState.getPhase().isVRWorld()) {
@@ -104,7 +104,7 @@ public abstract class GameRendererMixin {
         }
     }
     //?} else {
-    /*@Inject(at = @At("TAIL"), method = "extractWindow")
+    /^@Inject(at = @At("TAIL"), method = "extractWindow")
     private void visor$noVanillaResizeInVR(CallbackInfo ci) {
         if (VisorState.get().isActive()) {
             ((GameRenderer) (Object) this).getGameRenderState().windowRenderState.isResized = false;
@@ -118,7 +118,7 @@ public abstract class GameRendererMixin {
             original.call(encoder, color, clearColor, depth, clearDepth);
         }
     }
-    *///?}
+    ^///?}
 
     @Inject(at = @At("HEAD"), method = "takeAutoScreenshot", cancellable = true)
     public void visor$skipAutoScreenshotInMenu(Path path, CallbackInfo ci) {
@@ -156,13 +156,14 @@ public abstract class GameRendererMixin {
         }
     }
 
-    /**
+    /^*
      * Only process this when rendering vanilla
      * or VR camera that is a worldUpdater
-     */
+     ^/
 
-    /**
+    /^*
      * Only process this when rendering vanilla
      * or VR camera that is a worldUpdater
-     */
+     ^/
 }
+*///?}

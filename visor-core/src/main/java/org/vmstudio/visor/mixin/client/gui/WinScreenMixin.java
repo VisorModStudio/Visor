@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 1.20.6+
+//? if >=1.20.6 {
 package org.vmstudio.visor.mixin.client.gui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -76,3 +76,4 @@ public abstract class WinScreenMixin extends Screen {
     }
     *///?}
 }
+//?}

@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.21.3-1.21.8
-package org.vmstudio.visor.mixin.client.renderer;
+//? if >=1.21.3 <=1.21.8 {
+/*package org.vmstudio.visor.mixin.client.renderer;
 
 import org.joml.Vector3fc;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
@@ -38,3 +38,4 @@ public abstract class WeatherMixin {
         return axis == 0 ? hmd.x() : axis == 1 ? hmd.y() : hmd.z();
     }
 }
+*///?}

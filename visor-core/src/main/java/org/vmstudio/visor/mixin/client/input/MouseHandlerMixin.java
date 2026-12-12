@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 26.3+
+//? if >=26.3 {
 package org.vmstudio.visor.mixin.client.input;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -115,3 +115,4 @@ public abstract class MouseHandlerMixin {
 
 
 }
+//?}

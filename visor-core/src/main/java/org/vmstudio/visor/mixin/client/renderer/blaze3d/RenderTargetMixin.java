@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 1.21.10+
+//? if >=1.21.10 {
 package org.vmstudio.visor.mixin.client.renderer.blaze3d;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -65,3 +65,4 @@ public abstract class RenderTargetMixin implements RenderTargetExtension {
 
 
 }
+//?}

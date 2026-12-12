@@ -1,13 +1,13 @@
-// #!MC-VERSION:: 1.20.1-26.2
-package org.vmstudio.visor.mixin.client.renderer.entity.player;
+//? if >=1.20.1 <=26.2 {
+/*package org.vmstudio.visor.mixin.client.renderer.entity.player;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
+import net.minecraft.client.renderer.ItemInHandRenderer;
 import org.vmstudio.visor.api.compatibility.mcversion.render.McFeatureRenderDispatcher;
 //? if <26.2 {
-/*import net.minecraft.client.renderer.MultiBufferSource;
-*///?}
+/^import net.minecraft.client.renderer.MultiBufferSource;
+^///?}
 //? if >=1.21.9 {
 import net.minecraft.client.renderer.SubmitNodeCollector;
 //?}
@@ -25,7 +25,7 @@ import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.extensions.client.render.ItemInHandRendererExtension;
 
 
-@Mixin(value = FirstPersonHandsAndItemsRenderer.class, priority = 999)
+@Mixin(value = ItemInHandRenderer.class, priority = 999)
 public abstract class ItemInHandRendererMixin implements ItemInHandRendererExtension {
 
     @Shadow
@@ -46,15 +46,15 @@ public abstract class ItemInHandRendererMixin implements ItemInHandRendererExten
                                     SubmitNodeCollector submitNodeCollector,
                                     int i);
     //?} elif >=1.21.5 {
-    /*@Shadow
+    /^@Shadow
     public abstract void renderItem(LivingEntity livingEntity,
                                     ItemStack itemStack,
                                     ItemDisplayContext itemDisplayContext,
                                     PoseStack poseStack,
                                     MultiBufferSource multiBufferSource,
                                     int i);
-    *///?} else {
-    /*@Shadow
+    ^///?} else {
+    /^@Shadow
     public abstract void renderItem(LivingEntity livingEntity,
                                     ItemStack itemStack,
                                     ItemDisplayContext itemDisplayContext,
@@ -62,7 +62,7 @@ public abstract class ItemInHandRendererMixin implements ItemInHandRendererExten
                                     PoseStack poseStack,
                                     MultiBufferSource multiBufferSource,
                                     int i);
-    *///?}
+    ^///?}
 
     //? if >=1.21.9 {
     @Shadow
@@ -71,20 +71,20 @@ public abstract class ItemInHandRendererMixin implements ItemInHandRendererExten
                                       int pCombinedLight,
                                       ItemStack pStack);
     //?} else {
-    /*@Shadow
+    /^@Shadow
     protected abstract void renderMap(PoseStack pMatrixStack,
                                       MultiBufferSource pBuffer,
                                       int pCombinedLight,
                                       ItemStack pStack);
-    *///?}
+    ^///?}
 
 
     // CallbackInfo only: 1.21.9 swapped the buffer source for a SubmitNodeCollector
     //? if >=26.2 {
     @Inject(method = "submitHandsWithItems", at = @At("HEAD"), cancellable = true)
     //?} else {
-    /*@Inject(method = "renderHandsWithItems", at = @At("HEAD"), cancellable = true)
-    *///?}
+    /^@Inject(method = "renderHandsWithItems", at = @At("HEAD"), cancellable = true)
+    ^///?}
     private void visor$noFirstPersonHandsInVR(CallbackInfo ci) {
         if (VRRenderState.getPhase().isNotVanilla()) {
             ci.cancel();
@@ -100,22 +100,22 @@ public abstract class ItemInHandRendererMixin implements ItemInHandRendererExten
         renderMap(poseStack, bufferSource, pCombinedLight, itemStack);
     }
     //?} elif >=1.21.9 {
-    /*@Override
+    /^@Override
     public void visor$renderMap(PoseStack poseStack,
                                 MultiBufferSource bufferSource,
                                 int pCombinedLight,
                                 ItemStack itemStack) {
         renderMap(poseStack, McFeatureRenderDispatcher.collector(), pCombinedLight, itemStack);
     }
-    *///?} else {
-    /*@Override
+    ^///?} else {
+    /^@Override
     public void visor$renderMap(PoseStack poseStack,
                                 MultiBufferSource bufferSource,
                                 int pCombinedLight,
                                 ItemStack itemStack) {
         renderMap(poseStack, bufferSource, pCombinedLight, itemStack);
     }
-    *///?}
+    ^///?}
 
     @Unique
     public float visor$getEquipProgress(InteractionHand hand, float partialTicks) {
@@ -125,3 +125,4 @@ public abstract class ItemInHandRendererMixin implements ItemInHandRendererExten
     }
 
 }
+*///?}

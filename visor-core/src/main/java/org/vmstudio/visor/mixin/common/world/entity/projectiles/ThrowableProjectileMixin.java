@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 1.21.3+
+//? if >=1.21.3 {
 package org.vmstudio.visor.mixin.common.world.entity.projectiles;
 
 
@@ -58,3 +58,4 @@ public abstract class ThrowableProjectileMixin extends Entity {
         );
     }
 }
+//?}

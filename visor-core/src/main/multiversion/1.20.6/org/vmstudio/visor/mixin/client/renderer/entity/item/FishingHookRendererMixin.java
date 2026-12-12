@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.6-1.21.1
-package org.vmstudio.visor.mixin.client.renderer.entity.item;
+//? if >=1.20.6 <=1.21.1 {
+/*package org.vmstudio.visor.mixin.client.renderer.entity.item;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -93,3 +93,4 @@ public abstract class FishingHookRendererMixin extends EntityRenderer<FishingHoo
     }
 
 }
+*///?}

@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.1-26.2
-package org.vmstudio.visor.mixin.client;
+//? if >=1.20.1 <=26.2 {
+/*package org.vmstudio.visor.mixin.client;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -29,9 +29,9 @@ public abstract class MinecraftOffhandMixin {
     public MultiPlayerGameMode gameMode;
 
 
-    /* ***************** *\
+    /^ ***************** *\
   //--------MIXINS--------\\
-    \* ***************** */
+    \* ***************** ^/
 
     @WrapOperation(method = {"continueAttack", "startAttack"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;swing(Lnet/minecraft/world/InteractionHand;)V"))
     private void visor$markAttackSwing(LocalPlayer instance, InteractionHand hand, Operation<Void> original) {
@@ -114,3 +114,4 @@ public abstract class MinecraftOffhandMixin {
         original.call(instance, hand);
     }
 }
+*///?}

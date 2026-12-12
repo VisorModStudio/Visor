@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 26.3+
+//? if >=26.3 {
 package org.vmstudio.visor.mixin.client.renderer;
 
 import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
@@ -71,3 +71,4 @@ public abstract class ScreenEffectRendererMixin {
         }
     }
 }
+//?}

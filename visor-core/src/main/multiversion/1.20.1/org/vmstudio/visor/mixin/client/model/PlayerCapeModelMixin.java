@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.1-1.21.8
-package org.vmstudio.visor.mixin.client.model;
+//? if >=1.20.1 <=1.21.8 {
+/*package org.vmstudio.visor.mixin.client.model;
 
 import net.minecraft.client.renderer.entity.layers.CapeLayer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -8,3 +8,4 @@ import org.spongepowered.asm.mixin.Mixin;
 @Mixin(CapeLayer.class)
 public abstract class PlayerCapeModelMixin {
 }
+*///?}

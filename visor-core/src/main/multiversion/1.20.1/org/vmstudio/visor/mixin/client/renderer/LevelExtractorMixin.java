@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.1-26.1.2
-package org.vmstudio.visor.mixin.client.renderer;
+//? if >=1.20.1 <=26.1.2 {
+/*package org.vmstudio.visor.mixin.client.renderer;
 
 import net.minecraft.client.renderer.LevelRenderer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -8,3 +8,4 @@ import org.spongepowered.asm.mixin.Mixin;
 @Mixin(LevelRenderer.class)
 public abstract class LevelExtractorMixin {
 }
+*///?}

@@ -1,9 +1,9 @@
-// #!MC-VERSION:: 1.20.1-1.21.10
-package org.vmstudio.visor.mixin.client.vanillafix.itemmodel;
+//? if >=1.20.1 <=1.21.10 {
+/*package org.vmstudio.visor.mixin.client.vanillafix.itemmodel;
 
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,7 +16,7 @@ public abstract class TextureAtlasSpriteMixin {
     protected abstract float atlasSize();
 
     @Shadow
-    public abstract Identifier atlasLocation();
+    public abstract ResourceLocation atlasLocation();
 
     @Inject(method = "uvShrinkRatio", at = @At("RETURN"), cancellable = true)
     public void visor$fixOutlineTransparency(CallbackInfoReturnable<Float> cir) {
@@ -33,3 +33,4 @@ public abstract class TextureAtlasSpriteMixin {
         }
     }
 }
+*///?}

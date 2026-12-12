@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 26.1.2+
+//? if >=26.1.2 {
 package org.vmstudio.visor.mixin.client.renderer.blockentity;
 
 import org.vmstudio.visor.core.client.render.VRRenderState;
@@ -44,3 +44,4 @@ public class EndPortalRendererMixins {
         }
     }
 }
+//?}

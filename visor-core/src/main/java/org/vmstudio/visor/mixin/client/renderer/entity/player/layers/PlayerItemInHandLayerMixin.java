@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 1.21.3+
+//? if >=1.21.3 {
 package org.vmstudio.visor.mixin.client.renderer.entity.player.layers;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -103,3 +103,4 @@ public class PlayerItemInHandLayerMixin {
         return false;
     }
 }
+//?}

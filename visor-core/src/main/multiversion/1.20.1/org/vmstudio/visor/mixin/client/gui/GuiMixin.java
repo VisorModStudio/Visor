@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.1-1.21.5
-package org.vmstudio.visor.mixin.client.gui;
+//? if >=1.20.1 <=1.21.5 {
+/*package org.vmstudio.visor.mixin.client.gui;
 
 import org.vmstudio.visor.api.client.ClientFeature;
 import org.vmstudio.visor.core.client.ClientContext;
@@ -8,11 +8,11 @@ import org.vmstudio.visor.extensions.client.GuiExtension;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -31,14 +31,14 @@ public abstract class GuiMixin implements GuiExtension {
     @Shadow
     private Minecraft minecraft;
 
-    /* ********************************** *\
+    /^ ********************************** *\
   //--------DISABLE VANILLA OVERLAYS--------\\
-    \* ********************************** */
+    \* ********************************** ^/
     //? if >=1.20.5 {
     @Inject(at = @At("HEAD"), method = "renderItemHotbar", cancellable = true)
     //?} else {
-    /*@Inject(at = @At("HEAD"), method = "renderHotbar", cancellable = true)
-    *///?}
+    /^@Inject(at = @At("HEAD"), method = "renderHotbar", cancellable = true)
+    ^///?}
     public void visor$noVanillaHotbar(CallbackInfo ci) {
         if(VisorState.get().isNotActive()
                 || (McMinecraftClient.screen() == null
@@ -85,7 +85,7 @@ public abstract class GuiMixin implements GuiExtension {
         ci.cancel();
     }
     //?} else {
-    /*@WrapOperation(at = @At(value = "INVOKE",
+    /^@WrapOperation(at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/components/ChatComponent;render(Lnet/minecraft/client/gui/GuiGraphics;III)V"),
             method = "render")
     public void visor$noVanillaGuiChat(ChatComponent instance,
@@ -99,7 +99,7 @@ public abstract class GuiMixin implements GuiExtension {
             original.call(instance, guiGraphics, i, j, k);
         }
     }
-    *///?}
+    ^///?}
 
     @Inject(at = @At("HEAD"), method = "renderVignette", cancellable = true)
     public void visor$noVanillaVignette(CallbackInfo ci) {
@@ -128,13 +128,13 @@ public abstract class GuiMixin implements GuiExtension {
     }
 
     @Inject(method = "renderTextureOverlay", at = @At("HEAD"), cancellable = true)
-    public void visor$noTextureOverlay(GuiGraphicsExtractor guiGraphics, Identifier resourceLocation, float f, CallbackInfo ci) {
+    public void visor$noTextureOverlay(GuiGraphics guiGraphics, ResourceLocation resourceLocation, float f, CallbackInfo ci) {
         if(VisorState.get().isNotActive()) return;
         ci.cancel();
     }
 
     @Inject(method = "renderPortalOverlay", at = @At("HEAD"), cancellable = true)
-    public void visor$noPortalOverlay(GuiGraphicsExtractor guiGraphics, float f, CallbackInfo ci) {
+    public void visor$noPortalOverlay(GuiGraphics guiGraphics, float f, CallbackInfo ci) {
         if(VisorState.get().isNotActive()) return;
         ci.cancel();
     }
@@ -157,8 +157,8 @@ public abstract class GuiMixin implements GuiExtension {
     //? if >=1.20.5 {
     @WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getSleepTimer()I"), method = "renderSleepOverlay")
     //?} else {
-    /*@WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getSleepTimer()I"), method = "render")
-    *///?}
+    /^@WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getSleepTimer()I"), method = "render")
+    ^///?}
     public int visor$suppressSleepFade(LocalPlayer instance, Operation<Integer> original) {
         return VisorState.get().isActive()
                 ? 0
@@ -166,3 +166,4 @@ public abstract class GuiMixin implements GuiExtension {
     }
 
 }
+*///?}

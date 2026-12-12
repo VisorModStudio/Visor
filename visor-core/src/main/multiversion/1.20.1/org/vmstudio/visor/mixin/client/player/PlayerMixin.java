@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.1-1.20.4
-package org.vmstudio.visor.mixin.client.player;
+//? if >=1.20.1 <=1.20.4 {
+/*package org.vmstudio.visor.mixin.client.player;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.EntityType;
@@ -50,3 +50,4 @@ public abstract class PlayerMixin extends LivingEntity {
         );
     }
 }
+*///?}

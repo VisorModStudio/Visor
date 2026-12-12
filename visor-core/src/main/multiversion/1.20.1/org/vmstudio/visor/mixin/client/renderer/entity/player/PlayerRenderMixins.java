@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.1-1.21.8
-package org.vmstudio.visor.mixin.client.renderer.entity.player;
+//? if >=1.20.1 <=1.21.8 {
+/*package org.vmstudio.visor.mixin.client.renderer.entity.player;
 
 import org.vmstudio.visor.api.compatibility.mcversion.McCamera;
 import org.vmstudio.visor.api.compatibility.mcversion.world.player.McAbstractClientPlayer;
@@ -124,8 +124,8 @@ public class PlayerRenderMixins {
             //? if >=1.21 {
             return new Quaternionf().rotationYXZ(yaw + (float) Math.PI, -pitch, 0F);
             //?} else {
-            /*return new Quaternionf().rotationYXZ(yaw, pitch, 0F);
-            *///?}
+            /^return new Quaternionf().rotationYXZ(yaw, pitch, 0F);
+            ^///?}
         }
 
 
@@ -133,3 +133,4 @@ public class PlayerRenderMixins {
 
 
 }
+*///?}

@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 1.21.5+
+//? if >=1.21.5 {
 package org.vmstudio.visor.mixin.client.renderer.blaze3d;
 
 import com.mojang.renderpearl.backend.opengl.GlStateManager;
@@ -44,3 +44,4 @@ public class GlStateManagerMixin {
     }
 
 }
+//?}

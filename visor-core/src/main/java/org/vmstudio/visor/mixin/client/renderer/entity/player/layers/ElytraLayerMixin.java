@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 1.21.10+
+//? if >=1.21.10 {
 package org.vmstudio.visor.mixin.client.renderer.entity.player.layers;
 
 import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
@@ -74,3 +74,4 @@ public abstract class ElytraLayerMixin<S extends HumanoidRenderState, M extends 
         McPoseStack.rotate(instance, Axis.YP.rotation(visor$placement.yaw()));
     }
 }
+//?}

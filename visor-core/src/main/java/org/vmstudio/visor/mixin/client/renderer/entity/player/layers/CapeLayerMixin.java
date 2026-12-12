@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 26.3+
+//? if >=26.3 {
 package org.vmstudio.visor.mixin.client.renderer.entity.player.layers;
 
 import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
@@ -99,3 +99,4 @@ public abstract class CapeLayerMixin extends RenderLayer<AvatarRenderState, Play
         return player == null ? null : VRClientPlayers.getPlayer(player.getUUID());
     }
 }
+//?}

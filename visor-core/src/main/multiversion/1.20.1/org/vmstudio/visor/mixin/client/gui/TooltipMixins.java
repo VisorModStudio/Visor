@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.1-1.20.4
-package org.vmstudio.visor.mixin.client.gui;
+//? if >=1.20.1 <=1.20.4 {
+/*package org.vmstudio.visor.mixin.client.gui;
 
 
 import org.vmstudio.visor.api.client.gui.overlays.framework.VROverlayScreen;
@@ -12,15 +12,15 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 //? if >=1.20.3 {
 import net.minecraft.client.gui.components.Tooltip;
 //?} else {
-/*import net.minecraft.client.gui.components.AbstractWidget;
-*///?}
+/^import net.minecraft.client.gui.components.AbstractWidget;
+^///?}
 
 
 public class TooltipMixins {
 
-    /**
+    /^*
      * Attaches a tooltip to the overlay handling screen
-     */
+     ^/
     //? if >=1.20.3 {
     // 1.20.3 moved the attach point off AbstractWidget onto the tooltip itself.
     @Mixin(Tooltip.class)
@@ -42,7 +42,7 @@ public class TooltipMixins {
         }
     }
     //?} else {
-    /*@Mixin(AbstractWidget.class)
+    /^@Mixin(AbstractWidget.class)
     public static class TooltipScreenMixin {
 
         @WrapOperation(
@@ -60,5 +60,6 @@ public class TooltipMixins {
             return original.call(minecraftInstance);
         }
     }
-    *///?}
+    ^///?}
 }
+*///?}

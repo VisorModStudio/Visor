@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.1-1.21.4
-package org.vmstudio.visor.mixin.client.renderer.blaze3d;
+//? if >=1.20.1 <=1.21.4 {
+/*package org.vmstudio.visor.mixin.client.renderer.blaze3d;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import org.lwjgl.opengl.GL11;
@@ -57,3 +57,4 @@ public class GlStateManagerMixin {
         }
     }
 }
+*///?}

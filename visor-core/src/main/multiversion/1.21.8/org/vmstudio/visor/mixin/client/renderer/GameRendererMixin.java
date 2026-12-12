@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.21.8-1.21.11
-package org.vmstudio.visor.mixin.client.renderer;
+//? if >=1.21.8 <=1.21.11 {
+/*package org.vmstudio.visor.mixin.client.renderer;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -7,7 +7,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.HitResult;
@@ -51,9 +51,9 @@ public abstract class GameRendererMixin {
     private long lastActiveTime;
 
 
-    /* ****************** *\
+    /^ ****************** *\
   //--------AIM PICK--------\\
-    \* ****************** */
+    \* ****************** ^/
 
     @WrapMethod(method = "pick(F)V")
     private void visor$pickWithVRHands(float partialTick, Operation<Void> original) {
@@ -63,7 +63,7 @@ public abstract class GameRendererMixin {
     // 1.20.5 moved the ray trace into pick(Entity,DDF), pick(F)V has no Vec3 locals left;
     // 1.21.11 moved it on into the static LocalPlayer.pick(Entity,DDF), see LocalPlayerMixin
     //? if <1.21.11 {
-    /*@ModifyVariable(at = @At("STORE"), method = "pick(Lnet/minecraft/world/entity/Entity;DDF)Lnet/minecraft/world/phys/HitResult;", ordinal = 0)
+    /^@ModifyVariable(at = @At("STORE"), method = "pick(Lnet/minecraft/world/entity/Entity;DDF)Lnet/minecraft/world/phys/HitResult;", ordinal = 0)
     public Vec3 visor$pickPos(Vec3 original) {
         return VRAimPicker.pickPos(original);
     }
@@ -79,25 +79,25 @@ public abstract class GameRendererMixin {
         HitResult vrHit = VRAimPicker.vrBlockPick();
         return vrHit != null ? vrHit : original.call(entity, range, partialTick, fluid);
     }
-    *///?}
+    ^///?}
 
 
-    /* ************************* *\
+    /^ ************************* *\
   //--------ITEM ACTIVATION--------\\
-    \* ************************* */
+    \* ************************* ^/
     // item activation animation: skipped in the GUI pass, GameEffectVanilla draws it
     // 1.21.6 moved it onto ScreenEffectRenderer, see ScreenEffectRendererMixin
 
-    /* ********************* *\
+    /^ ********************* *\
   //--------VANILLA OFF--------\\
-    \* ********************* */
+    \* ********************* ^/
     // vanilla GameRenderer behaviour turned off or gated in VR passes
 
-    /**
+    /^*
      * If no crosshair rendered,
      * don't render block outline as well
      * @param cir
-     */
+     ^/
     @Inject(at = @At("HEAD"), method = "shouldRenderBlockOutline", cancellable = true)
     public void visor$shouldDrawBlockOutline(CallbackInfoReturnable<Boolean> cir) {
         if (VRRenderState.getPhase().isVRWorld()) {
@@ -164,10 +164,10 @@ public abstract class GameRendererMixin {
         }
     }
 
-    /**
+    /^*
      * Only process this when rendering vanilla
      * or VR camera that is a worldUpdater
-     */
+     ^/
     @WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;pauseGame(Z)V"), method = "render")
     public void visor$pauseOncePerFrame(Minecraft instance, boolean bl, Operation<Void> original) {
         if (VisorState.get().isNotActive() || VRRenderState.getRenderPass() == VRRenderPass.worldUpdater()) {
@@ -175,11 +175,11 @@ public abstract class GameRendererMixin {
         }
     }
 
-    /**
+    /^*
      * Only process this when rendering vanilla
      * or VR camera that is a worldUpdater
-     */
-    @WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Util;getMillis()J"), method = "render")
+     ^/
+    @WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/Util;getMillis()J"), method = "render")
     public long visor$useActiveTimeOncePerFrame(Operation<Long> original) {
         if (VisorState.get().isNotActive() || VRRenderState.getRenderPass() == VRRenderPass.worldUpdater()) {
             return original.call();
@@ -188,3 +188,4 @@ public abstract class GameRendererMixin {
         }
     }
 }
+*///?}

@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.1-1.20.6
-package org.vmstudio.visor.mixin.client.renderer;
+//? if >=1.20.1 <=1.20.6 {
+/*package org.vmstudio.visor.mixin.client.renderer;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -37,9 +37,9 @@ public abstract class GameRendererCameraMixin {
     Minecraft minecraft;
 
 
-    /* ***************** *\
+    /^ ***************** *\
   //--------MIXINS--------\\
-    \* ***************** */
+    \* ***************** ^/
 
     @WrapOperation(method = "<init>", at = @At(value = "NEW", target = "net/minecraft/client/Camera"), require = 1)
     public Camera visor$useVRCamera(Operation<Camera> original) {
@@ -81,7 +81,7 @@ public abstract class GameRendererCameraMixin {
         return frustumMatrix;
     }
     //?} else {
-    /*@Inject(at = @At(value = "NEW", target = "org/joml/Matrix3f", remap = false),
+    /^@Inject(at = @At(value = "NEW", target = "org/joml/Matrix3f", remap = false),
             method = "renderLevel", require = 1)
     public void visor$orientCameraToPass(float partialTicks, long nanos, PoseStack poseStack, CallbackInfo ci) {
         if (VRRenderState.getPhase().isNotVanilla()) {
@@ -91,7 +91,7 @@ public abstract class GameRendererCameraMixin {
             );
         }
     }
-    *///?}
+    ^///?}
 
     @WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;pick(F)V"), method = "renderLevel", require = 1)
     public void visor$pickAndSetupCamera(GameRenderer g, float pPartialTicks, Operation<Void> original) {
@@ -126,3 +126,4 @@ public abstract class GameRendererCameraMixin {
         }
     }
 }
+*///?}

@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.1-1.21.11
-package org.vmstudio.visor.mixin.client.renderer;
+//? if >=1.20.1 <=1.21.11 {
+/*package org.vmstudio.visor.mixin.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import me.phoenixra.atumvr.api.enums.EyeType;
@@ -39,13 +39,13 @@ public abstract class GameRendererProjectionMixin implements GameRendererExtensi
     @Shadow
     private float renderDistance;
     //? if <1.21.6 {
-    /*@Shadow
+    /^@Shadow
     private float zoom;
     @Shadow
     private float zoomX;
     @Shadow
     private float zoomY;
-    *///?}
+    ^///?}
     @Shadow @Final
     private Camera mainCamera;
 
@@ -64,16 +64,16 @@ public abstract class GameRendererProjectionMixin implements GameRendererExtensi
     @Shadow
     protected abstract float getFov(Camera mainCamera2, float partialTicks, boolean b);
     //?} else {
-    /*@Shadow
+    /^@Shadow
     public abstract Matrix4f getProjectionMatrix(double fov);
     @Shadow
     protected abstract double getFov(Camera mainCamera2, float partialTicks, boolean b);
-    *///?}
+    ^///?}
 
 
-    /* ***************** *\
+    /^ ***************** *\
   //--------MIXINS--------\\
-    \* ***************** */
+    \* ***************** ^/
 
     //? if >=1.21.2 {
     @Inject(at = @At("HEAD"), method = "getFov(Lnet/minecraft/client/Camera;FZ)F", cancellable = true)
@@ -88,7 +88,7 @@ public abstract class GameRendererProjectionMixin implements GameRendererExtensi
         visor$applyVrProjection(fov, info);
     }
     //?} else {
-    /*@Inject(at = @At("HEAD"), method = "getFov(Lnet/minecraft/client/Camera;FZ)D", cancellable = true)
+    /^@Inject(at = @At("HEAD"), method = "getFov(Lnet/minecraft/client/Camera;FZ)D", cancellable = true)
     public void visor$fov(Camera camera, float f, boolean bl, CallbackInfoReturnable<Double> info) {
         if (VisorState.get().isActive() && VRRenderState.getSceneType().isMainMenu()) {
             info.setReturnValue(Double.valueOf(this.minecraft.options.fov().get()));
@@ -99,7 +99,7 @@ public abstract class GameRendererProjectionMixin implements GameRendererExtensi
     public void visor$projection(double fov, CallbackInfoReturnable<Matrix4f> info) {
         visor$applyVrProjection(fov, info);
     }
-    *///?}
+    ^///?}
 
     @Unique
     private void visor$applyVrProjection(double d, CallbackInfoReturnable<Matrix4f> info) {
@@ -153,11 +153,11 @@ public abstract class GameRendererProjectionMixin implements GameRendererExtensi
         }
 
         //? if <1.21.6 {
-        /*if (this.zoom != 1.0F) {
+        /^if (this.zoom != 1.0F) {
             posestack.translate(this.zoomX, -this.zoomY, 0.0D);
             posestack.scale(this.zoom, this.zoom, 1.0F);
         }
-        *///?}
+        ^///?}
         McPoseStack.mulPose(posestack,
                 new Matrix4f()
                         .setPerspective(
@@ -175,8 +175,8 @@ public abstract class GameRendererProjectionMixin implements GameRendererExtensi
     //? if >=1.21.5 {
     @Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;isGameLoadFinished()Z", shift = Shift.AFTER), method = "render", require = 1)
     //?} else {
-    /*@Inject(at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;viewport(IIII)V", remap = false, shift = Shift.AFTER), method = "render", require = 1)
-    *///?}
+    /^@Inject(at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;viewport(IIII)V", remap = false, shift = Shift.AFTER), method = "render", require = 1)
+    ^///?}
     public void visor$matrix(CallbackInfo info) {
         if(VisorState.get().isNotActive()) return;
         McProjection.setPerspective(
@@ -189,9 +189,9 @@ public abstract class GameRendererProjectionMixin implements GameRendererExtensi
     }
 
 
-    /* ************************ *\
+    /^ ************************ *\
   //--------PUBLIC METHODS--------\\
-    \* ************************ */
+    \* ************************ ^/
 
     @Override
     @Unique
@@ -224,3 +224,4 @@ public abstract class GameRendererProjectionMixin implements GameRendererExtensi
         return visor$thirdPersonProjection;
     }
 }
+*///?}

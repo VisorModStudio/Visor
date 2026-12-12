@@ -1,14 +1,14 @@
-// #!MC-VERSION:: 1.20.1-1.20.4
-package org.vmstudio.visor.mixin.client.gui;
+//? if >=1.20.1 <=1.20.4 {
+/*package org.vmstudio.visor.mixin.client.gui;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -56,16 +56,16 @@ public abstract class WinScreenMixin extends Screen {
     //? if >=1.20.2 {
     @Inject(at = @At("HEAD"), method = "renderBackground", cancellable = true)
     //?} else {
-    /*@Inject(at = @At("HEAD"), method = "renderBg", cancellable = true)
-    *///?}
+    /^@Inject(at = @At("HEAD"), method = "renderBg", cancellable = true)
+    ^///?}
     private void visor$noCreditsBackground(CallbackInfo ci) {
         if (VisorState.get().isActive()) {
             ci.cancel();
         }
     }
-    @WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lnet/minecraft/resources/Identifier;IIIFFIIII)V"), method = "render")
-    private void visor$noVignette(GuiGraphicsExtractor instance,
-                                  Identifier texture,
+    @WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIFFIIII)V"), method = "render")
+    private void visor$noVignette(GuiGraphics instance,
+                                  ResourceLocation texture,
                                   int x, int y, int blitOffset,
                                   float uOffset, float vOffset,
                                   int uWidth, int vHeight,
@@ -76,3 +76,4 @@ public abstract class WinScreenMixin extends Screen {
         }
     }
 }
+*///?}

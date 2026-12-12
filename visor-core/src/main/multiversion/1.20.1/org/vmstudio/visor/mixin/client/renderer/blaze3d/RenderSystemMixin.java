@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.1-1.21.4
-package org.vmstudio.visor.mixin.client.renderer.blaze3d;
+//? if >=1.20.1 <=1.21.4 {
+/*package org.vmstudio.visor.mixin.client.renderer.blaze3d;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -39,11 +39,12 @@ public class RenderSystemMixin {
         return ShaderTextureHelper.sanitize(textureId);
     }
     //?} else {
-    /*@ModifyVariable(method = "_setShaderTexture(II)V", at = @At("HEAD"),
+    /^@ModifyVariable(method = "_setShaderTexture(II)V", at = @At("HEAD"),
             index = 1, argsOnly = true, remap = false)
     private static int visor$dropDeletedShaderTexture(int textureId) {
         return ShaderTextureHelper.sanitize(textureId);
     }
-    *///?}
+    ^///?}
 
 }
+*///?}

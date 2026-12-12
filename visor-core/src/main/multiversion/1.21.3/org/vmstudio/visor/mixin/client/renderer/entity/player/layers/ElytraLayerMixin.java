@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.21.3-1.21.8
-package org.vmstudio.visor.mixin.client.renderer.entity.player.layers;
+//? if >=1.21.3 <=1.21.8 {
+/*package org.vmstudio.visor.mixin.client.renderer.entity.player.layers;
 
 import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -8,7 +8,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import org.joml.Vector3f;
@@ -74,3 +74,4 @@ public abstract class ElytraLayerMixin<S extends HumanoidRenderState, M extends 
         McPoseStack.rotate(instance, Axis.YP.rotation(visor$placement.yaw()));
     }
 }
+*///?}

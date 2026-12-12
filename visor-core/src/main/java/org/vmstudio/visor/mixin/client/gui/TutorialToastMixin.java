@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 1.21.3+
+//? if >=1.21.3 {
 package org.vmstudio.visor.mixin.client.gui;
 
 import org.vmstudio.visor.core.client.VisorState;
@@ -19,3 +19,4 @@ public abstract class TutorialToastMixin implements Toast {
     }
 
 }
+//?}

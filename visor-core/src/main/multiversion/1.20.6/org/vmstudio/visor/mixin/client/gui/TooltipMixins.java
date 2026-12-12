@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.6-1.21.5
-package org.vmstudio.visor.mixin.client.gui;
+//? if >=1.20.6 <=1.21.5 {
+/*package org.vmstudio.visor.mixin.client.gui;
 
 
 import org.vmstudio.visor.api.client.gui.overlays.framework.VROverlayScreen;
@@ -19,9 +19,9 @@ import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.types.McButton;
 
 public class TooltipMixins {
 
-    /**
+    /^*
      * Attaches a tooltip to the overlay handling screen
-     */
+     ^/
     // 1.20.5 moved the attach point and the positioner choice onto WidgetTooltipHolder.
     @Mixin(WidgetTooltipHolder.class)
     public static class TooltipScreenMixin {
@@ -59,3 +59,4 @@ public class TooltipMixins {
         }
     }
 }
+*///?}

@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.1
-package org.vmstudio.visor.mixin.client.renderer;
+//? if =1.20.1 {
+/*package org.vmstudio.visor.mixin.client.renderer;
 
 import org.vmstudio.visor.compatibility.sodium.SodiumHelper;
 import org.vmstudio.visor.core.client.VisorState;
@@ -33,3 +33,4 @@ public class LevelRendererCullMixin {
         this.needsFrustumUpdate.set(true);
     }
 }
+*///?}

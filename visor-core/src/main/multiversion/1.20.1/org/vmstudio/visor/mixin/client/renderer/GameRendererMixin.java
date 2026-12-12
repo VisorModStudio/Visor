@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.1-1.21.5
-package org.vmstudio.visor.mixin.client.renderer;
+//? if >=1.20.1 <=1.21.5 {
+/*package org.vmstudio.visor.mixin.client.renderer;
 
 import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -8,7 +8,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.HitResult;
@@ -49,20 +49,20 @@ public abstract class GameRendererMixin {
     @Shadow
     private float oldFovModifier;
     //?} else {
-    /*@Shadow
+    /^@Shadow
     private float fov;
     @Shadow
     private float oldFov;
-    *///?}
+    ^///?}
     @Shadow
     private long lastActiveTime;
     @Shadow
     private int itemActivationTicks;
 
 
-    /* ****************** *\
+    /^ ****************** *\
   //--------AIM PICK--------\\
-    \* ****************** */
+    \* ****************** ^/
 
     @WrapMethod(method = "pick(F)V")
     private void visor$pickWithVRHands(float partialTick, Operation<Void> original) {
@@ -88,7 +88,7 @@ public abstract class GameRendererMixin {
         return vrHit != null ? vrHit : original.call(entity, range, partialTick, fluid);
     }
     //?} else {
-    /*@ModifyVariable(at = @At("STORE"), method = "pick(F)V", ordinal = 0)
+    /^@ModifyVariable(at = @At("STORE"), method = "pick(F)V", ordinal = 0)
     public Vec3 visor$pickPos(Vec3 original) {
         return VRAimPicker.pickPos(original);
     }
@@ -97,12 +97,12 @@ public abstract class GameRendererMixin {
     public Vec3 visor$pickDirection(Vec3 original) {
         return VRAimPicker.pickDirection(original);
     }
-    *///?}
+    ^///?}
 
 
-    /* ************************* *\
+    /^ ************************* *\
   //--------ITEM ACTIVATION--------\\
-    \* ************************* */
+    \* ************************* ^/
     // item activation animation: skipped in the GUI pass, GameEffectVanilla draws it
 
     //? if >=1.21 {
@@ -113,13 +113,13 @@ public abstract class GameRendererMixin {
         }
     }
     //?} else {
-    /*@WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemActivationAnimation(IIF)V"), method = "render(FJZ)V")
+    /^@WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemActivationAnimation(IIF)V"), method = "render(FJZ)V")
     private void visor$noItemActivationAnimInGUI(GameRenderer instance, int i, int j, float f, Operation<Void> original) {
         if(VRRenderState.getPhase().isVanilla()) {
             original.call(instance, i, j, f);
         }
     }
-    *///?}
+    ^///?}
 
     @WrapOperation(method = "renderItemActivationAnimation", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;scale(FFF)V"))
     private void visor$skipActivationScale(PoseStack poseStack, float x, float y, float z,
@@ -160,16 +160,16 @@ public abstract class GameRendererMixin {
     }
 
 
-    /* ********************* *\
+    /^ ********************* *\
   //--------VANILLA OFF--------\\
-    \* ********************* */
+    \* ********************* ^/
     // vanilla GameRenderer behaviour turned off or gated in VR passes
 
-    /**
+    /^*
      * If no crosshair rendered,
      * don't render block outline as well
      * @param cir
-     */
+     ^/
     @Inject(at = @At("HEAD"), method = "shouldRenderBlockOutline", cancellable = true)
     public void visor$shouldDrawBlockOutline(CallbackInfoReturnable<Boolean> cir) {
         if (VRRenderState.getPhase().isVRWorld()) {
@@ -201,7 +201,7 @@ public abstract class GameRendererMixin {
         }
     }
     //?} else {
-    /*@Inject(at = @At("HEAD"), method = "tickFov", cancellable = true)
+    /^@Inject(at = @At("HEAD"), method = "tickFov", cancellable = true)
     public void visor$freezeFovInVR(CallbackInfo ci) {
         if(VRRenderState.getPhase().isNotVanilla()) {
             // vanilla tickFov starts from when the view is not modified
@@ -211,7 +211,7 @@ public abstract class GameRendererMixin {
             ci.cancel();
         }
     }
-    *///?}
+    ^///?}
 
     @Inject(at = @At("HEAD"), method = "takeAutoScreenshot", cancellable = true)
     public void visor$skipAutoScreenshotInMenu(Path path, CallbackInfo ci) {
@@ -246,10 +246,10 @@ public abstract class GameRendererMixin {
         return VRRenderState.getPhase().isVanilla() && original.call(instance);
     }
 
-    /**
+    /^*
      * Only process this when rendering vanilla
      * or VR camera that is a worldUpdater
-     */
+     ^/
     @WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;pauseGame(Z)V"), method = "render")
     public void visor$pauseOncePerFrame(Minecraft instance, boolean bl, Operation<Void> original) {
         if (VisorState.get().isNotActive() || VRRenderState.getRenderPass() == VRRenderPass.worldUpdater()) {
@@ -257,11 +257,11 @@ public abstract class GameRendererMixin {
         }
     }
 
-    /**
+    /^*
      * Only process this when rendering vanilla
      * or VR camera that is a worldUpdater
-     */
-    @WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Util;getMillis()J"), method = "render")
+     ^/
+    @WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/Util;getMillis()J"), method = "render")
     public long visor$useActiveTimeOncePerFrame(Operation<Long> original) {
         if (VisorState.get().isNotActive() || VRRenderState.getRenderPass() == VRRenderPass.worldUpdater()) {
             return original.call();
@@ -270,3 +270,4 @@ public abstract class GameRendererMixin {
         }
     }
 }
+*///?}

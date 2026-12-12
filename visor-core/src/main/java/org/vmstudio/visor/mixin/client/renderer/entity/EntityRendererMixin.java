@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 26.2+
+//? if >=26.2 {
 package org.vmstudio.visor.mixin.client.renderer.entity;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -84,3 +84,4 @@ public class EntityRendererMixin {
         return vrCamera;
     }
 }
+//?}

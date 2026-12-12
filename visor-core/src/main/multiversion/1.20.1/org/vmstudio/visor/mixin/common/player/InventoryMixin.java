@@ -1,5 +1,5 @@
-// #!MC-VERSION:: 1.20.1-1.21.4
-package org.vmstudio.visor.mixin.common.player;
+//? if >=1.20.1 <=1.21.4 {
+/*package org.vmstudio.visor.mixin.common.player;
 
 import com.google.common.collect.ImmutableList;
 import net.minecraft.core.NonNullList;
@@ -129,3 +129,4 @@ public abstract class InventoryMixin implements Container, Nameable {
         );
     }
 }
+*///?}
