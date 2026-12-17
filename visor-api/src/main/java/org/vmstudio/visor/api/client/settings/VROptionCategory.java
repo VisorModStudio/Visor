@@ -16,6 +16,7 @@ public enum VROptionCategory {
     RENDERING_MIXED_REALITY("rendering.mixed_reality"),
     VR_BODY("vr_body"),
     VR_BODY_HEIGHT("vr_body.height"),
+    VR_BODY_FBT("vr_body.fbt"),
     MOVEMENT("movement"),
     CONTROLS("controls"),
     IMMERSION("immersion"),

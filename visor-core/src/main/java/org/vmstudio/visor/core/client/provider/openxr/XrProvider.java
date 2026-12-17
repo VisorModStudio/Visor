@@ -34,7 +34,8 @@ public class XrProvider extends XRProvider {
         super.initializeVR();
 
         ClientContext.rawPoseHandler.getTrackersData().setTracking(
-                !getInputHandler().getTrackerProviders().isEmpty()
+                getInputHandler().isBodyTrackersSupported()
+                        || getInputHandler().isBodySkeletonSupported()
         );
         ClientContext.rawPoseHandler.getHandsData().setTracking(
                 getInputHandler().getHandsProvider() != null

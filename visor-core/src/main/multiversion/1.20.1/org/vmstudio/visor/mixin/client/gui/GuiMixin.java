@@ -141,7 +141,7 @@ public abstract class GuiMixin implements GuiExtension {
 
     //? if >=1.21.2 {
     @Inject(method = "renderConfusionOverlay", at = @At("HEAD"), cancellable = true)
-    private void visor$noConfusionOverlayInGUI(GuiGraphicsExtractor guiGraphics, float f, CallbackInfo ci) {
+    private void visor$noConfusionOverlayInGUI(GuiGraphics guiGraphics, float f, CallbackInfo ci) {
         if (VRRenderState.getPhase().isVRGui()) {
             ci.cancel();
         }

@@ -19,7 +19,7 @@ public final class McGui {
     private static final Identifier CROSSHAIR_TEXTURE =
             McIdentifier.create("minecraft", "textures/gui/sprites/hud/crosshair.png");
     //?} else {
-    /*private static final Identifier CROSSHAIR_TEXTURE = Gui.GUI_ICONS_LOCATION;
+    /*private static final ResourceLocation CROSSHAIR_TEXTURE = Gui.GUI_ICONS_LOCATION;
     *///?}
 
     private McGui() {

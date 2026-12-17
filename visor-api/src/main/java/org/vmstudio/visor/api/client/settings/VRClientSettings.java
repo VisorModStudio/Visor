@@ -3,11 +3,13 @@ package org.vmstudio.visor.api.client.settings;
 import lombok.Getter;
 import lombok.Setter;
 import me.phoenixra.atumvr.api.enums.EyeType;
+import me.phoenixra.atumvr.api.input.AtumVRInputHandler;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Quaternionfc;
 import org.joml.Vector3fc;
@@ -176,8 +178,114 @@ public class VRClientSettings {
     protected static String defaultVrBody = "hands_only";
 
     @Getter
-    @VROptionField(key = "fbt", category = VROptionCategory.VR_BODY)
+    @VROptionField(key = "enabled", category = VROptionCategory.VR_BODY_FBT)
     protected static boolean fbtEnabled = false;
+
+    @Getter
+    @VROptionField(key = "mode", category = VROptionCategory.VR_BODY_FBT)
+    protected static FBTMode fbtMode = FBTMode.TRACKER;
+
+    //----FBT Tracker roles
+    @Getter @Setter
+    @VROptionField(key = "tracker_role.waist", category = VROptionCategory.VR_BODY_FBT,
+            excludeForcedChange = true)
+    protected static String fbtTrackerRoleWaist = "auto";
+
+    @Getter @Setter
+    @VROptionField(key = "tracker_role.chest", category = VROptionCategory.VR_BODY_FBT,
+            excludeForcedChange = true)
+    protected static String fbtTrackerRoleChest = "auto";
+
+    @Getter @Setter
+    @VROptionField(key = "tracker_role.left_elbow", category = VROptionCategory.VR_BODY_FBT,
+            excludeForcedChange = true)
+    protected static String fbtTrackerRoleLeftElbow = "auto";
+
+    @Getter @Setter
+    @VROptionField(key = "tracker_role.right_elbow", category = VROptionCategory.VR_BODY_FBT,
+            excludeForcedChange = true)
+    protected static String fbtTrackerRoleRightElbow = "auto";
+
+    @Getter @Setter
+    @VROptionField(key = "tracker_role.left_knee", category = VROptionCategory.VR_BODY_FBT,
+            excludeForcedChange = true)
+    protected static String fbtTrackerRoleLeftKnee = "auto";
+
+    @Getter @Setter
+    @VROptionField(key = "tracker_role.right_knee", category = VROptionCategory.VR_BODY_FBT,
+            excludeForcedChange = true)
+    protected static String fbtTrackerRoleRightKnee = "auto";
+
+    @Getter @Setter
+    @VROptionField(key = "tracker_role.left_ankle", category = VROptionCategory.VR_BODY_FBT,
+            excludeForcedChange = true)
+    protected static String fbtTrackerRoleLeftAnkle = "auto";
+
+    @Getter @Setter
+    @VROptionField(key = "tracker_role.right_ankle", category = VROptionCategory.VR_BODY_FBT,
+            excludeForcedChange = true)
+    protected static String fbtTrackerRoleRightAnkle = "auto";
+
+    @Getter @Setter
+    @VROptionField(key = "tracker_role.left_foot", category = VROptionCategory.VR_BODY_FBT,
+            excludeForcedChange = true)
+    protected static String fbtTrackerRoleLeftFoot = "auto";
+
+    @Getter @Setter
+    @VROptionField(key = "tracker_role.right_foot", category = VROptionCategory.VR_BODY_FBT,
+            excludeForcedChange = true)
+    protected static String fbtTrackerRoleRightFoot = "auto";
+    //----FBT Tracker calibration offsets
+
+    @Getter @Setter
+    @VROptionField(key = "tracker_offset.waist", category = VROptionCategory.VR_BODY_FBT,
+            excludeForcedChange = true)
+    protected static String fbtTrackerOffsetWaist = "";
+
+    @Getter @Setter
+    @VROptionField(key = "tracker_offset.chest", category = VROptionCategory.VR_BODY_FBT,
+            excludeForcedChange = true)
+    protected static String fbtTrackerOffsetChest = "";
+
+    @Getter @Setter
+    @VROptionField(key = "tracker_offset.left_elbow", category = VROptionCategory.VR_BODY_FBT,
+            excludeForcedChange = true)
+    protected static String fbtTrackerOffsetLeftElbow = "";
+
+    @Getter @Setter
+    @VROptionField(key = "tracker_offset.right_elbow", category = VROptionCategory.VR_BODY_FBT,
+            excludeForcedChange = true)
+    protected static String fbtTrackerOffsetRightElbow = "";
+
+    @Getter @Setter
+    @VROptionField(key = "tracker_offset.left_knee", category = VROptionCategory.VR_BODY_FBT,
+            excludeForcedChange = true)
+    protected static String fbtTrackerOffsetLeftKnee = "";
+
+    @Getter @Setter
+    @VROptionField(key = "tracker_offset.right_knee", category = VROptionCategory.VR_BODY_FBT,
+            excludeForcedChange = true)
+    protected static String fbtTrackerOffsetRightKnee = "";
+
+    @Getter @Setter
+    @VROptionField(key = "tracker_offset.left_ankle", category = VROptionCategory.VR_BODY_FBT,
+            excludeForcedChange = true)
+    protected static String fbtTrackerOffsetLeftAnkle = "";
+
+    @Getter @Setter
+    @VROptionField(key = "tracker_offset.right_ankle", category = VROptionCategory.VR_BODY_FBT,
+            excludeForcedChange = true)
+    protected static String fbtTrackerOffsetRightAnkle = "";
+
+    @Getter @Setter
+    @VROptionField(key = "tracker_offset.left_foot", category = VROptionCategory.VR_BODY_FBT,
+            excludeForcedChange = true)
+    protected static String fbtTrackerOffsetLeftFoot = "";
+
+    @Getter @Setter
+    @VROptionField(key = "tracker_offset.right_foot", category = VROptionCategory.VR_BODY_FBT,
+            excludeForcedChange = true)
+    protected static String fbtTrackerOffsetRightFoot = "";
 
     @Getter
     @VROptionField(key = "hand_tracking", category = VROptionCategory.VR_BODY)
@@ -508,8 +616,75 @@ public class VRClientSettings {
 
     public static void setFbtEnabled(boolean flag) {
         VRClientSettings.fbtEnabled = flag;
-        VisorAPI.client().getVrProvider().getInputHandler()
-                .setBodyTrackingEnabled(flag);
+        applyFbtSettings();
+    }
+
+    public static void setFbtMode(FBTMode mode) {
+        VRClientSettings.fbtMode = mode;
+        applyFbtSettings();
+    }
+
+    /**
+     * Resolve the effective FBT mode for the active runtime
+     *
+     * @return the saved mode if it is supported, the other mode if only it is supported,
+     *         null when neither mode is supported
+     */
+    public static @Nullable FBTMode resolveFbtMode() {
+        var inputHandler = inputHandler();
+        if(inputHandler == null){
+            return null;
+        }
+        if(fbtMode == FBTMode.TRACKER){
+            if(inputHandler.isBodyTrackersSupported()){
+                return FBTMode.TRACKER;
+            }
+            return inputHandler.isBodySkeletonSupported() ? FBTMode.SKELETON : null;
+        }
+        if(inputHandler.isBodySkeletonSupported()){
+            return FBTMode.SKELETON;
+        }
+        return inputHandler.isBodyTrackersSupported() ? FBTMode.TRACKER : null;
+    }
+
+    /**
+     * If the given FBT mode is supported by the active runtime
+     */
+    public static boolean isFbtModeSupported(FBTMode mode) {
+        var inputHandler = inputHandler();
+        if(inputHandler == null){
+            return false;
+        }
+        return mode == FBTMode.TRACKER
+                ? inputHandler.isBodyTrackersSupported()
+                : inputHandler.isBodySkeletonSupported();
+    }
+
+    /**
+     * Next FBT mode value, skipping an unsupported mode
+     */
+    public static FBTMode nextFbtMode(FBTMode current) {
+        FBTMode next = current == FBTMode.TRACKER ? FBTMode.SKELETON : FBTMode.TRACKER;
+        return isFbtModeSupported(next) ? next : current;
+    }
+
+    private static void applyFbtSettings() {
+        var inputHandler = inputHandler();
+        if(inputHandler == null){
+            return;
+        }
+        FBTMode mode = resolveFbtMode();
+        inputHandler.setBodyTrackingEnabled(fbtEnabled && mode == FBTMode.TRACKER);
+        inputHandler.setBodySkeletonEnabled(fbtEnabled && mode == FBTMode.SKELETON);
+    }
+
+    private static @Nullable AtumVRInputHandler inputHandler() {
+        var client = VisorAPI.client();
+        if(client == null){
+            return null;
+        }
+        var provider = client.getVrProvider();
+        return provider == null ? null : provider.getInputHandler();
     }
 
     public static void setTreadmillEnabled(boolean flag) {
@@ -521,7 +696,7 @@ public class VRClientSettings {
 
     public static void applySettingsToVR() {
         var inputHandler = VisorAPI.client().getVrProvider().getInputHandler();
-        inputHandler.setBodyTrackingEnabled(fbtEnabled);
+        applyFbtSettings();
         inputHandler.setHandTrackingEnabled(handTrackingEnabled);
         inputHandler.setTreadmillEnabled(treadmillEnabled);
         inputHandler.setBodyHapticsEnabled(bodyHapticsEnabled);
