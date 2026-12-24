@@ -7,8 +7,8 @@
 
   "visor.options.main": "Paramètres RV",
   "visor.options.main.button": "Paramètres RV...",
-  "visor.options.main.overlay_settings": "Configurer Les Overlays (RV)",
-  "visor.options.main.addons": "Configurer les extensions",
+  "visor.options.main.overlay_settings": "Paramètres des superpositions (RV)",
+  "visor.options.main.addons": "Extensions",
   "visor.options.main.join_community": "Rejoignez notre communauté",
 
   "_comment.presets": "----Paramètres préréglés----",

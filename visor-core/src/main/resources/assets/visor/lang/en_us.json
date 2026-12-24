@@ -7,8 +7,8 @@
 
   "visor.options.main": "VR Settings",
   "visor.options.main.button": "VR Settings...",
-  "visor.options.main.overlay_settings": "Setup Overlays (VR)",
-  "visor.options.main.addons": "Setup Addons",
+  "visor.options.main.overlay_settings": "Overlay Settings (VR)",
+  "visor.options.main.addons": "Addons",
   "visor.options.main.join_community": "Join our Community",
 
   "_comment.presets": "----Presets Settings----",

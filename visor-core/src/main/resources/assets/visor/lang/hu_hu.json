@@ -7,8 +7,8 @@
 
   "visor.options.main": "VR beállítások",
   "visor.options.main.button": "VR beállítások...",
-  "visor.options.main.overlay_settings": "Overlayek beállítása (VR)",
-  "visor.options.main.addons": "Kiegészítők beállítása",
+  "visor.options.main.overlay_settings": "Overlay beállítások (VR)",
+  "visor.options.main.addons": "Kiegészítők",
   "visor.options.main.join_community": "Csatlakozz a közösségünkhöz",
 
   "_comment.presets": "----Előbeállítások----",

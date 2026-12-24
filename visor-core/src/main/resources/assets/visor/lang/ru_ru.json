@@ -7,8 +7,8 @@
 
   "visor.options.main": "Настройки VR",
   "visor.options.main.button": "Настройки VR...",
-  "visor.options.main.overlay_settings": "Настройка оверлеев (VR)",
-  "visor.options.main.addons": "Настройка аддонов",
+  "visor.options.main.overlay_settings": "Настройки оверлеев (VR)",
+  "visor.options.main.addons": "Аддоны",
   "visor.options.main.join_community": "Наше сообщество",
 
   "_comment.presets": "----Настройки пресетов----",

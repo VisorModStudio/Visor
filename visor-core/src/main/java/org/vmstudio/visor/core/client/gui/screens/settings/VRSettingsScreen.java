@@ -310,7 +310,7 @@ public class VRSettingsScreen extends McScreen {
         );
         buttonJoinCommunity = new ButtonImaged(
                 new WidgetInfoButtonImaged()
-                        .pos(scaleHelper.scaledX(202), scaleHelper.scaledY(55))
+                        .pos(scaleHelper.scaledX(202), scaleHelper.scaledY(59))
                         .size(scaleHelper.scaledSize(50), scaleHelper.scaledSize(12))
                         .setTexture(OptionTextures.BLACK_TEXTURE)
                         .setDynamicTextScale(true)
