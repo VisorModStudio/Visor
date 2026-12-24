@@ -92,7 +92,11 @@ public abstract class ItemInHandLayerMixin extends RenderLayer {
         if (ClientContext.handRenderer == null) return;
         if (!(entity instanceof AbstractClientPlayer player)) return;
 
-        HandType hand = (arm == player.getMainArm()) ? HandType.MAIN : HandType.OFFHAND;
+        VRClientPlayer vrPlayer = VRClientPlayers.getPlayer(player.getUUID());
+        // Items were placed on arms by VR handedness, so label the arm the same way
+        HandType hand = vrPlayer != null
+                ? HandType.fromMcArm(arm, vrPlayer.isLeftHanded())
+                : (arm == player.getMainArm()) ? HandType.MAIN : HandType.OFFHAND;
         InteractionHand mcHand = hand == HandType.MAIN
                 ? InteractionHand.MAIN_HAND
                 : InteractionHand.OFF_HAND;
@@ -101,7 +105,6 @@ public abstract class ItemInHandLayerMixin extends RenderLayer {
 
         //@TODO rework this since the change is globally applied and might be a problem for addons to work with
         if (!VRRenderState.isSelfModelRender(entity)) {
-            VRClientPlayer vrPlayer = VRClientPlayers.getPlayer(player.getUUID());
             if (vrPlayer != null) {
                 VRPose handPose = vrPlayer.getPoseData(PlayerPoseType.RENDER)
                         .getBody().getHand(hand).getPose();
