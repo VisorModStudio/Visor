@@ -6,6 +6,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import org.vmstudio.visor.api.compatibility.mcversion.framework.Adapter;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiInput;
+import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.McGuiEventListener;
+//? if >=1.21.9 {
+import net.minecraft.client.input.MouseButtonEvent;
+//?}
 
 /**
  * Cross-version adapter for [ObjectSelectionList]
@@ -13,6 +18,64 @@ import org.vmstudio.visor.api.compatibility.mcversion.framework.Adapter;
 @Adapter
 @Environment(EnvType.CLIENT)
 public abstract class McObjectSelectionList<E extends ObjectSelectionList.Entry<E>> extends ObjectSelectionList<E> {
+
+
+    @Environment(EnvType.CLIENT)
+    public abstract static class Entry<E extends Entry<E>> extends ObjectSelectionList.Entry<E>
+            implements McGuiEventListener {
+
+        // ------- CROSS-VERSION HOOKS -------
+
+        protected abstract void mcRenderRow(GuiGraphicsExtractor guiGraphics,
+                                            int top, int left, int rowWidth,
+                                            int mouseX, int mouseY, boolean hovering, float partialTick);
+
+        @Override
+        public boolean mcMouseClicked(double mouseX, double mouseY, int button, int modifiers, boolean doubleClick) {
+            //? if >=1.21.9 {
+            return super.mouseClicked(McGuiInput.mouseButtonEvent(mouseX, mouseY, button, modifiers), doubleClick);
+            //?} else {
+            /*return super.mouseClicked(mouseX, mouseY, button);
+            *///?}
+        }
+
+
+        // ------- MC-VERSION SPECIFIC IMPLEMENTATION -------
+
+        //? if >=26.1 {
+        @Override
+        public final void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY,
+                                         boolean hovering, float partialTick) {
+            mcRenderRow(guiGraphics, getY(), getX(), getWidth(), mouseX, mouseY, hovering, partialTick);
+        }
+        //?} elif >=1.21.9 {
+        /*@Override
+        public final void renderContent(GuiGraphics guiGraphics, int mouseX, int mouseY,
+                                        boolean hovering, float partialTick) {
+            mcRenderRow(guiGraphics, getY(), getX(), getWidth(), mouseX, mouseY, hovering, partialTick);
+        }
+        *///?} else {
+        /*@Override
+        public final void render(GuiGraphics guiGraphics, int index,
+                                 int top, int left, int rowWidth, int rowHeight,
+                                 int mouseX, int mouseY, boolean hovering, float partialTick) {
+            mcRenderRow(guiGraphics, top, left, rowWidth, mouseX, mouseY, hovering, partialTick);
+        }
+        *///?}
+
+        //? if >=1.21.9 {
+        @Override
+        public final boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+            return mcMouseClicked(event.x(), event.y(), event.button(), event.modifiers(), doubleClick);
+        }
+        //?} else {
+        /*@Override
+        public final boolean mouseClicked(double mouseX, double mouseY, int button) {
+            return McGuiInput.trackDoubleClick(this, button, doubleClick ->
+                    mcMouseClicked(mouseX, mouseY, button, McGuiInput.currentModifiers(), doubleClick));
+        }
+        *///?}
+    }
 
     protected McObjectSelectionList(Minecraft minecraft,
                                     int width, int height,
