@@ -1,9 +1,9 @@
 package org.vmstudio.visor.core.client.gui.screens.settings.categories;
 
+import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.vmstudio.visor.core.client.gui.screens.settings.VROptionsSet;
 import org.vmstudio.visor.core.client.gui.screens.settings.VRSettingsScreen;
 import org.vmstudio.visor.core.client.gui.screens.settings.categories.controls.VRSettingsActionSets;
-import org.vmstudio.visor.core.client.gui.screens.settings.categories.controls.VRSettingsKeyboardLayouts;
 import org.vmstudio.visor.core.client.settings.VROptionWidgetType;
 import org.vmstudio.visor.core.client.gui.screens.settings.OptionWidgetEntry;
 import org.vmstudio.visor.core.client.gui.screens.settings.OptionWidgetPosition;
@@ -28,10 +28,12 @@ public class VRSettingsControls extends VROptionsSet {
         return new OptionWidgetEntry[]{
                 new OptionWidgetEntry(
                         this,
-                        VROptionWidgetType.LEFT_HANDED,
+                        this::switchHandedness,
                         OptionWidgetPosition.LEFT,
                         0,
-                        null
+                        VRClientSettings.isLeftHanded()
+                                ? "visor.options.controls.left_handed"
+                                : "visor.options.controls.right_handed"
                 ),
                 new OptionWidgetEntry(
                         this,
@@ -43,6 +45,17 @@ public class VRSettingsControls extends VROptionsSet {
 
         };
 
+    }
+
+    private void switchHandedness() {
+        VRClientSettings.setLeftHanded(!VRClientSettings.isLeftHanded());
+        reinit();
+    }
+
+    //Nothing to load, so, button should be disabled
+    @Override
+    protected boolean canLoadDefaults() {
+        return false;
     }
 
 }

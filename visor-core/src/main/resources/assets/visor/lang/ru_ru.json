@@ -149,9 +149,8 @@
 
   "_comment.controls": "----Настройки управления----",
   "visor.options.controls.button": "Управление",
-  "visor.options.controls.left_handed": "Левша",
-  "visor.options.controls.right_handed": "Правша",
-  "visor.options.controls.left_handed.tooltip": "Сделать левую руку основной",
+  "visor.options.controls.left_handed": "[Левша]",
+  "visor.options.controls.right_handed": "[Правша]",
   "visor.options.controls.action_sets": "Выбор набора действий",
   "visor.options.controls.action_sets.button": "Назначение кнопок...",
   "visor.options.controls.keyboard_layouts.button": "Клавиатура...",

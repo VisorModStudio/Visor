@@ -2,7 +2,6 @@ package org.vmstudio.visor.api.client.gui.overlays.framework;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import lombok.Getter;
-import lombok.Setter;
 import me.phoenixra.atumconfig.api.config.ConfigFile;
 import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.client.gui.overlays.*;
@@ -291,24 +290,7 @@ public abstract class VROverlayFrameBuffer implements VROverlay {
 
         OverlayOptionsPose poseOptions = getOption(OverlayOptionsPose.ID, OverlayOptionsPose.class);
         if (poseOptions != null) {
-            VRPlayerPoseClient renderPose = VisorAPI.client().getVRLocalPlayer().getPoseData(PlayerPoseType.RENDER);
-
-            PoseAnchor posAnchor = poseOptions.getPositionAnchor();
-            VRPose posAnchorPose = posAnchor.getSupplier().apply(renderPose);
-            Vector3f offsetPos = posAnchorPose.inverseTransformDirection(
-                    getPose().getPosition().sub(posAnchorPose.getPosition(), new Vector3f())
-            ).div(renderPose.getWorldScale());
-
-            poseOptions.setPositionOffset(offsetPos);
-
-            if (!poseOptions.isAimedRotation()) {
-                PoseAnchor rotAnchor = poseOptions.getRotationAnchor();
-                VRPose rotAnchorPose = rotAnchor.getSupplier().apply(renderPose);
-                Matrix4f rotOffsetMatrix = rotAnchorPose.getRotation().invert(new Matrix4f())
-                        .mul(getPose().getRotation(), new Matrix4f());
-                poseOptions.setRotationOffset(rotOffsetMatrix);
-            }
-
+            VROverlayHelper.capturePoseToOptions(pose, poseOptions);
             poseOptions.save();
         }
 

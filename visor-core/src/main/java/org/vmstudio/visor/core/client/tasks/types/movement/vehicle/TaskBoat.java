@@ -3,6 +3,7 @@ package org.vmstudio.visor.core.client.tasks.types.movement.vehicle;
 
 import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
 import lombok.Getter;
+import me.phoenixra.atumvr.api.enums.ControllerType;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.vmstudio.visor.api.client.tasks.RegisterVisorTask;
 import org.vmstudio.visor.api.client.tasks.TaskType;
@@ -44,8 +45,9 @@ public class TaskBoat extends VisorTask {
     @Override
     public void onRun(LocalPlayer player) {
 
-        final double handRightSpeed = rowingSpeed(player, HandType.MAIN);
-        final double handLeftSpeed = rowingSpeed(player, HandType.OFFHAND);
+        final boolean leftHanded = ClientContext.localPlayer.isLeftHanded();
+        final double handRightSpeed = rowingSpeed(player, HandType.fromController(ControllerType.RIGHT, leftHanded));
+        final double handLeftSpeed = rowingSpeed(player, HandType.fromController(ControllerType.LEFT, leftHanded));
 
         // Calculate oar speeds by subtracting an offset.
         this.oarRight = (float) Math.max(handRightSpeed - SPEED_OFFSET, 0.0);

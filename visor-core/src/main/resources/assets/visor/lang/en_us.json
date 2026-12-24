@@ -166,9 +166,8 @@
 
   "_comment.controls": "----Controls Settings----",
   "visor.options.controls.button": "Controls",
-  "visor.options.controls.left_handed": "Left Handed",
-  "visor.options.controls.right_handed": "Right Handed",
-  "visor.options.controls.left_handed.tooltip": "If left hand should be dominant",
+  "visor.options.controls.left_handed": "[Left Handed]",
+  "visor.options.controls.right_handed": "[Right Handed]",
   "visor.options.controls.action_sets": "Select action set",
   "visor.options.controls.action_sets.button": "Action Bindings...",
   "visor.options.controls.keyboard_layouts.button": "Keyboard Layouts...",

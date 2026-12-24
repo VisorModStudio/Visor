@@ -130,6 +130,26 @@ public class GuiTexture {
     }
 
     /**
+     * Same as {@link #blit}, but flipped horizontally
+     */
+    public void blitFlipped(@NotNull GuiGraphicsExtractor gui,
+                            int xPos, int yPos,
+                            int targetWidth, int targetHeight) {
+        boolean tile = drawMode == DrawMode.TILE;
+        int regionWidth = tile ? targetWidth : width;
+        int regionHeight = tile ? targetHeight : height;
+        McGuiGraphics.blit(
+                gui,
+                resourceLocation,
+                xPos, yPos,
+                targetWidth, targetHeight,
+                x + regionWidth, y,
+                -regionWidth, regionHeight,
+                textureWidth, textureHeight
+        );
+    }
+
+    /**
      * Returns {@link DrawMode#STRETCH} texture,
      * drawing whole image
      * @param location the resource location

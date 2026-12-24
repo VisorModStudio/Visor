@@ -4,6 +4,7 @@ import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
@@ -31,7 +32,7 @@ public class LinkedControllerItemPose extends VRHandItemPose {
         VRClientPlayer vrPlayer = VisorAPI.client().getVRPlayer(player.getUUID());
         if (vrPlayer == null) return;
 
-        int handDir = hand == HandType.MAIN ? 1 : -1;
+        int handDir = hand.asHumanoidArm(vrPlayer.isLeftHanded()) == HumanoidArm.RIGHT ? 1 : -1;
 
         float scale = 1.0f;
         float translateX = handDir * -0.1325f;

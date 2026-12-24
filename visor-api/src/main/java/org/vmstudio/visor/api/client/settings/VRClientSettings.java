@@ -5,6 +5,7 @@ import lombok.Setter;
 import me.phoenixra.atumvr.api.enums.EyeType;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
@@ -13,6 +14,7 @@ import org.joml.Vector3fc;
 import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.client.VRPlayMode;
 import org.vmstudio.visor.api.client.settings.enums.*;
+import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.player.VRPlayer;
 import org.vmstudio.visor.api.server.SupportedHeightMode;
 import org.vmstudio.visor.api.server.SupportedMovement;
@@ -24,12 +26,6 @@ public class VRClientSettings {
     @Getter @Setter
     @VROptionField(excludeForcedChange = true)
     protected static VRPlayMode vrPlayMode = VRPlayMode.ENABLED;
-
-    @Getter
-    @VROptionField(key = "left_handed",
-            category = VROptionCategory.CONTROLS,
-            excludeForcedChange = true)
-    protected static boolean leftHanded = false;
 
 
     //----Keyboard
@@ -395,6 +391,15 @@ public class VRClientSettings {
     //----OTHER
     public static final float MIN_HEIGHT = VRPlayer.DEFAULT_FULL_HEIGHT / 4;
 
+
+    public static boolean isLeftHanded() {
+        return Minecraft.getInstance().options.mainHand().get() == HumanoidArm.LEFT;
+    }
+    public static void setLeftHanded(boolean leftHanded) {
+        var mc = Minecraft.getInstance();
+        mc.options.mainHand().set(HandType.MAIN.asHumanoidArm(leftHanded));
+        mc.options.save();
+    }
 
     public static MovementMode getMoveMode(Player player) {
         var out = movementMode;

@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 *///?}
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.*;
 //? if >=26.3 {
 import net.minecraft.tags.ItemTags;
@@ -78,10 +79,11 @@ public class VRItemPoseDefault extends VRHandItemPose {
                           float equipProgress,
                           float partialTicks) {
         InteractionHand mcHand = hand == HandType.MAIN ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
-        int handDir = hand == HandType.MAIN ? 1 : -1;
 
         var vrPlayer = VRClientPlayers.getPlayer(player);
         if(vrPlayer == null) return;
+
+        int handDir = hand.asHumanoidArm(vrPlayer.isLeftHanded()) == HumanoidArm.RIGHT ? 1 : -1;
 
         PoseParams params = computeParams(item, player,vrPlayer, mcHand, handDir, equipProgress, partialTicks);
 

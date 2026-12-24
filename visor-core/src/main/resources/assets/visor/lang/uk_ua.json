@@ -149,9 +149,8 @@
 
   "_comment.controls": "----Налаштування керування----",
   "visor.options.controls.button": "Керування",
-  "visor.options.controls.left_handed": "Шульга",
-  "visor.options.controls.right_handed": "Правша",
-  "visor.options.controls.left_handed.tooltip": "Зробити ліву руку основною",
+  "visor.options.controls.left_handed": "[Шульга]",
+  "visor.options.controls.right_handed": "[Правша]",
   "visor.options.controls.action_sets": "Вибір набору дій",
   "visor.options.controls.action_sets.button": "Призначення кнопок...",
   "visor.options.controls.keyboard_layouts.button": "Клавіатура...",

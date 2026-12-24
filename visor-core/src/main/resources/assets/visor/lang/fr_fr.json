@@ -129,9 +129,8 @@
 
   "_comment.controls": "----Paramètres des commandes----",
   "visor.options.controls.button": "Commandes",
-  "visor.options.controls.left_handed": "Gaucher",
-  "visor.options.controls.right_handed": "Droitier",
-  "visor.options.controls.left_handed.tooltip": "Si la main gauche doit être dominante",
+  "visor.options.controls.left_handed": "[Gaucher]",
+  "visor.options.controls.right_handed": "[Droitier]",
   "visor.options.controls.action_sets": "Sélectionner un ensemble d'actions",
   "visor.options.controls.action_sets.button": "Touche assignée au action...",
   "visor.options.controls.keyboard_layouts.button": "Dispositions du clavier...",

@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import org.vmstudio.visor.api.client.player.VRClientPlayer;
+import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.core.client.player.VRClientPlayers;
 
 //? if >=1.21.9 {
@@ -88,8 +89,8 @@ public class VRPlayerRenderState extends AvatarRenderState {
 
     private static boolean swapsHands(AbstractClientPlayer player) {
         VRClientPlayer vrPlayer = VRClientPlayers.getPlayer(player.getUUID());
-        HumanoidArm mainArm = vrPlayer != null && vrPlayer.isLeftHanded() ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
-        return mainArm != player.getMainArm();
+        return vrPlayer != null
+                && HandType.MAIN.asHumanoidArm(vrPlayer.isLeftHanded()) != player.getMainArm();
     }
 }
 //?} elif >=1.21.2 {

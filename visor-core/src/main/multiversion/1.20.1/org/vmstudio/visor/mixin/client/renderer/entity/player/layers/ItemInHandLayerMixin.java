@@ -49,8 +49,10 @@ public abstract class ItemInHandLayerMixin extends RenderLayer {
             return vanillaArm;
         }
         var vrPlayer = VRClientPlayers.getPlayer(entity.getUUID());
-        boolean leftHanded = vrPlayer != null && vrPlayer.isLeftHanded();
-        return leftHanded ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
+        if (vrPlayer == null) {
+            return vanillaArm;
+        }
+        return HandType.MAIN.asHumanoidArm(vrPlayer.isLeftHanded());
     }
 
     @Inject(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/ArmedModel;translateToHand(Lnet/minecraft/world/entity/HumanoidArm;Lcom/mojang/blaze3d/vertex/PoseStack;)V", shift = At.Shift.AFTER))

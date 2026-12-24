@@ -4,11 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;
 import org.joml.Matrix4f;
-import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
-import org.vmstudio.visor.api.client.player.pose.VRPlayerPoseClient;
-import org.vmstudio.visor.api.common.player.VRPose;
-import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
 import org.vmstudio.visor.api.client.player.pose.PoseAnchor;
 import org.vmstudio.visor.api.client.gui.overlays.VROverlay;
 import org.vmstudio.visor.api.client.gui.overlays.VROverlayHelper;
@@ -18,7 +14,6 @@ import org.vmstudio.visor.api.client.gui.overlays.framework.VROverlayScreen;
 import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.addon.component.ComponentPriority;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
 import org.vmstudio.visor.api.compatibility.mcversion.gui.McScreen;
 import org.vmstudio.visor.core.client.ClientContext;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -237,25 +232,7 @@ public class VROverlayDemo extends VROverlayScreen {
         if(!isEnabled()) return;
         emulatingPose = true;
 
-        VRPlayerPoseClient renderPose = ClientContext.localPlayer
-                .getPoseData(PlayerPoseType.RENDER);
-
-        PoseAnchor posAnchor = targetPoseOptions.getPositionAnchor();
-
-        VRPose posAnchorPose = posAnchor.getSupplier()
-                .apply(renderPose);
-        var anchorPosition = posAnchorPose.getPosition();
-
-        Vector3f offsetPos = posAnchorPose
-                .inverseTransformDirection(
-                        getPose().getPosition().sub(anchorPosition, new Vector3f())
-                ).div(
-                        renderPose.getWorldScale()
-                );
-
-        targetPoseOptions.setPositionOffset(
-                offsetPos
-        );
+        VROverlayHelper.capturePoseToOptions(this.getPose(), targetPoseOptions);
 
         if(targetPoseOptions.isAimedRotation()){
             //applying any other rotation for aimed is awkward
@@ -263,21 +240,7 @@ public class VROverlayDemo extends VROverlayScreen {
             targetPoseOptions.setRotationOffset(
                     0,0,0
             );
-
-            targetPoseOptions.update(true);
-            return;
         }
-
-        PoseAnchor rotationAnchor = targetPoseOptions.getRotationAnchor();
-
-        VRPose rotationAnchorPose = rotationAnchor.getSupplier()
-                .apply(renderPose);
-        Matrix4fc anchorRotation = rotationAnchorPose.getRotation();
-
-        Matrix4f rotationOffsetMatrix = anchorRotation.invert(new Matrix4f())
-                .mul(getPose().getRotation(), new Matrix4f());
-
-        targetPoseOptions.setRotationOffset(rotationOffsetMatrix);
 
         targetPoseOptions.update(true);
     }

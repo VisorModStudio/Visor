@@ -30,11 +30,6 @@ public enum VROptionWidgetType {
             (it) -> null
     ),
 
-    LEFT_HANDED(
-            VROptionCategory.CONTROLS,
-            "left_handed",
-            (it) -> null
-    ),
     THIRD_PERSON_FOV(
             VROptionCategory.RENDERING_THIRD_PERSON,
             "fov",

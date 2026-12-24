@@ -30,6 +30,7 @@ public class VROverlayMovementState extends VROverlayScreen {
     );
     protected static final int TEX_WIDTH = 162;
     protected static final int TEX_HEIGHT = 212;
+    private static final int ICON_SIZE = 256;
 
     protected static final GuiTexture RUN_STATE = new GuiTexture(
             RESOURCE,
@@ -125,14 +126,17 @@ public class VROverlayMovementState extends VROverlayScreen {
             stateTexture = CLIMB_STATE;
         }
 
-        if (stateTexture != null) {
-            stateTexture.blit(
-                    guiGraphics,
-                    0,0,
-                    256,256
-            );
-        }
+        if (stateTexture == null) return;
 
+        boolean mirrored = VROverlayHelper.isLeftHandMirrored(
+                optionsPose.getPositionAnchor(),
+                optionsPose.getRotationAnchor()
+        );
+        if (mirrored) {
+            stateTexture.blitFlipped(guiGraphics, width - ICON_SIZE, 0, ICON_SIZE, ICON_SIZE);
+        } else {
+            stateTexture.blit(guiGraphics, 0, 0, ICON_SIZE, ICON_SIZE);
+        }
     }
 
     @Override

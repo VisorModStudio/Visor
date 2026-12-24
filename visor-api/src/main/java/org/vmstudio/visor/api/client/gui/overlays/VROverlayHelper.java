@@ -7,9 +7,11 @@ import org.vmstudio.visor.api.client.gui.overlays.options.types.OverlayOptionsPo
 import org.vmstudio.visor.api.client.player.pose.PoseAnchor;
 import org.vmstudio.visor.api.client.player.pose.VRPlayerPoseClient;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
+import org.vmstudio.visor.api.common.player.VRPose;
 import org.vmstudio.visor.api.common.utils.VRMathUtils;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
@@ -35,6 +37,10 @@ public class VROverlayHelper {
                                  @NotNull Vector3fc positionOffset,
                                  @NotNull Quaternionfc rotationOffset
     ) {
+        if(isLeftHandMirrored(positionAnchor, rotationAnchor)){
+            positionOffset = leftHandMirror(positionOffset);
+            rotationOffset = leftHandMirror(rotationOffset);
+        }
 
         VRPlayerPoseClient renderPose = VisorAPI.client().getVRLocalPlayer()
                 .getPoseData(PlayerPoseType.RENDER);
@@ -62,6 +68,62 @@ public class VROverlayHelper {
                 overlayScale
         );
     }
+
+    /**
+     * Captures pose of origin as an offset for a specified target
+     *
+     * In practice, it applies a pose same as of origin but keeping anchors unchanged.
+     *
+     * @param origin The overlay to take the pose of
+     * @param target The pose options to change
+     */
+    public static void capturePoseToOptions(@NotNull VROverlayPose origin,
+                                            @NotNull OverlayOptionsPose target) {
+        VRPlayerPoseClient renderPose = VisorAPI.client().getVRLocalPlayer()
+                .getPoseData(PlayerPoseType.RENDER);
+        boolean mirrored = isLeftHandMirrored(target.getPositionAnchor(), target.getRotationAnchor());
+
+        VRPose positionAnchor = target.getPositionAnchor().getAnchor(renderPose);
+        Vector3f positionOffset = positionAnchor.inverseTransformDirection(
+                origin.getPosition().sub(positionAnchor.getPosition(), new Vector3f())
+        ).div(renderPose.getWorldScale());
+        target.setPositionOffset(mirrored ? leftHandMirror(positionOffset) : positionOffset);
+
+        if(target.isAimedRotation()) return;
+
+        VRPose rotationAnchor = target.getRotationAnchor().getAnchor(renderPose);
+        Quaternionf rotationOffset = rotationAnchor.getRotation().invert(new Matrix4f())
+                .mul(origin.getRotation())
+                .getNormalizedRotation(new Quaternionf());
+        target.setRotationOffset(mirrored ? leftHandMirror(rotationOffset) : rotationOffset);
+    }
+
+    /**
+     * If pose of these anchors get mirrored for left-handed mode
+     *
+     *
+     * @param positionAnchor The position anchor
+     * @param rotationAnchor The rotation anchor
+     * @return true/false
+     */
+    public static boolean isLeftHandMirrored(@NotNull PoseAnchor positionAnchor,
+                                             @NotNull PoseAnchor rotationAnchor) {
+        return VisorAPI.client().getVRLocalPlayer().isLeftHanded()
+                && (isHand(positionAnchor) || isHand(rotationAnchor));
+    }
+
+    private static boolean isHand(PoseAnchor anchor) {
+        return anchor == PoseAnchor.MAIN_HAND || anchor == PoseAnchor.OFFHAND;
+    }
+
+    static Vector3f leftHandMirror(Vector3fc offset) {
+        return new Vector3f(-offset.x(), offset.y(), offset.z());
+    }
+
+    static Quaternionf leftHandMirror(Quaternionfc rotation) {
+        return new Quaternionf(rotation.x(), -rotation.y(), -rotation.z(), rotation.w());
+    }
+
     /**
      * Convenient if you want to use room relative pose
      * instead of render pose that uses world coordinates
@@ -102,6 +164,9 @@ public class VROverlayHelper {
      * the overlay is aimed at rotation anchor.
      * Otherwise, applies same rotation as anchor<p/>
      *
+     * <p>Offsets are meant for a right-handed player.
+     * A left-handed one gets their mirror image, if any of the anchors is a hand</p>
+     *
      * @param overlay        The overlay
      * @param positionAnchor   The position anchor
      * @param rotationAnchor   The rotation anchor
@@ -118,6 +183,10 @@ public class VROverlayHelper {
                                  @NotNull Vector3fc positionOffset,
                                  @NotNull Vector3fc rotationOffset
     ) {
+        if(isLeftHandMirrored(positionAnchor, rotationAnchor)){
+            positionOffset = leftHandMirror(positionOffset);
+            rotationOffset = new Vector3f(rotationOffset.x(), -rotationOffset.y(), -rotationOffset.z());
+        }
 
         VRPlayerPoseClient renderPose = VisorAPI.client().getVRLocalPlayer()
                 .getPoseData(PlayerPoseType.RENDER);

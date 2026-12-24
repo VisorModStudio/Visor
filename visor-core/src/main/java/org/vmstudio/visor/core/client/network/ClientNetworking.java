@@ -242,6 +242,7 @@ public class ClientNetworking {
         worldScaleLastSent = 1.0F;
         offhandSlotLastSent = -1;
         vrBodyLastSent = null;
+        leftHandedLastSent = false;
         activeHandLastSent = HandType.MAIN;
         rotationYLastSent = 0;
         overlayFocusedLastSent = false;

@@ -151,9 +151,8 @@
 
   "_comment.controls": "----Irányítás beállításai----",
   "visor.options.controls.button": "Irányítás",
-  "visor.options.controls.left_handed": "Balkezes",
-  "visor.options.controls.right_handed": "Jobbkezes",
-  "visor.options.controls.left_handed.tooltip": "Legyen-e a bal kéz a domináns",
+  "visor.options.controls.left_handed": "[Balkezes]",
+  "visor.options.controls.right_handed": "[Jobbkezes]",
   "visor.options.controls.action_sets": "Műveletkészlet kiválasztása",
   "visor.options.controls.action_sets.button": "Gombkiosztások...",
   "visor.options.controls.keyboard_layouts.button": "Billentyűzetkiosztások...",
