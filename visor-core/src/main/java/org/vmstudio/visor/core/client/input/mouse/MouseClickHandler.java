@@ -255,19 +255,15 @@ public class MouseClickHandler {
 
     private void processGame(@NotNull HandType handType) {
         // switch active hand if only one hand is pressed
-        var localPlayer = ClientContext.localPlayer;
-        if (localPlayer.getActiveHand() != handType) {
-            if ((mainHandPressed && !offhandPressed)
-                    || (!mainHandPressed && offhandPressed)) {
-                boolean forced = (forcedMain && mainHandPressed)
-                        || (forcedOffhand && offhandPressed);
-                if (VRServerSettings.isTwoHandedVR()) {
-                    localPlayer.setActiveHand(handType);
-                } else if (handType == HandType.OFFHAND && !forced) {
-                    //two-handed mode disabled, offhand cannot be active
-                    // (except rare cases outside mouse clicks)
-                    return;
-                }
+        if (mainHandPressed != offhandPressed) {
+            boolean forced = (forcedMain && mainHandPressed)
+                    || (forcedOffhand && offhandPressed);
+            if (VRServerSettings.isTwoHandedVR()) {
+                ClientContext.localPlayer.setActiveHand(handType);
+            } else if (handType == HandType.OFFHAND && !forced) {
+                //two-handed mode disabled, offhand clicks do nothing
+                // (even while the offhand is active when its item is in use)
+                return;
             }
         }
         InputHelper.pressMouse(buttonType);

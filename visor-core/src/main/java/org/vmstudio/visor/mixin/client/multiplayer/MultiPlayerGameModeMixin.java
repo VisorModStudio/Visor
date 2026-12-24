@@ -1,6 +1,7 @@
 package org.vmstudio.visor.mixin.client.multiplayer;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -14,6 +15,7 @@ import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
 import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.server.VRServerSettings;
 import org.vmstudio.visor.api.compatibility.ItemClassifier;
+import org.vmstudio.visor.api.compatibility.mcversion.world.item.McItemUseAnim;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.player.VRAimPicker;
@@ -25,6 +27,10 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.EnderpearlItem;
+import net.minecraft.world.item.ExperienceBottleItem;
+import net.minecraft.world.item.FishingRodItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PotionItem;
 import net.minecraft.world.phys.BlockHitResult;
@@ -36,8 +42,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.function.Supplier;
 
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
@@ -90,43 +97,38 @@ public abstract class MultiPlayerGameModeMixin {
 
 
 
-    /* ************************** *\
-  //--------PLAYER LOOK POSE--------\\
-    \* ************************** */
-    @Inject(at = @At("HEAD"), method = "useItem")
-    public void visor$ensureUseDirection1(Player player,
-                                          InteractionHand hand,
-                                          CallbackInfoReturnable<InteractionResult> cir
+    /* **************************************** *\
+  //--------ACTIVE HAND + PLAYER LOOK POSE--------\\
+    \* **************************************** */
+    @WrapMethod(method = "useItem")
+    private InteractionResult visor$useFromUsedHand(Player player,
+                                                    InteractionHand hand,
+                                                    Operation<InteractionResult> original
     ) {
-        if (VisorState.get().isActive()) {
-            ClientNetworking.sendLookPacket(player,
-                    visor$getRightClickLook(
-                                    player,
-                                    hand == InteractionHand.MAIN_HAND ?
-                                            HandType.MAIN : HandType.OFFHAND
-                            )
-            );
+        if (VisorState.get().isNotActive()) {
+            return original.call(player, hand);
         }
+        return visor$withUsedHand(
+                player, HandType.fromMc(hand),
+                () -> original.call(player, hand)
+        );
     }
 
-    @Inject(at = @At("HEAD"), method = "releaseUsingItem")
-    public void visor$ensureUseDirection2(Player player, CallbackInfo ci) {
-        if (VisorState.get().isActive()) {
-            ClientNetworking.sendLookPacket(player,
-                    visor$getRightClickLook(
-                                    player,
-                                    player.getUsedItemHand() == InteractionHand
-                                            .MAIN_HAND ?
-                                            HandType.MAIN
-                                            : HandType.OFFHAND
-                            )
-            );
+    @WrapMethod(method = "releaseUsingItem")
+    private void visor$releaseFromUsedHand(Player player, Operation<Void> original) {
+        if (VisorState.get().isNotActive()) {
+            original.call(player);
+            return;
         }
+        visor$withUsedHand(
+                player, HandType.fromMc(player.getUsedItemHand()),
+                () -> original.call(player)
+        );
     }
 
     @Inject(at = @At("HEAD"), method = "useItemOn")
-    public void visor$ensureUseDirection3(LocalPlayer player, InteractionHand interactionHand,
-                                          BlockHitResult result, CallbackInfoReturnable<InteractionResult> cir
+    public void visor$ensureUseDirection(LocalPlayer player, InteractionHand interactionHand,
+                                         BlockHitResult result, CallbackInfoReturnable<InteractionResult> cir
     ) {
         if (VisorState.get().isActive()) {
             ClientNetworking.sendLookPacket(
@@ -167,6 +169,40 @@ public abstract class MultiPlayerGameModeMixin {
         return VisorState.get().isActive()
                 && VRServerSettings.isTwoHandedVR()
                 && ClientContext.localPlayer.getActiveHand() == HandType.OFFHAND;
+    }
+
+    @Unique
+    private <T> T visor$withUsedHand(Player player, HandType usedHand, Supplier<T> use) {
+        HandType restingHand = VRServerSettings.isTwoHandedVR()
+                ? ClientContext.localPlayer.getActiveHand()
+                : HandType.MAIN;
+
+        if (visor$isHandAimed(player.getItemInHand(usedHand.asInteractionHand()))) {
+            ClientContext.localPlayer.setActiveHand(usedHand);
+        }
+        ClientNetworking.sendLookPacket(player, visor$getRightClickLook(player, usedHand));
+
+        T result = use.get();
+
+        if (!player.isUsingItem()) {
+            ClientContext.localPlayer.setActiveHand(restingHand);
+        }
+        return result;
+    }
+
+    //TODO: what about mod items? hmm _-_
+    @Unique
+    private static boolean visor$isHandAimed(ItemStack itemStack) {
+        Item item = itemStack.getItem();
+        McItemUseAnim useAnim = McItemUseAnim.fromVanilla(itemStack.getUseAnimation());
+        return useAnim == McItemUseAnim.BOW
+                || useAnim == McItemUseAnim.CROSSBOW
+                || useAnim == McItemUseAnim.TRIDENT
+                || useAnim == McItemUseAnim.SPEAR
+                || ItemClassifier.THROWABLE.is(itemStack)
+                || item instanceof EnderpearlItem
+                || item instanceof ExperienceBottleItem
+                || item instanceof FishingRodItem;
     }
 
     @Unique

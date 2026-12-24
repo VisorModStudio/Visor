@@ -538,9 +538,9 @@ public class TaskSwing extends VisorTask {
 
 
     private void switchActiveHand(final HandType handType) {
-        if (VRServerSettings.isTwoHandedVR()) {
-            ClientContext.localPlayer.setActiveHand(handType);
-        }
+        ClientContext.localPlayer.setActiveHand(
+                VRServerSettings.isTwoHandedVR() ? handType : HandType.MAIN
+        );
     }
 
     private void swingMining(final BlockHitResult blockHit,

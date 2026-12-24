@@ -50,7 +50,11 @@ public interface VRLocalPlayer extends VRClientPlayer{
 
 
     /**
-     * Set active hand type
+     * Set active hand type.
+     * <p>
+     *     Without two-handed VR gameplay enabled ({@link VRServerSettings#isTwoHandedVR()}),
+     *     offhand is active only when its item is in use.
+     * </p>
      */
     void setActiveHand(@NotNull HandType handType);
 

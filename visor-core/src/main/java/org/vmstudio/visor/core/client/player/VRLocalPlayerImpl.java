@@ -210,6 +210,10 @@ public class VRLocalPlayerImpl implements VRLocalPlayer {
                 rotationYRaw
         );
 
+        if (!VRServerSettings.isTwoHandedVR()
+                && (MC.player == null || !MC.player.isUsingItem())) {
+            setActiveHand(HandType.MAIN);
+        }
         this.updatePlayerLook(MC.player, PlayerPoseType.TICK);
         this.overlayFocused = McMinecraftClient.screen() != null || ClientContext.cursorHandler.isAnyHandFocused(false);
 
