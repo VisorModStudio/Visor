@@ -448,7 +448,7 @@ public class VRLocalPlayerImpl implements VRLocalPlayer {
         }
 
         if (player.isSprinting()
-                && (McClientInput.isShiftPressed(player.input) || MC.options.keyJump.isDown())
+                && (McClientInput.isJumpPressed(player.input) || MC.options.keyJump.isDown())
                 || player.isFallFlying()
                 || player.isSwimming()
                 && player.zza > 0.0F) {
