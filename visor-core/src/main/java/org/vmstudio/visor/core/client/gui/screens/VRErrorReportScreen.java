@@ -82,13 +82,13 @@ public class VRErrorReportScreen extends McScreen {
 
     @Override
     protected void mcRenderContents(@NotNull GuiGraphicsExtractor gfx, int mx, int my, float pt) {
-        McGuiGraphics.drawCenteredString(gfx, this.font, this.title, this.width/2, 15, 0xFF5555);
+        McGuiGraphics.drawCenteredString(gfx, this.font, this.title, this.width/2, 15, 0xFFFF5555);
 
         int y = 40;
         for (var line : summaryLines) {
             int lineWidth = this.font.width(line);
             int x = (this.width - lineWidth) / 2;
-            McGuiGraphics.drawString(gfx, this.font, line, x, y, 0xFFFFFF, false);
+            McGuiGraphics.drawString(gfx, this.font, line, x, y, 0xFFFFFFFF, false);
             y += this.font.lineHeight;
         }
 

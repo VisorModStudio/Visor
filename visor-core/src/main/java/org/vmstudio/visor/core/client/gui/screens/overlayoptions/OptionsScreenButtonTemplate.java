@@ -752,16 +752,16 @@ public class OptionsScreenButtonTemplate extends OptionsScreen<OverlayOptionsBut
 
         // Row 1
         McGuiGraphics.drawString(guiGraphics, font, Component.translatable(LANG + "width"),
-                startX, labelY, 0xFFFFFF);
+                startX, labelY, 0xFFFFFFFF);
         McGuiGraphics.drawString(guiGraphics, font, Component.translatable(LANG + "height"),
-                rightX, labelY, 0xFFFFFF);
+                rightX, labelY, 0xFFFFFFFF);
 
         // Row 2
         labelY += ROW_SPACING;
         McGuiGraphics.drawString(guiGraphics, font, Component.translatable(LANG + "text"),
-                startX, labelY, 0xFFFFFF);
+                startX, labelY, 0xFFFFFFFF);
         McGuiGraphics.drawString(guiGraphics, font, Component.translatable(LANG + "text_color"),
-                rightX, labelY, 0xFFFFFF);
+                rightX, labelY, 0xFFFFFFFF);
 
         // Row 3
 
@@ -771,10 +771,10 @@ public class OptionsScreenButtonTemplate extends OptionsScreen<OverlayOptionsBut
             Component keyLabel = Component.translatable(LANG + "key");
             int keyLabelW = font.width(keyLabel);
             McGuiGraphics.drawString(guiGraphics, font, keyLabel,
-                    startX + (fullW - keyLabelW) / 2, labelY, 0xFFFFFF);
+                    startX + (fullW - keyLabelW) / 2, labelY, 0xFFFFFFFF);
         } else if (optionsGroup.getActionType() == ActionType.COMMAND) {
             McGuiGraphics.drawString(guiGraphics, font, Component.translatable(LANG + "command"),
-                    startX, labelY, 0xFFFFFF);
+                    startX, labelY, 0xFFFFFFFF);
         }
 
         // Row 6
@@ -782,14 +782,14 @@ public class OptionsScreenButtonTemplate extends OptionsScreen<OverlayOptionsBut
         if (optionsGroup.getCustomizationType()
                 == OverlayOptionsButtonTemplate.CustomizationType.COLOR) {
             McGuiGraphics.drawString(guiGraphics, font, Component.translatable(LANG + "fill_color"),
-                    startX, labelY, 0xFFFFFF);
+                    startX, labelY, 0xFFFFFFFF);
             McGuiGraphics.drawString(guiGraphics, font, Component.translatable(LANG + "hover_color"),
-                    rightX, labelY, 0xFFFFFF);
+                    rightX, labelY, 0xFFFFFFFF);
         } else {
             McGuiGraphics.drawString(guiGraphics, font, Component.translatable(LANG + "texture"),
-                    startX, labelY, 0xFFFFFF);
+                    startX, labelY, 0xFFFFFFFF);
             McGuiGraphics.drawString(guiGraphics, font, Component.translatable(LANG + "hover_texture"),
-                    startX, labelY + ROW_SPACING, 0xFFFFFF);
+                    startX, labelY + ROW_SPACING, 0xFFFFFFFF);
         }
     }
 
@@ -800,7 +800,7 @@ public class OptionsScreenButtonTemplate extends OptionsScreen<OverlayOptionsBut
         int startX = cursorBoundsX + 10;
         int titleY = cursorBoundsY + 12 + 3;
 
-        McGuiGraphics.drawString(guiGraphics, font, colorTarget.title(), startX, titleY, 0xFFFFFF);
+        McGuiGraphics.drawString(guiGraphics, font, colorTarget.title(), startX, titleY, 0xFFFFFFFF);
 
         if (colorPicker != null) {
             colorPicker.onPreRender(guiGraphics, mouseX, mouseY, partialTick);
@@ -812,7 +812,7 @@ public class OptionsScreenButtonTemplate extends OptionsScreen<OverlayOptionsBut
         int titleY = cursorBoundsY + 12 + 3;
 
         McGuiGraphics.drawString(guiGraphics, font, Component.translatable(LANG + "overlays.title"),
-                startX, titleY, 0xFFFFFF);
+                startX, titleY, 0xFFFFFFFF);
 
         if (overlayList == null) {
             McGuiGraphics.drawString(guiGraphics, font, Component.translatable(LANG + "overlays.empty"),
@@ -825,7 +825,7 @@ public class OptionsScreenButtonTemplate extends OptionsScreen<OverlayOptionsBut
         int titleY = cursorBoundsY + 12 + 3;
 
         McGuiGraphics.drawString(guiGraphics, font, Component.translatable(LANG + "vr_action_sets.title"),
-                startX, titleY, 0xFFFFFF);
+                startX, titleY, 0xFFFFFFFF);
 
         if (actionSetList == null) {
             McGuiGraphics.drawString(guiGraphics, font, Component.translatable(LANG + "vr_action_sets.empty"),
@@ -840,7 +840,7 @@ public class OptionsScreenButtonTemplate extends OptionsScreen<OverlayOptionsBut
         VRActionSet set = browsedActionSet();
         McGuiGraphics.drawString(guiGraphics, font,
                 set != null ? set.getName() : Component.translatable(LANG + "vr_actions.title"),
-                startX, titleY, 0xFFFFFF);
+                startX, titleY, 0xFFFFFFFF);
 
         if (vrActionList == null) {
             McGuiGraphics.drawString(guiGraphics, font, Component.translatable(LANG + "vr_actions.empty"),

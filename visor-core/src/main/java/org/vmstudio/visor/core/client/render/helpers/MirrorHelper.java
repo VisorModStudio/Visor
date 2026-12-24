@@ -152,7 +152,7 @@ public class MirrorHelper {
     private static void drawTextMirror(String text, boolean clearBackground) {
         final int CLEAR_DEPTH_FLAG = 256;
         final int CLEAR_COLOR_FLAG = 16384;
-        final int TEXT_COLOR       = 0xFFFFFF;
+        final int TEXT_COLOR       = 0xFFFFFFFF;
         final int CHAR_WIDTH       = 22;
         final int LINE_HEIGHT      = 5;
         final int TEXT_X_OFFSET    = 1;
