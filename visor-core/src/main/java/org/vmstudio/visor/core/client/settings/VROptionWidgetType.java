@@ -9,6 +9,7 @@ import org.vmstudio.visor.compatibility.iris.IrisCompatHelper;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.settings.options.OptionBehaviour;
 import org.vmstudio.visor.core.client.settings.options.OptionBehaviourFactory;
+import org.vmstudio.visor.core.client.utils.LangHelper;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -255,6 +256,35 @@ public enum VROptionWidgetType {
     MIRROR_EYE(
             VROptionCategory.RENDERING,
             "mirror_eye",
+            (it) -> null
+    ),
+    MIRROR_SMOOTH(
+            VROptionCategory.RENDERING,
+            "mirror_smooth",
+            (it) -> {
+                List<Float> entries = List.of(0f, 0.05f, 0.1f, 0.15f, 0.2f, 0.25f, 0.3f, 0.4f, 0.5f, 0.75f, 1.0f);
+                return OptionBehaviourFactory.discreteSlider(
+                        it, entries,
+                        () -> {
+                            int initialIndex = entries.indexOf(VRClientSettings.getMirrorSmooth());
+                            return initialIndex != -1
+                                    ? initialIndex
+                                    : 0;
+                        }
+                ).setOnUpdateName(
+                        (pair) -> {
+                            float seconds = (float) pair.second();
+                            String value = seconds > 0f
+                                    ? String.format("%.2f s", seconds)
+                                    : LangHelper.getOff();
+                            return pair.first() + value;
+                        }
+                ).build();
+            }
+    ),
+    MIRROR_LEVEL_HORIZON(
+            VROptionCategory.RENDERING,
+            "mirror_level_horizon",
             (it) -> null
     ),
     DH_MIRROR_PASSES(

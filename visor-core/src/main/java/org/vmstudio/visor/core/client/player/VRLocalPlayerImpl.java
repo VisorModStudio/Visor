@@ -24,6 +24,7 @@ import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McEntityDimen
 import org.vmstudio.visor.api.compatibility.mcversion.world.player.McClientInput;
 import org.vmstudio.visor.api.server.VRServerSettings;
 import org.vmstudio.visor.core.client.VisorState;
+import org.vmstudio.visor.core.client.player.pose.FirstPersonCameraStabilizer;
 import org.vmstudio.visor.core.client.player.pose.LocalPlayerPose;
 import org.vmstudio.visor.core.client.player.height.PlayerHeightTracker;
 import org.vmstudio.visor.core.client.tasks.types.TaskHotBar;
@@ -89,6 +90,9 @@ public class VRLocalPlayerImpl implements VRLocalPlayer {
     @Getter
     private final PlayerHeightTracker heightTracker = new PlayerHeightTracker();
 
+    @Getter
+    private final FirstPersonCameraStabilizer cameraStabilizer = new FirstPersonCameraStabilizer();
+
     public VRLocalPlayerImpl() {
         this.roomPose = new LocalPlayerPose(this, PlayerPoseType.ROOM);
         this.prevPose = new LocalPlayerPose(this, PlayerPoseType.PREV_TICK);
@@ -136,6 +140,14 @@ public class VRLocalPlayerImpl implements VRLocalPlayer {
     }
 
     public void onGameLoopStart(){
+        var hmdData = ClientContext.rawPoseHandler.getHmdData();
+        this.cameraStabilizer.update(
+                hmdData.getRotation(),
+                hmdData.getPosition(),
+                VRClientSettings.getMirrorSmooth(),
+                VRClientSettings.isMirrorLevelHorizon(),
+                System.nanoTime()
+        );
         this.roomPose.updateTracking(
                 VRMathUtils.ZERO_VECTOR,
                 1.0f, 0.0f

@@ -102,6 +102,7 @@ public class VRSettingsRendering extends VROptionsSet {
         );
 
         MirrorMode mirrorMode = VRClientSettings.getMirrorMode();
+        int leftRow = 1;
 
         if(mirrorMode == MirrorMode.CROPPED
                 || mirrorMode == MirrorMode.SINGLE){
@@ -110,7 +111,26 @@ public class VRSettingsRendering extends VROptionsSet {
                             this,
                             VROptionWidgetType.MIRROR_EYE,
                             OptionWidgetPosition.LEFT,
-                            1,
+                            leftRow++,
+                            null
+                    )
+            );
+        } else if(mirrorMode == MirrorMode.FIRST_PERSON){
+            options.add(
+                    new OptionWidgetEntry(
+                            this,
+                            VROptionWidgetType.MIRROR_SMOOTH,
+                            OptionWidgetPosition.LEFT,
+                            leftRow++,
+                            null
+                    )
+            );
+            options.add(
+                    new OptionWidgetEntry(
+                            this,
+                            VROptionWidgetType.MIRROR_LEVEL_HORIZON,
+                            OptionWidgetPosition.LEFT,
+                            leftRow++,
                             null
                     )
             );
@@ -120,7 +140,7 @@ public class VRSettingsRendering extends VROptionsSet {
                             this,
                             new VRSettingsThirdPerson(getScreen(), this, onWidgetsChanged),
                             OptionWidgetPosition.LEFT,
-                            1,
+                            leftRow++,
                             "visor.options.rendering.third_person.button"
                     )
             );
@@ -130,7 +150,7 @@ public class VRSettingsRendering extends VROptionsSet {
                             this,
                             new VRSettingsMixedReality(getScreen(), this, onWidgetsChanged),
                             OptionWidgetPosition.LEFT,
-                            1,
+                            leftRow++,
                             "visor.options.rendering.mixed_reality.button"
                     )
             );
@@ -145,7 +165,7 @@ public class VRSettingsRendering extends VROptionsSet {
                             this,
                             VROptionWidgetType.DH_MIRROR_PASSES,
                             OptionWidgetPosition.LEFT,
-                            2,
+                            leftRow,
                             null
                     )
             );

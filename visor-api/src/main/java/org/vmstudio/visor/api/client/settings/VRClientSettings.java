@@ -120,7 +120,13 @@ public class VRClientSettings {
     protected static ScalingFilter scalingFilter = ScalingFilter.LANCZOS;
 
     @Getter
-    protected static final float mirrorSmooth = 0.0F;
+    @VROptionField(key = "mirror_smooth", category = VROptionCategory.RENDERING)
+    protected static float mirrorSmooth = 0.0F;
+
+    @Getter
+    @VROptionField(key = "mirror_level_horizon", category = VROptionCategory.RENDERING)
+    protected static boolean mirrorLevelHorizon = false;
+
     @Getter
     protected static final float mirrorCrop = 0.15F;
     //

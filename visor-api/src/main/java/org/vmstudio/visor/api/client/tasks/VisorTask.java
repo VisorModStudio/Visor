@@ -29,6 +29,7 @@ public abstract class VisorTask implements VisorComponent, PrioritySupporter {
 
     protected abstract void onRun(@Nullable LocalPlayer player);
 
+    //TODO: clear when player left VR?
     protected abstract void onClear(@Nullable LocalPlayer player);
 
     public abstract boolean isActive(@Nullable LocalPlayer player);

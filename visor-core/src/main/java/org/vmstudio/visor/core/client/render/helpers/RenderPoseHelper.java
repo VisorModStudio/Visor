@@ -11,7 +11,6 @@ import org.vmstudio.visor.api.client.render.VRRenderPass;
 import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
 import org.vmstudio.visor.core.client.player.pose.LocalPlayerPose;
 import org.vmstudio.visor.core.client.render.VRRenderState;
-import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
@@ -95,23 +94,8 @@ public class RenderPoseHelper {
     }
 
     public static Matrix4f getViewRotation(VRRenderPass renderPass) {
-        float mirrorSmooth = VRClientSettings.getMirrorSmooth();
-
         LocalPlayerPose renderPose = ClientContext.localPlayer.getPoseData(PlayerPoseType.RENDER);
 
-        boolean smooth = renderPass == VRRenderPass.CENTER && mirrorSmooth > 0f;
-        if (smooth) {
-
-            // average rotation over history
-            return new Matrix4f()
-                    .rotation(
-                            ClientContext.rawPoseHandler
-                                    .getHmdData()
-                                    .getRotationHistory()
-                                    .averageRotation(mirrorSmooth)
-                    );
-        }
-        // direct VR eye/head rotation
         return renderPose
                 .getCameraPose(renderPass)
                 .getRotation()
@@ -166,21 +150,6 @@ public class RenderPoseHelper {
 
     public static Vector3fc getCameraPosition(VRRenderPass renderPass,
                                               VRPlayerPoseClient vrPose) {
-        float mirrorSmooth = VRClientSettings.getMirrorSmooth();
-
-        boolean smooth = renderPass == VRRenderPass.CENTER && mirrorSmooth > 0f;
-        if (smooth) {
-            var avg = ClientContext.rawPoseHandler
-                    .getHmdData()
-                    .getPositionHistory()
-                    .averagePosition(mirrorSmooth);
-
-            return avg
-                    .mul(vrPose.getWorldScale())
-                    .rotateY(vrPose.getRotationY())
-                    .add(vrPose.getOrigin());
-        }
-
         return vrPose.getCameraPose(renderPass).getPosition();
     }
 
