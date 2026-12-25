@@ -470,10 +470,17 @@ public class NeoForgeModLoader implements ModLoader {
     private record RawPayload(CustomPacketPayload.Type<RawPayload> type, FriendlyByteBuf buffer)
             implements CustomPacketPayload {
 
+        // fix for flashback 1.20.5+ (except 26.3 latest builds, those work).
+        // Without that on newer versions other VR players won't be visible
+        @Override
+        public FriendlyByteBuf buffer() {
+            return new FriendlyByteBuf(buffer.slice());
+        }
+
         private static StreamCodec<FriendlyByteBuf, RawPayload> codec(
                 CustomPacketPayload.Type<RawPayload> type) {
             return CustomPacketPayload.codec(
-                    (payload, target) -> target.writeBytes(payload.buffer().slice()),
+                    (payload, target) -> target.writeBytes(payload.buffer()),
                     source -> {
                         FriendlyByteBuf copy = new FriendlyByteBuf(Unpooled.buffer());
                         copy.writeBytes(source, source.readableBytes());
@@ -526,6 +533,12 @@ public class NeoForgeModLoader implements ModLoader {
     private record RawPayload(ResourceLocation id, FriendlyByteBuf buffer)
             implements CustomPacketPayload {
 
+        // a view of its own for every reader: a LAN host handles the same packet that goes out to its guests
+        @Override
+        public FriendlyByteBuf buffer() {
+            return new FriendlyByteBuf(buffer.slice());
+        }
+
         private static RawPayload read(ResourceLocation id, FriendlyByteBuf source) {
             FriendlyByteBuf copy = new FriendlyByteBuf(Unpooled.buffer());
             copy.writeBytes(source, source.readableBytes());
@@ -540,7 +553,7 @@ public class NeoForgeModLoader implements ModLoader {
 
         @Override
         public void write(@NotNull FriendlyByteBuf target) {
-            target.writeBytes(buffer.slice());
+            target.writeBytes(buffer());
         }
     }
     *///?}

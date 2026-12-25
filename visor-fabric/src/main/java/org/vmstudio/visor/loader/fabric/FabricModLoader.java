@@ -314,10 +314,17 @@ public class FabricModLoader implements ModLoader {
     private record RawPayload(CustomPacketPayload.Type<RawPayload> type, FriendlyByteBuf buffer)
             implements CustomPacketPayload {
 
+        // fix for flashback 1.20.5+ (except 26.3 latest builds, those work).
+        // Without that on newer versions other VR players won't be visible
+        @Override
+        public FriendlyByteBuf buffer() {
+            return new FriendlyByteBuf(buffer.slice());
+        }
+
         private static StreamCodec<FriendlyByteBuf, RawPayload> codec(
                 CustomPacketPayload.Type<RawPayload> type) {
             return CustomPacketPayload.codec(
-                    (payload, target) -> target.writeBytes(payload.buffer().slice()),
+                    (payload, target) -> target.writeBytes(payload.buffer()),
                     source -> {
                         // decoded off the game thread, the source buffer is reclaimed after this
                         FriendlyByteBuf copy = new FriendlyByteBuf(Unpooled.buffer());
