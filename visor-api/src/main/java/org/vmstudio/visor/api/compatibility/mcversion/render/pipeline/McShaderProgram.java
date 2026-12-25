@@ -121,6 +121,10 @@ public final class McShaderProgram {
         return new McShaderProgram(name, vertexFormat, alphaBlend);
     }
 
+    public void reload() throws Exception {
+        // Empty, no logic needed for this version range
+    }
+
     public VertexFormat vertexFormat() {
         return vertexFormat;
     }
@@ -500,6 +504,10 @@ public final class McShaderProgram {
         return new McShaderProgram(name, vertexFormat, alphaBlend);
     }
 
+    public void reload() throws Exception {
+        // Empty, no logic needed for this version range
+    }
+
     public VertexFormat vertexFormat() {
         return vertexFormat;
     }
@@ -702,6 +710,10 @@ public final class McShaderProgram {
         return new McShaderProgram(name, vertexFormat, alphaBlend);
     }
 
+    public void reload() throws Exception {
+        Minecraft.getInstance().getShaderManager().getProgramForLoading(program);
+    }
+
     public VertexFormat vertexFormat() {
         return vertexFormat;
     }
@@ -821,18 +833,29 @@ import org.vmstudio.visor.api.compatibility.mcversion.framework.Bridge;
 
 @Bridge
 public final class McShaderProgram {
+    private final String name;
     private final VertexFormat vertexFormat;
     private final boolean alphaBlend;
-    private final ShaderInstance instance;
+    private ShaderInstance instance;
 
     private McShaderProgram(String name, VertexFormat vertexFormat, boolean alphaBlend) throws Exception {
+        this.name = name;
         this.vertexFormat = vertexFormat;
         this.alphaBlend = alphaBlend;
-        this.instance = new ShaderInstance(Minecraft.getInstance().getResourceManager(), name, vertexFormat);
+        this.instance = compile();
     }
 
     public static McShaderProgram core(String name, VertexFormat vertexFormat, boolean alphaBlend) throws Exception {
         return new McShaderProgram(name, vertexFormat, alphaBlend);
+    }
+
+    public void reload() throws Exception {
+        instance.close();
+        instance = compile();
+    }
+
+    private ShaderInstance compile() throws Exception {
+        return new ShaderInstance(Minecraft.getInstance().getResourceManager(), name, vertexFormat);
     }
 
     public VertexFormat vertexFormat() {

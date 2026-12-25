@@ -5,26 +5,37 @@ import lombok.Getter;
 import me.phoenixra.atumvr.api.utils.GLUtils;
 import org.vmstudio.visor.core.client.render.shaders.*;
 
+import java.util.List;
+
 
 public class VRShaders {
 
     @Getter
-    private static VRShaderPostProcessEye postProcess;
+    private static final VRShaderPostProcessEye postProcess = new VRShaderPostProcessEye();
 
     @Getter
-    private static VRShaderMixedReality mixedReality;
+    private static final VRShaderMixedReality mixedReality = new VRShaderMixedReality();
 
     @Getter
-    private static VRShaderTeleportPoint teleportPoint;
+    private static final VRShaderTeleportPoint teleportPoint = new VRShaderTeleportPoint();
 
     @Getter
-    private static VRShaderEndPortal endPortal;
+    private static final VRShaderEndPortal endPortal = new VRShaderEndPortal();
 
     @Getter
-    private static VRShaderInBlockVignette inBlockVignette;
+    private static final VRShaderInBlockVignette inBlockVignette = new VRShaderInBlockVignette();
 
     @Getter
-    private static VRShaderPumpkinOverlay pumpkinOverlay;
+    private static final VRShaderPumpkinOverlay pumpkinOverlay = new VRShaderPumpkinOverlay();
+
+    private static final List<VRShader> ALL = List.of(
+            postProcess,
+            mixedReality,
+            teleportPoint,
+            endPortal,
+            inBlockVignette,
+            pumpkinOverlay
+    );
 
 
     private VRShaders() {
@@ -32,29 +43,14 @@ public class VRShaders {
     }
 
     public static void setup() throws Exception {
-        postProcess = new VRShaderPostProcessEye();
-        postProcess.init();
-        GLUtils.checkGLError("init PostProcess shader");
-
-        mixedReality = new VRShaderMixedReality();
-        mixedReality.init();
-        GLUtils.checkGLError("init MixedReality shader");
-
-        teleportPoint = new VRShaderTeleportPoint();
-        teleportPoint.init();
-        GLUtils.checkGLError("init TeleportPoint shader");
-
-        endPortal = new VRShaderEndPortal();
-        endPortal.init();
-        GLUtils.checkGLError("init EndPortal shader");
-
-        inBlockVignette = new VRShaderInBlockVignette();
-        inBlockVignette.init();
-        GLUtils.checkGLError("init InBlockVignette shader");
-
-        pumpkinOverlay = new VRShaderPumpkinOverlay();
-        pumpkinOverlay.init();
-        GLUtils.checkGLError("init PumpkinOverlay shader");
+        for (VRShader shader : ALL) {
+            if (shader.getHandle() == null) {
+                shader.init();
+            } else {
+                shader.getHandle().reload();
+            }
+            GLUtils.checkGLError("setup " + shader.getClass().getSimpleName());
+        }
     }
 
 
