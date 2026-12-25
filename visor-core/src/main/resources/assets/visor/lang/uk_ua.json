@@ -155,7 +155,7 @@
   "visor.options.controls.action_sets.button": "Призначення кнопок...",
   "visor.options.controls.keyboard_layouts.button": "Клавіатура...",
   "visor.options.controls.keyboard_layouts.title": "Розкладки клавіатури",
-  "visor.options.controls.keyboard_layouts.always_enabled": "Англійська розкладка (US) увімкнена завжди",
+  "visor.options.controls.keyboard_layouts.always_enabled": "Якщо всі розкладки вимкнено, використовується англійська (US)",
   "visor.options.controls.action": "Дія",
 
   "_comment.immersion": "----Налаштування занурення----",

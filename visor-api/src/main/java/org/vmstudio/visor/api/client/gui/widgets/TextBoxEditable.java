@@ -659,8 +659,8 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
             Minecraft.getInstance().keyboardHandler.setClipboard(this.getHighlighted());
             return true;
         } else if (McGuiInput.isSelectAll(keyCode)) {
-            this.setSelectionAnchor(0);
             this.moveCursorToEnd();
+            this.setSelectionAnchor(0);
             return true;
         } else if (McGuiInput.isPaste(keyCode)) {
             if (!readOnly) {
@@ -790,6 +790,7 @@ public class TextBoxEditable extends McWidget implements McGuiEventListener {
     @Override
     public void setFocused(boolean focused) {
         super.setFocused(focused);
+        McMinecraftClient.onTextInputFocusChange(this, focused && !readOnly);
         if (!focused) {
             this.selectionAnchor = this.cursorPos;
             this.shiftPressed = false;

@@ -15,9 +15,11 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 //?}
-//? if >=1.21.9 && <26.3 {
+//? if >=26.3 {
+import org.lwjgl.sdl.SDLKeyboard;
+//?} elif >=1.21.9 {
 /*import net.minecraft.client.input.InputQuirks;
-*///?} elif <1.21.9 {
+*///?} else {
 /*import net.minecraft.client.gui.screens.Screen;
 import org.lwjgl.glfw.GLFW;
 *///?}
@@ -151,7 +153,7 @@ public final class McGuiInput {
 
     public static boolean isCopy(int keyCode) {
         //? if >=1.21.9 {
-        return keyEvent(keyCode).isCopy();
+        return keyEvent(keyCode, currentModifiers()).isCopy();
         //?} else {
         /*return Screen.isCopy(keyCode);
         *///?}
@@ -159,7 +161,7 @@ public final class McGuiInput {
 
     public static boolean isCut(int keyCode) {
         //? if >=1.21.9 {
-        return keyEvent(keyCode).isCut();
+        return keyEvent(keyCode, currentModifiers()).isCut();
         //?} else {
         /*return Screen.isCut(keyCode);
         *///?}
@@ -167,7 +169,7 @@ public final class McGuiInput {
 
     public static boolean isPaste(int keyCode) {
         //? if >=1.21.9 {
-        return keyEvent(keyCode).isPaste();
+        return keyEvent(keyCode, currentModifiers()).isPaste();
         //?} else {
         /*return Screen.isPaste(keyCode);
         *///?}
@@ -175,7 +177,7 @@ public final class McGuiInput {
 
     public static boolean isSelectAll(int keyCode) {
         //? if >=1.21.9 {
-        return keyEvent(keyCode).isSelectAll();
+        return keyEvent(keyCode, currentModifiers()).isSelectAll();
         //?} else {
         /*return Screen.isSelectAll(keyCode);
         *///?}
@@ -220,8 +222,13 @@ public final class McGuiInput {
         *///?}
     }
 
-    private static KeyEvent keyEvent(int keyCode) {
-        return new KeyEvent(keyCode, 0, currentModifiers());
+    public static KeyEvent keyEvent(int keyCode, int modifiers) {
+        //? if >=26.3 {
+        // vanilla matches edit shortcuts by this layout key code, not by the scancode
+        return new KeyEvent(keyCode, SDLKeyboard.SDL_GetKeyFromScancode(keyCode, (short) modifiers, true), modifiers);
+        //?} else {
+        /*return new KeyEvent(keyCode, 0, modifiers);
+        *///?}
     }
     //?}
 }

@@ -9,28 +9,19 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-//? if >=26.3 {
-import org.lwjgl.sdl.SDLKeyboard;
-//?} else {
-//?}
+import org.vmstudio.visor.api.compatibility.mcversion.input.McInputConstants;
+import org.vmstudio.visor.api.compatibility.mcversion.input.McKeyboardHandler;
 import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.mcversion.input.McMouseHandler;
 import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiInput;
 import org.vmstudio.visor.api.compatibility.mcversion.util.McClientUtils;
-//? if >=1.21.9 {
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonInfo;
-//?}
 
 import java.util.BitSet;
 import java.util.HashMap;
 import java.util.Locale;
 
 public class InputHelper {
-    //? if >=26.3 {
-    public static final int MOD_SHIFT = InputConstants.MOD_SHIFT;
-    //?} else {
-    /*public static final int MOD_SHIFT = org.lwjgl.glfw.GLFW.GLFW_MOD_SHIFT;
-    *///?}
+    public static final int MOD_SHIFT = McInputConstants.MOD_SHIFT;
     public static final int CURSOR_NORMAL = 0x34001;
     public static final int CURSOR_DISABLED = 0x34003;
 
@@ -38,61 +29,35 @@ public class InputHelper {
 
     private static final HashMap<Character, Integer> keyCodes = new HashMap<>();
 
-    private static long windowHandle() {
-        //? if >=1.21.9 {
-        return Minecraft.getInstance().getWindow().handle();
-        //?} else {
-        /*return Minecraft.getInstance().getWindow().getWindow();
-        *///?}
-    }
-
 
     public static void grabOrReleaseMouse(int cursorMode, double x, double y) {
-        //? if >=26.3 {
         if (cursorMode == CURSOR_DISABLED) {
-            InputConstants.grabMouse(Minecraft.getInstance().getWindow(), x, y);
+            McInputConstants.grabMouse(x, y);
         } else {
-            InputConstants.releaseMouse(Minecraft.getInstance().getWindow(), x, y);
+            McInputConstants.releaseMouse(x, y);
         }
-        //?} elif >=1.21.9 {
-        /*InputConstants.grabOrReleaseMouse(Minecraft.getInstance().getWindow(), cursorMode, x, y);
-        *///?} else {
-        /*InputConstants.grabOrReleaseMouse(windowHandle(), cursorMode, x, y);
-        *///?}
     }
 
 
     /* ------- MOUSE ------- */
 
     public static void pressMouse(@NotNull MouseButtonType button, int modifiers) {
-        //? if >=1.21.9 {
-        Minecraft.getInstance().mouseHandler.onButton(
-                windowHandle(), new MouseButtonInfo(button.getId(), modifiers), InputConstants.PRESS
+        McMouseHandler.onButton(
+                Minecraft.getInstance().mouseHandler, button.getId(), InputConstants.PRESS, modifiers
         );
-        //?} else {
-        /*Minecraft.getInstance().mouseHandler.onPress(
-                windowHandle(), button.getId(), InputConstants.PRESS, modifiers
-        );
-        *///?}
     }
     public static void pressMouse(@NotNull MouseButtonType button) {
-        pressMouse(button, 0);
+        pressMouse(button, McGuiInput.currentModifiers());
     }
 
 
     public static void releaseMouse(@NotNull MouseButtonType button, int modifiers) {
-        //? if >=1.21.9 {
-        Minecraft.getInstance().mouseHandler.onButton(
-                windowHandle(), new MouseButtonInfo(button.getId(), modifiers), InputConstants.RELEASE
+        McMouseHandler.onButton(
+                Minecraft.getInstance().mouseHandler, button.getId(), InputConstants.RELEASE, modifiers
         );
-        //?} else {
-        /*Minecraft.getInstance().mouseHandler.onPress(
-                windowHandle(), button.getId(), InputConstants.RELEASE, modifiers
-        );
-        *///?}
     }
     public static void releaseMouse(@NotNull MouseButtonType button) {
-        releaseMouse(button, 0);
+        releaseMouse(button, McGuiInput.currentModifiers());
     }
 
     public static boolean isMousePressed(@NotNull MouseButtonType button){
@@ -112,17 +77,12 @@ public class InputHelper {
     }
 
     public static void setMousePos(double x, double y) {
-        //? if >=26.3 {
-        var mouseHandler = Minecraft.getInstance().mouseHandler;
-        mouseHandler.onMove(windowHandle(), x, y, x - mouseHandler.xpos(), y - mouseHandler.ypos());
-        //?} else {
-        /*Minecraft.getInstance().mouseHandler.onMove(windowHandle(), x, y);
-        *///?}
+        McMouseHandler.onMove(Minecraft.getInstance().mouseHandler, x, y);
     }
 
 
     public static void scrollMouse(double xOffset, double yOffset) {
-        Minecraft.getInstance().mouseHandler.onScroll(windowHandle(), xOffset, yOffset);
+        Minecraft.getInstance().mouseHandler.onScroll(McMinecraftClient.windowHandle(), xOffset, yOffset);
     }
 
     /* ------- KEYBOARD ------- */
@@ -130,69 +90,37 @@ public class InputHelper {
     public static void pressKey(int key, int modifiers) {
         if (key < 0) return;
         heldKeys.set(key);
-        //? if >=1.21.9 {
-        Minecraft.getInstance().keyboardHandler.keyPress(
-                windowHandle(), InputConstants.PRESS, keyEvent(key, modifiers)
+        McKeyboardHandler.keyPress(
+                Minecraft.getInstance().keyboardHandler, key, InputConstants.PRESS, modifiers
         );
-        //?} else {
-        /*Minecraft.getInstance().keyboardHandler.keyPress(
-                windowHandle(), key, 0, InputConstants.PRESS, modifiers
-        );
-        *///?}
     }
+
     public static void pressKey(int key) {
-        pressKey(key, 0);
+        pressKey(key, McGuiInput.currentModifiers());
     }
 
 
     public static void releaseKey(int key, int modifiers) {
         if (key < 0) return;
         heldKeys.clear(key);
-        //? if >=1.21.9 {
-        Minecraft.getInstance().keyboardHandler.keyPress(
-                windowHandle(), InputConstants.RELEASE, keyEvent(key, modifiers)
+        McKeyboardHandler.keyPress(
+                Minecraft.getInstance().keyboardHandler, key, InputConstants.RELEASE, modifiers
         );
-        //?} else {
-        /*Minecraft.getInstance().keyboardHandler.keyPress(
-                windowHandle(), key, 0, InputConstants.RELEASE, modifiers
-        );
-        *///?}
     }
     public static void releaseKey(int key) {
-        releaseKey(key, 0);
+        releaseKey(key, McGuiInput.currentModifiers());
     }
 
 
-
-    //? if >=1.21.9 {
-    private static KeyEvent keyEvent(int key, int modifiers) {
-        //? if >=26.3 {
-        return new KeyEvent(key, SDLKeyboard.SDL_GetKeyFromScancode(key, (short) modifiers, true), modifiers);
-        //?} else {
-        /*return new KeyEvent(key, 0, modifiers);
-        *///?}
-    }
-    //?}
 
     public static boolean isKeyDown(int key) {
         if (key < 0) return false;
-        //? if >=26.3 {
-        return heldKeys.get(key) || InputConstants.isKeyDown(key);
-        //?} else {
-        /*return heldKeys.get(key)
-                || org.lwjgl.glfw.GLFW.glfwGetKey(windowHandle(), key) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
-        *///?}
+        return heldKeys.get(key) || McInputConstants.isKeyDown(key);
     }
     public static boolean isKeyDown(InputConstants.Key key) {
-        //? if >=26.3 {
-        return key.getType() == InputConstants.Type.KEYBOARD
+        return key.getType() == McInputConstants.KEYBOARD
                 && key.getValue() != InputConstants.UNKNOWN.getValue()
                 && isKeyDown(key.getValue());
-        //?} else {
-        /*return key.getType() == InputConstants.Type.KEYSYM
-                && key.getValue() != org.lwjgl.glfw.GLFW.GLFW_KEY_UNKNOWN
-                && isKeyDown(key.getValue());
-        *///?}
     }
 
     public static boolean isVirtualKeyDown(int key) {
@@ -250,31 +178,25 @@ public class InputHelper {
             InputConstants.Key key = InputConstants.getKey(
                     "key.keyboard." + normalized
             );
-            //? if >=26.3 {
-            return key.getType() == InputConstants.Type.KEYBOARD
+            return key.getType() == McInputConstants.KEYBOARD
                     ? key.getValue()
                     : -1;
-            //?} else {
-            /*return key.getType() == InputConstants.Type.KEYSYM
-                    ? key.getValue()
-                    : -1;
-            *///?}
         } catch (Exception e) {
             return -1;
         }
     }
 
     public static void pressChar(char character) {
-        pressChar(character, 0);
-    }
-    public static void pressChar(char character, int modifiers) {
         pressKey(getKeyCode(character));
     }
+    public static void pressChar(char character, int modifiers) {
+        pressKey(getKeyCode(character), modifiers);
+    }
     public static void releaseChar(char character) {
-        releaseChar(character, 0);
+        releaseKey(getKeyCode(character));
     }
     public static void releaseChar(char character, int modifiers) {
-        releaseKey(getKeyCode(character));
+        releaseKey(getKeyCode(character), modifiers);
     }
 
 
@@ -290,11 +212,7 @@ public class InputHelper {
         }
         Minecraft mc = Minecraft.getInstance();
         if(McMinecraftClient.screen() != null) {
-            //? if >=1.21.9 {
-            mc.keyboardHandler.charTyped(windowHandle(), McGuiInput.characterEvent(character, modifiers));
-            //?} else {
-            /*mc.keyboardHandler.charTyped(windowHandle(), character, modifiers);
-            *///?}
+            McKeyboardHandler.charTyped(mc.keyboardHandler, character, modifiers);
             return true;
         }
         return false;

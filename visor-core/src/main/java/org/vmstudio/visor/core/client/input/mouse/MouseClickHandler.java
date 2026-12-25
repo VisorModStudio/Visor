@@ -34,6 +34,7 @@ public class MouseClickHandler {
 
     private VROverlay previousFocus;
     private VROverlay pressedOverlay;
+    private HandType pressedHand;
     private boolean wasPressedOverlay;
     private boolean ignoreSingleClick;
 
@@ -153,7 +154,7 @@ public class MouseClickHandler {
                 || McMinecraftClient.screen() != null
                 || MC.player == null) {
             var activeHand = ClientContext.cursorHandler.getCursorHand();
-            if (handType != activeHand) {
+            if (handType != activeHand && !takeOverCursor(handType)) {
                 return;
             }
         }
@@ -165,6 +166,25 @@ public class MouseClickHandler {
         process(handType);
     }
 
+
+    private boolean takeOverCursor(@NotNull HandType handType) {
+        var cursorHandler = ClientContext.cursorHandler;
+        if (!isLeftClick
+                || !cursorHandler.isTwoHandedCursor()
+                || !cursorHandler.isHandFocused(handType)) {
+            return false;
+        }
+        if (wasPressedOverlay) {
+            if (pressedOverlay.isBeingDragged() || pressedOverlay.isBeingResized()) {
+                return false;
+            }
+            releaseOverlay(pressedOverlay);
+        }
+        cursorHandler.setCursorHand(handType);
+        cursorHandler.process();
+        return true;
+    }
+
     public void onRelease(@NotNull HandType handType) {
         if (isLeftClick && ignoreSingleClick) {
             ignoreSingleClick = false;
@@ -173,7 +193,7 @@ public class MouseClickHandler {
             }
         }
 
-        if (wasPressedOverlay) {
+        if (wasPressedOverlay && handType == pressedHand) {
             VROverlay target = pressedOverlay;
             if (target == null) {
                 target = ClientContext.cursorHandler.getFocusedOverlay();
@@ -207,7 +227,7 @@ public class MouseClickHandler {
         VROverlay focusedOverlay = ClientContext.cursorHandler.getFocusedOverlay();
 
         if (focusedOverlay != null) {
-            processOverlay(focusedOverlay);
+            processOverlay(handType, focusedOverlay);
             return;
         }
         if (McMinecraftClient.screen() != null) {
@@ -219,7 +239,7 @@ public class MouseClickHandler {
         }
     }
 
-    private void processOverlay(VROverlay overlay) {
+    private void processOverlay(HandType handType, VROverlay overlay) {
         int button = buttonType.getId();
         McGuiInput.trackDoubleClick(overlay, button, doubleClick -> overlay.mcMouseClicked(
                 overlay.getMouseX(), overlay.getMouseY(),
@@ -230,6 +250,7 @@ public class MouseClickHandler {
         }
         wasPressedOverlay = true;
         pressedOverlay = overlay;
+        pressedHand = handType;
     }
 
     private void releaseOverlay(@NotNull VROverlay overlay) {

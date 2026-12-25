@@ -2,6 +2,7 @@ package org.vmstudio.visor.api.compatibility.mcversion;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.*;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.network.chat.Component;
@@ -138,6 +139,12 @@ public final class McMinecraftClient {
         //?} else {
         /*return new ChatScreen(initial);
          *///?}
+    }
+
+    public static void onTextInputFocusChange(GuiEventListener listener, boolean focused) {
+        //? if >=26.1 {
+        Minecraft.getInstance().onTextInputFocusChange(listener, focused);
+        //?}
     }
 
     // ------- HUD -------

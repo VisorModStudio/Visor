@@ -25,6 +25,7 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 *///?} else {
 /*import net.minecraft.world.level.BlockGetter;
 *///?}
+import org.jetbrains.annotations.NotNull;
 
 import org.vmstudio.visor.core.client.ClientContext;
 //? if >=26.3 {
