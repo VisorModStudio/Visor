@@ -14,6 +14,7 @@ import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.client.gui.screens.inventory.BookEditScreen;
@@ -109,7 +110,11 @@ public class KeyboardMixins {
   //--------OPENING KEYBOARD--------\\
     \* *************************** */
 
-    @Mixin(EditBox.class)
+    //? if >=1.21.4 {
+    @Mixin({EditBox.class, MultiLineEditBox.class})
+    //?} else {
+    /*@Mixin(EditBox.class)
+    *///?}
     public abstract static class EditBoxMixin extends AbstractWidget {
 
         public EditBoxMixin(int i, int j,
