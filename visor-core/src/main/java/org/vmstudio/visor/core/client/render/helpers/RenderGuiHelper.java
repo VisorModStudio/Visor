@@ -1,13 +1,13 @@
 package org.vmstudio.visor.core.client.render.helpers;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McDrawInputs;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McFog;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McShaders;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
-import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McVertexFormats;
-import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McDrawInputs;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McFog;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McShaders;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McVertexBuilder;
+import org.vmstudio.visor.api.compatibility.multiversion.render.vertex.McVertexFormats;
+import org.vmstudio.visor.api.compatibility.multiversion.render.vertex.McPoseStack;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
 
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
@@ -25,7 +25,7 @@ import org.vmstudio.visor.core.client.utils.ClientUtils;
 import net.minecraft.core.BlockPos;
 
 import org.vmstudio.visor.core.client.ClientContext;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McBlendFactor;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McBlendFactor;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Vector3fc;

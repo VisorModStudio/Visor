@@ -12,7 +12,7 @@ import org.vmstudio.visor.api.client.input.action.VRAction;
 import org.vmstudio.visor.api.client.input.action.VRActionSet;
 import org.vmstudio.visor.api.client.input.action.framework.VRActionButton;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
-import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
+import org.vmstudio.visor.api.compatibility.multiversion.McIdentifier;
 import org.vmstudio.visor.core.client.gui.screens.overlayoptions.OptionsScreenButtonTemplate;
 import org.vmstudio.visor.core.client.input.actions.ActionLeftMouse;
 import org.vmstudio.visor.core.client.input.actions.ActionMiddleMouse;

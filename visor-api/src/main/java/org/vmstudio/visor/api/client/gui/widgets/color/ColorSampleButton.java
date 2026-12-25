@@ -4,7 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.types.McButton;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.widget.types.McButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;

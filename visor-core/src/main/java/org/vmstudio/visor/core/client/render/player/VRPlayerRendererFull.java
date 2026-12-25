@@ -1,10 +1,10 @@
 package org.vmstudio.visor.core.client.render.player;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderTypes;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.multiversion.render.vertex.McPoseStack;
+import org.vmstudio.visor.api.compatibility.multiversion.render.McRenderTypes;
 //? if <26.2 {
-/*import org.vmstudio.visor.api.compatibility.mcversion.render.McModelPart;
+/*import org.vmstudio.visor.api.compatibility.multiversion.render.McModelPart;
 *///?}
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -20,7 +20,7 @@ import org.vmstudio.visor.core.client.player.VRClientPlayers;
 import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.core.client.render.player.model.CenteredArmsPlayerMesh;
 import org.vmstudio.visor.core.client.render.player.model.full.VRPlayerModelFull;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McBlendFactor;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McBlendFactor;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.player.AbstractClientPlayer;

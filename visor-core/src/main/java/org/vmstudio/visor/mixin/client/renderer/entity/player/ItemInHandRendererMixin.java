@@ -1,7 +1,7 @@
 //? if >=26.3 {
 package org.vmstudio.visor.mixin.client.renderer.entity.player;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
+import org.vmstudio.visor.api.compatibility.multiversion.render.vertex.McPoseStack;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;

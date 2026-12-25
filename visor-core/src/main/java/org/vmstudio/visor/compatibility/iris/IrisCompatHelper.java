@@ -4,8 +4,8 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import me.phoenixra.atumvr.api.enums.EyeType;
 import org.jetbrains.annotations.NotNull;
 import org.vmstudio.visor.api.ModLoader;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McVertexBuilder;
 import org.vmstudio.visor.api.client.render.VRRenderPass;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.vmstudio.visor.api.common.utils.LoggerUtils;
@@ -16,7 +16,6 @@ import org.vmstudio.visor.api.client.settings.VRClientSettings;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.util.Locale;
 
 public final class IrisCompatHelper {
     public static final String MOD_ID = "iris";

@@ -1,8 +1,8 @@
 package org.vmstudio.visor.core.client.gui.overlays.builtin.settings;
 
 import org.joml.Matrix4fc;
-import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
+import org.vmstudio.visor.api.compatibility.multiversion.McIdentifier;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiGraphics;
 import lombok.Getter;
 import lombok.Setter;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;

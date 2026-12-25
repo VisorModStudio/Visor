@@ -1,6 +1,6 @@
 package org.vmstudio.visor.core.client.gui.overlays.builtin.keyboard;
 
-import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.types.McPlainButton;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.widget.types.McPlainButton;
 import org.vmstudio.visor.core.client.gui.screens.VRKeyboardScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;

@@ -1,14 +1,14 @@
 package org.vmstudio.visor.core.client.gui.screens;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
-import org.vmstudio.visor.api.compatibility.mcversion.util.McClientUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.util.McClientUtils;
 import org.vmstudio.visor.core.client.exceptions.VisorException;
 import org.vmstudio.visor.api.common.utils.LoggerUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McScreen;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McScreen;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiGraphics;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;

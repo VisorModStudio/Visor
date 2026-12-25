@@ -1,11 +1,10 @@
 package org.vmstudio.visor.core.client.render.decoration.effects;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McShaders;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McShaders;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McVertexBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;

@@ -2,7 +2,7 @@ package org.vmstudio.visor.core.client.render.camera;
 
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McProjection;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McProjection;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.render.helpers.CullFrustumHelper;
 import org.vmstudio.visor.extensions.client.render.GameRendererExtension;

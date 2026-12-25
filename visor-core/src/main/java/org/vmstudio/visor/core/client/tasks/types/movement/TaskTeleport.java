@@ -13,7 +13,7 @@ import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.vmstudio.visor.api.common.eventbus.listener.VREventHandler;
 import org.vmstudio.visor.api.common.eventbus.listener.VREventListener;
 import org.vmstudio.visor.api.common.utils.VRMathUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McEntity;
+import org.vmstudio.visor.api.compatibility.multiversion.world.entity.McEntity;
 import org.vmstudio.visor.api.server.VRServerSettings;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.input.redirect.VRInputRedirectHandler;

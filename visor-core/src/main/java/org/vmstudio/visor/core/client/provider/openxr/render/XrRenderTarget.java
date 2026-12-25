@@ -2,12 +2,12 @@ package org.vmstudio.visor.core.client.provider.openxr.render;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import org.lwjgl.opengl.GL30;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
-import org.vmstudio.visor.api.compatibility.mcversion.render.device.McGpuDevice;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.multiversion.render.device.McGpuDevice;
 
 
-//@TODO maybe move it to mcversion folder?
+//@TODO maybe move it to multiversion folder?
 public class XrRenderTarget extends RenderTarget {
 
     //? if >=1.21.5 {
@@ -101,10 +101,10 @@ public class XrRenderTarget extends RenderTarget {
             this.viewHeight = height;
             this.width = width;
             this.height = height;
-            this.frameBufferId = org.vmstudio.visor.api.compatibility.mcversion.render.device.McGlStateManager.genFramebuffer();
+            this.frameBufferId = org.vmstudio.visor.api.compatibility.multiversion.render.device.McGlStateManager.genFramebuffer();
 
 
-            org.vmstudio.visor.api.compatibility.mcversion.render.device.McGlStateManager.bindFramebuffer(36160, this.frameBufferId);
+            org.vmstudio.visor.api.compatibility.multiversion.render.device.McGlStateManager.bindFramebuffer(36160, this.frameBufferId);
             //Binding our eye texture here
             GL30.glFramebufferTexture2D(
                     GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0,

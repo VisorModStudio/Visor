@@ -3,8 +3,8 @@ package org.vmstudio.visor.core.client.render.shaders;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import lombok.Getter;
 import org.lwjgl.opengl.GL11C;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McShaderProgram;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McShaderProgram;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 
 public class VRShaderInBlockVignette implements VRShader {

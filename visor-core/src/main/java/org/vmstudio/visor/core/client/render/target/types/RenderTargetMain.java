@@ -7,7 +7,7 @@ import org.vmstudio.visor.core.client.VisorClientImpl;
 import org.vmstudio.visor.extensions.client.WindowExtension;
 import org.vmstudio.visor.core.client.render.target.RenderTargetHolder;
 import org.vmstudio.visor.core.client.render.target.VRRenderTarget;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
 
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 

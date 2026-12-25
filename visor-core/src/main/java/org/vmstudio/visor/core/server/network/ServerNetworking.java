@@ -11,7 +11,7 @@ import org.vmstudio.visor.api.common.network.buffer.PoseDataBuffer;
 import org.vmstudio.visor.api.common.network.buffer.PoseHandsBuffer;
 import org.vmstudio.visor.api.common.network.buffer.PoseTrackersBuffer;
 import org.vmstudio.visor.api.common.network.toclient.vrstate.other.*;
-import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McPlayer;
+import org.vmstudio.visor.api.compatibility.multiversion.world.entity.McPlayer;
 import org.vmstudio.visor.api.server.VRServerSettings;
 import org.vmstudio.visor.api.server.player.VRServerPlayer;
 import org.vmstudio.visor.compatibility.flashback.FlashbackCompatHelper;

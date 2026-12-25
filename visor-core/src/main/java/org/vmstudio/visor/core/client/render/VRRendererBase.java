@@ -8,9 +8,9 @@ import me.phoenixra.atumvr.api.utils.GLUtils;
 import org.vmstudio.visor.api.client.gui.overlays.framework.VROverlayScreen;
 import org.vmstudio.visor.api.client.render.VRRenderPass;
 import org.vmstudio.visor.api.client.render.VRRenderer;
-import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
 import org.vmstudio.visor.core.client.render.context.RenderContext;
 import org.vmstudio.visor.core.client.render.helpers.MirrorHelper;
 import org.vmstudio.visor.core.client.render.helpers.RenderStateHelper;
@@ -30,7 +30,7 @@ import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.vmstudio.visor.api.client.settings.enums.MirrorMode;
 import org.vmstudio.visor.api.common.utils.LoggerUtils;
 import net.minecraft.client.Minecraft;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McFeatureRenderDispatcher;
+import org.vmstudio.visor.api.compatibility.multiversion.render.McFeatureRenderDispatcher;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.lwjgl.system.MemoryStack;
@@ -40,7 +40,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.vmstudio.visor.core.client.ClientContext;
-import org.vmstudio.visor.api.compatibility.mcversion.render.device.McGpuDevice;
+import org.vmstudio.visor.api.compatibility.multiversion.render.device.McGpuDevice;
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
 public abstract class VRRendererBase implements VRRenderer {

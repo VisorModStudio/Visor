@@ -1,8 +1,8 @@
 //? if >=1.20.1 <=1.21.8 {
 /*package org.vmstudio.visor.mixin.client.renderer.entity.player;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McCamera;
-import org.vmstudio.visor.api.compatibility.mcversion.world.player.McAbstractClientPlayer;
+import org.vmstudio.visor.api.compatibility.multiversion.McCamera;
+import org.vmstudio.visor.api.compatibility.multiversion.world.player.McAbstractClientPlayer;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;

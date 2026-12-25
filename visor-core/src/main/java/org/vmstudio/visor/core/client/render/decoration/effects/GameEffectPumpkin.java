@@ -1,10 +1,10 @@
 package org.vmstudio.visor.core.client.render.decoration.effects;
 
 import net.minecraft.world.entity.EquipmentSlot;
-import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McDrawInputs;
-import org.vmstudio.visor.api.compatibility.mcversion.McDeltaTracker;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
+import org.vmstudio.visor.api.compatibility.multiversion.McIdentifier;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McDrawInputs;
+import org.vmstudio.visor.api.compatibility.multiversion.McDeltaTracker;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McVertexBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -22,7 +22,7 @@ import org.vmstudio.visor.api.client.render.decoration.effects.VRGameEffect;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.vmstudio.visor.api.common.player.VRPose;
-import org.vmstudio.visor.api.compatibility.mcversion.world.item.McItemStack;
+import org.vmstudio.visor.api.compatibility.multiversion.world.item.McItemStack;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.render.VRShaders;
 

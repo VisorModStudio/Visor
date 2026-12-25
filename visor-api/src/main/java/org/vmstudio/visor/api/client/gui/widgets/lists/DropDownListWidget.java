@@ -1,13 +1,13 @@
 package org.vmstudio.visor.api.client.gui.widgets.lists;
 
-import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.McGuiEventListener;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.widget.McGuiEventListener;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.types.McButton;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.widget.types.McButton;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;

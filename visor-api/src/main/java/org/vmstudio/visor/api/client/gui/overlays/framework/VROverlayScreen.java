@@ -32,9 +32,9 @@ import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 import org.vmstudio.visor.api.common.player.VRPose;
 import org.vmstudio.visor.api.common.utils.VRMathUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McScreen;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiInput;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McScreen;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiGraphics;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiInput;
 
 import java.io.IOException;
 import java.util.*;

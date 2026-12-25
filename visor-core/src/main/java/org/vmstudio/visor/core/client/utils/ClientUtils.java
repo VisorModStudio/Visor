@@ -1,8 +1,8 @@
 package org.vmstudio.visor.core.client.utils;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
-import org.vmstudio.visor.api.compatibility.mcversion.util.McLightCoordsUtil;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.util.McLightCoordsUtil;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiUtils;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.realmsclient.RealmsMainScreen;
 import net.minecraft.client.Minecraft;

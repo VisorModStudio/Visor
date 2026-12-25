@@ -1,7 +1,7 @@
 package org.vmstudio.visor.core.client.render.helpers;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McVertexBuilder;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
 import org.joml.Matrix4f;

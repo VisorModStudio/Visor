@@ -2,11 +2,10 @@ package org.vmstudio.visor.api.client.gui.widgets.lists;
 
 
 import com.mojang.blaze3d.platform.InputConstants;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McScreen;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.McGuiEventListener;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiInput;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.McRenderable;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.widget.McGuiEventListener;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiInput;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.widget.McRenderable;
 import lombok.Getter;
 import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.client.gui.GuiTexture;
@@ -20,7 +19,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlState;
 
 
 /**

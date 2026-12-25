@@ -1,6 +1,6 @@
 package org.vmstudio.visor.core.client.tasks.types;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.api.client.input.HapticFeedback;
 import lombok.Getter;
 import lombok.Setter;
@@ -44,7 +44,7 @@ import org.vmstudio.visor.api.client.tasks.VisorTask;
 import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.vmstudio.visor.api.common.eventbus.event.VREvent;
-import org.vmstudio.visor.api.compatibility.mcversion.util.McUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.util.McUtils;
 import org.vmstudio.visor.compatibility.sable.SableCompatHelper;
 import org.vmstudio.visor.api.common.network.toserver.SwingAttackPayloadToServer;
 import org.vmstudio.visor.api.common.network.toserver.SwingBlockPayloadToServer;

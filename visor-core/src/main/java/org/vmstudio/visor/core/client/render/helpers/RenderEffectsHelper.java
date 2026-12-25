@@ -1,15 +1,14 @@
 package org.vmstudio.visor.core.client.render.helpers;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McDrawInputs;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McProjection;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McShaders;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McModelViewStack;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McDrawInputs;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McProjection;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McShaders;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McVertexBuilder;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McModelViewStack;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import me.phoenixra.atumvr.api.enums.EyeType;
 import org.vmstudio.visor.api.client.gui.helpers.TexturesHelper;
@@ -165,13 +164,13 @@ public class RenderEffectsHelper {
         /*maskEnabledStencil = !GL11C.glIsEnabled(GL11C.GL_STENCIL_TEST);
         GL11.glEnable(GL11.GL_STENCIL_TEST);
 
-        org.vmstudio.visor.api.compatibility.mcversion.render.device.McGlStateManager.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_REPLACE);
-        org.vmstudio.visor.api.compatibility.mcversion.render.device.McGlStateManager.stencilMask(0xFF);
-        org.vmstudio.visor.api.compatibility.mcversion.render.device.McGlStateManager.stencilFunc(GL11.GL_ALWAYS, 0xFF, 0xFF);
-        org.vmstudio.visor.api.compatibility.mcversion.render.device.McGlStateManager.clearStencil(0);
-        org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState.clearDepth(1);
-        org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState.colorMask(true, true, true, true);
-        org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState.clear(GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_STENCIL_BUFFER_BIT);
+        org.vmstudio.visor.api.compatibility.multiversion.render.device.McGlStateManager.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_REPLACE);
+        org.vmstudio.visor.api.compatibility.multiversion.render.device.McGlStateManager.stencilMask(0xFF);
+        org.vmstudio.visor.api.compatibility.multiversion.render.device.McGlStateManager.stencilFunc(GL11.GL_ALWAYS, 0xFF, 0xFF);
+        org.vmstudio.visor.api.compatibility.multiversion.render.device.McGlStateManager.clearStencil(0);
+        org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlState.clearDepth(1);
+        org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlState.colorMask(true, true, true, true);
+        org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlState.clear(GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_STENCIL_BUFFER_BIT);
         *///?}
     }
 
@@ -179,9 +178,9 @@ public class RenderEffectsHelper {
         //? if >=1.21.2 {
         RenderStateHelper.restoreAfterExternalRender();
         //?} else {
-        /*org.vmstudio.visor.api.compatibility.mcversion.render.device.McGlStateManager.stencilMask(0);
-        org.vmstudio.visor.api.compatibility.mcversion.render.device.McGlStateManager.stencilFunc(GL11.GL_NOTEQUAL, 0xFF, 0xFF);
-        org.vmstudio.visor.api.compatibility.mcversion.render.device.McGlStateManager.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_KEEP);
+        /*org.vmstudio.visor.api.compatibility.multiversion.render.device.McGlStateManager.stencilMask(0);
+        org.vmstudio.visor.api.compatibility.multiversion.render.device.McGlStateManager.stencilFunc(GL11.GL_NOTEQUAL, 0xFF, 0xFF);
+        org.vmstudio.visor.api.compatibility.multiversion.render.device.McGlStateManager.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_KEEP);
         RenderStateHelper.restoreAfterExternalRender(true);
         *///?}
     }

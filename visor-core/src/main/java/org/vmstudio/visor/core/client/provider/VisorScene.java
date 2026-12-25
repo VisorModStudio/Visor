@@ -1,11 +1,11 @@
 package org.vmstudio.visor.core.client.provider;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McProjection;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGameRenderer;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McModelViewStack;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McProjection;
+import org.vmstudio.visor.api.compatibility.multiversion.render.McGameRenderer;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McModelViewStack;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.vertex.PoseStack;

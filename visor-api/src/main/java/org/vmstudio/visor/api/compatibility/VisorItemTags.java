@@ -3,7 +3,7 @@ package org.vmstudio.visor.api.compatibility;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
+import org.vmstudio.visor.api.compatibility.multiversion.McIdentifier;
 
 //@TODO use it in more cases with ItemClassifier
 public class VisorItemTags {

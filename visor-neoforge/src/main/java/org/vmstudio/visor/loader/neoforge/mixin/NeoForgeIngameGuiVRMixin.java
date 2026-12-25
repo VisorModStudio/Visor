@@ -2,7 +2,7 @@ package org.vmstudio.visor.loader.neoforge.mixin;
 
 import org.spongepowered.asm.mixin.Unique;
 import org.vmstudio.visor.api.client.ClientFeature;
-import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import net.minecraft.client.Minecraft;

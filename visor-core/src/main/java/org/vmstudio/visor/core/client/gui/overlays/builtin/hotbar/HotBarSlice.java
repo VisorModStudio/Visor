@@ -2,7 +2,7 @@ package org.vmstudio.visor.core.client.gui.overlays.builtin.hotbar;
 
 import lombok.Getter;
 import org.vmstudio.visor.api.client.gui.GuiTexture;
-import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
+import org.vmstudio.visor.api.compatibility.multiversion.McIdentifier;
 
 public enum HotBarSlice {
     CENTER(0, GuiTexture.of(McIdentifier.create(

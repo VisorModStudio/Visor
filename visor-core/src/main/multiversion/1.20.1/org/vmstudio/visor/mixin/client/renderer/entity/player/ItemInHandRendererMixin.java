@@ -4,7 +4,7 @@
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McFeatureRenderDispatcher;
+import org.vmstudio.visor.api.compatibility.multiversion.render.McFeatureRenderDispatcher;
 //? if <26.2 {
 /^import net.minecraft.client.renderer.MultiBufferSource;
 ^///?}

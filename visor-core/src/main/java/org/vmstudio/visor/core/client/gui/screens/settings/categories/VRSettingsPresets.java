@@ -1,7 +1,7 @@
 package org.vmstudio.visor.core.client.gui.screens.settings.categories;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.McIdentifier;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiUtils;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;
 import org.vmstudio.visor.api.client.gui.GuiTexture;
 import org.vmstudio.visor.api.client.gui.helpers.GuiHelper;
@@ -16,7 +16,7 @@ import org.vmstudio.visor.api.client.gui.widgets.lists.CheckboxList;
 import org.vmstudio.visor.api.client.gui.widgets.lists.TexturedSelectionList;
 import org.vmstudio.visor.api.client.gui.widgets.sets.DynamicWidgetSet;
 import org.vmstudio.visor.api.common.addon.component.ComponentIds;
-import org.vmstudio.visor.api.compatibility.mcversion.util.McClientUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.util.McClientUtils;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorClientImpl;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.settings.VROverlaySettings;

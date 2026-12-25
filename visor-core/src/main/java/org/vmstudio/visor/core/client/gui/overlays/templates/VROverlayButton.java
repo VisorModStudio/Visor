@@ -15,7 +15,7 @@ import org.vmstudio.visor.api.client.gui.overlays.options.OverlayOptionGroup;
 import org.vmstudio.visor.api.client.gui.overlays.options.types.OverlayOptionsPose;
 import org.vmstudio.visor.api.client.gui.overlays.framework.template.VROverlayTemplateScreen;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
-import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.gui.overlays.options.OverlayOptionsButtonTemplate;
 import org.vmstudio.visor.core.client.gui.overlays.options.OverlayOptionsButtonTemplate.ActionType;

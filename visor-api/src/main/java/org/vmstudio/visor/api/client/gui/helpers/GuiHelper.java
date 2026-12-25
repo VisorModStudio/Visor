@@ -3,7 +3,7 @@ package org.vmstudio.visor.api.client.gui.helpers;
 import net.minecraft.util.Util;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiGraphics;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 

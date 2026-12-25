@@ -1,6 +1,6 @@
 package org.vmstudio.visor.core.client.player;
 
-import org.vmstudio.visor.api.compatibility.mcversion.*;
+import org.vmstudio.visor.api.compatibility.multiversion.*;
 import lombok.Getter;
 
 import lombok.Setter;
@@ -19,9 +19,9 @@ import org.vmstudio.visor.api.common.network.toserver.vrstate.ActiveHandPayloadT
 import org.vmstudio.visor.api.common.player.VRPose;
 import org.vmstudio.visor.api.common.player.VRPlayer;
 import org.vmstudio.visor.api.common.utils.VRMathUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McEntity;
-import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McEntityDimensions;
-import org.vmstudio.visor.api.compatibility.mcversion.world.player.McClientInput;
+import org.vmstudio.visor.api.compatibility.multiversion.world.entity.McEntity;
+import org.vmstudio.visor.api.compatibility.multiversion.world.entity.McEntityDimensions;
+import org.vmstudio.visor.api.compatibility.multiversion.world.player.McClientInput;
 import org.vmstudio.visor.api.server.VRServerSettings;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.player.pose.FirstPersonCameraStabilizer;

@@ -14,7 +14,7 @@ import org.vmstudio.visor.api.client.events.SessionStateChangedVREvent;
 import org.vmstudio.visor.api.client.render.RenderPhase;
 import org.vmstudio.visor.api.client.render.VRRenderPass;
 import org.vmstudio.visor.api.client.render.VRSceneType;
-import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.gui.screens.VRInactiveScreen;
 import org.vmstudio.visor.core.client.gui.screens.VRPauseMenuScreen;
 import org.vmstudio.visor.core.client.gui.screens.VRErrorReportScreen;
@@ -24,7 +24,7 @@ import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.vmstudio.visor.api.common.utils.LoggerUtils;
 import org.jetbrains.annotations.NotNull;
 import org.vmstudio.visor.core.client.utils.ClientUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.render.device.McGpuDevice;
+import org.vmstudio.visor.api.compatibility.multiversion.render.device.McGpuDevice;
 
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 

@@ -3,7 +3,7 @@ package org.vmstudio.visor.mixin.client.renderer.blaze3d;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.Window;
 import org.vmstudio.visor.api.client.gui.overlays.framework.VROverlayScreen;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.extensions.client.WindowExtension;

@@ -6,7 +6,7 @@ import lombok.experimental.Accessors;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;
 import org.vmstudio.visor.api.client.gui.GuiTexture;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiGraphics;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;

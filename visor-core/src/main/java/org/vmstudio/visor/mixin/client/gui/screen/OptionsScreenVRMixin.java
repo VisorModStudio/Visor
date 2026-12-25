@@ -1,7 +1,7 @@
 //? if >=1.20.6 {
 package org.vmstudio.visor.mixin.client.gui.screen;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.gui.screens.settings.VRSettingsScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;

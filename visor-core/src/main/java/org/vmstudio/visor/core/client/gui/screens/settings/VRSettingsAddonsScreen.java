@@ -1,17 +1,17 @@
 package org.vmstudio.visor.core.client.gui.screens.settings;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiInput;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiGraphics;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiInput;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.vmstudio.visor.core.client.ClientContext;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.types.McObjectSelectionList;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.widget.types.McObjectSelectionList;
 import net.minecraft.client.gui.screens.Screen;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McScreen;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McScreen;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

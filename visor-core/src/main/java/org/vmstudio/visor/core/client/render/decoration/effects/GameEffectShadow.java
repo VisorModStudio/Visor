@@ -1,8 +1,8 @@
 package org.vmstudio.visor.core.client.render.decoration.effects;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McDrawInputs;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McDrawInputs;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McVertexBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import me.phoenixra.atumvr.api.misc.color.AtumColorImmutable;
 import net.minecraft.world.entity.Pose;

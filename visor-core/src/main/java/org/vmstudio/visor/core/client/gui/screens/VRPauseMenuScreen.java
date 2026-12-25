@@ -6,12 +6,12 @@ import net.minecraft.client.gui.screens.*;
 //? if >=1.21.9 {
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 //?}
-import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McScreen;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McScreen;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
-import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McPlayer;
+import org.vmstudio.visor.api.compatibility.multiversion.world.entity.McPlayer;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.gui.screens.settings.VRSettingsScreen;
 import org.vmstudio.visor.core.client.tasks.types.TaskHotBar;

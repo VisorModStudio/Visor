@@ -2,7 +2,7 @@ package org.vmstudio.visor.core.client.gui.overlays.builtin.settings;
 
 import org.vmstudio.visor.api.client.gui.GuiTexture;
 import net.minecraft.resources.Identifier;
-import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
+import org.vmstudio.visor.api.compatibility.multiversion.McIdentifier;
 
 public interface SettingsTextures {
 

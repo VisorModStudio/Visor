@@ -1,7 +1,7 @@
 package org.vmstudio.visor.core.client.tasks.types.movement.vehicle;
 
 
-import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import lombok.Getter;
 import me.phoenixra.atumvr.api.enums.ControllerType;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
@@ -10,7 +10,7 @@ import org.vmstudio.visor.api.client.tasks.TaskType;
 import org.vmstudio.visor.api.client.tasks.VisorTask;
 import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
-import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McEntity;
+import org.vmstudio.visor.api.compatibility.multiversion.world.entity.McEntity;
 import org.vmstudio.visor.core.client.ClientContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;

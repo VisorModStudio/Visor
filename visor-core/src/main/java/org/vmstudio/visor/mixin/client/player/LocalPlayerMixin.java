@@ -9,7 +9,7 @@ import org.vmstudio.visor.core.client.player.VRAimPicker;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
 import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.network.toserver.TeleportMovePayloadToServer;
-import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McLivingEntity;
+import org.vmstudio.visor.api.compatibility.multiversion.world.entity.McLivingEntity;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.network.ClientNetworking;

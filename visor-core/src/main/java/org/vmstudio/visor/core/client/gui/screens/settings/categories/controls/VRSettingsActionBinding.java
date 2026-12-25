@@ -1,6 +1,6 @@
 package org.vmstudio.visor.core.client.gui.screens.settings.categories.controls;
 
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiInput;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiInput;
 import com.google.common.collect.Lists;
 import me.phoenixra.atumvr.api.input.action.VRActionIdentifier;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;

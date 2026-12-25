@@ -9,7 +9,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetTooltipHolder;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import org.spongepowered.asm.mixin.Shadow;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.types.McButton;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.widget.types.McButton;
 
 
 public class TooltipMixins {

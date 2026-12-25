@@ -1,14 +1,14 @@
 package org.vmstudio.visor.api.client.gui.widgets.sets;
 
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.McGuiEventListener;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.widget.McGuiEventListener;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import org.vmstudio.visor.api.client.gui.GuiTexture;
 import org.vmstudio.visor.api.client.gui.overlays.options.OptionTextures;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.McWidget;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.widget.McWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;

@@ -2,10 +2,10 @@ package org.vmstudio.visor.core.client.render.helpers;
 
 import me.phoenixra.atumvr.api.utils.GLUtils;
 import org.lwjgl.opengl.GL11C;
-import org.vmstudio.visor.api.compatibility.mcversion.render.device.McCommandEncoder;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McFeatureRenderDispatcher;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.multiversion.render.device.McCommandEncoder;
+import org.vmstudio.visor.api.compatibility.multiversion.render.McFeatureRenderDispatcher;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
 import org.vmstudio.visor.core.client.VisorClientImpl;
 
 import java.util.HashSet;

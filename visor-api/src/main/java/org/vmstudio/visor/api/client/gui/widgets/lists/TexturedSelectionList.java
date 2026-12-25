@@ -1,8 +1,7 @@
 package org.vmstudio.visor.api.client.gui.widgets.lists;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import lombok.Getter;
 import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.client.gui.helpers.GuiHelper;
@@ -27,13 +26,13 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McScreen;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.types.McSelectionList;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McScreen;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.widget.types.McSelectionList;
 
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlState;
 
 
 public class TexturedSelectionList extends McSelectionList<TexturedSelectionList.TexturedRow> {

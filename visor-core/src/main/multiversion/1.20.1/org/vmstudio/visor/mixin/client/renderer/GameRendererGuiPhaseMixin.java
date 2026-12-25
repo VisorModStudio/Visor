@@ -7,7 +7,7 @@ import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.extensions.client.MinecraftExtension;
 import org.vmstudio.visor.extensions.client.render.GameRendererExtension;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 //? if <1.21.2 {
 /^import net.minecraft.client.gui.GuiGraphics;
 ^///?}

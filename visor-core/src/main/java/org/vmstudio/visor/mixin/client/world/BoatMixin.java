@@ -1,6 +1,6 @@
 package org.vmstudio.visor.mixin.client.world;
 
-import org.vmstudio.visor.api.compatibility.mcversion.world.player.McClientInput;
+import org.vmstudio.visor.api.compatibility.multiversion.world.player.McClientInput;
 import com.llamalad7.mixinextras.sugar.Local;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
 import org.vmstudio.visor.api.common.HandType;

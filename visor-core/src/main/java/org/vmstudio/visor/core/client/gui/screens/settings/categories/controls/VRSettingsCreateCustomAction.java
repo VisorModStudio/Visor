@@ -1,7 +1,7 @@
 package org.vmstudio.visor.core.client.gui.screens.settings.categories.controls;
 
 import org.vmstudio.visor.api.client.input.action.framework.VRActionKeyCustom;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiUtils;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;
 import org.vmstudio.visor.api.client.gui.helpers.GuiHelper;
 import org.vmstudio.visor.api.client.gui.overlays.options.OptionTextures;

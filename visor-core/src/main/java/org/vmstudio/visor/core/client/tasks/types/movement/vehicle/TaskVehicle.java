@@ -1,6 +1,6 @@
 package org.vmstudio.visor.core.client.tasks.types.movement.vehicle;
 
-import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McEntity;
+import org.vmstudio.visor.api.compatibility.multiversion.world.entity.McEntity;
 import org.vmstudio.visor.core.common.CommonUtils;
 import lombok.Getter;
 import org.vmstudio.visor.api.common.player.VRPose;

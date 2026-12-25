@@ -4,7 +4,7 @@ import me.phoenixra.atumvr.api.misc.color.AtumColor;
 import org.vmstudio.visor.api.client.gui.GuiTexture;
 import org.vmstudio.visor.api.client.gui.helpers.TexturesHelper;
 import net.minecraft.resources.Identifier;
-import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
+import org.vmstudio.visor.api.compatibility.multiversion.McIdentifier;
 
 public interface OptionTextures {
     Identifier RESOURCE_2 = McIdentifier.create(

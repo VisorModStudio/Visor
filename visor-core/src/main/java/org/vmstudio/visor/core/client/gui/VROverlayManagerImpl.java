@@ -1,10 +1,10 @@
 package org.vmstudio.visor.core.client.gui;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McProjection;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McModelViewStack;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McProjection;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McModelViewStack;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiGraphics;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -33,7 +33,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.vmstudio.visor.api.client.gui.overlays.options.types.*;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McBlendFactor;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McBlendFactor;
 
 import java.util.ArrayList;
 import java.util.List;

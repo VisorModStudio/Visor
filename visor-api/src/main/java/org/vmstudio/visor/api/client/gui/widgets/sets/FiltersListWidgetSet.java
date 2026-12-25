@@ -1,6 +1,6 @@
 package org.vmstudio.visor.api.client.gui.widgets.sets;
 
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiUtils;
 import lombok.Getter;
 import lombok.Setter;
 import me.phoenixra.atumconfig.api.tuples.PairRecord;

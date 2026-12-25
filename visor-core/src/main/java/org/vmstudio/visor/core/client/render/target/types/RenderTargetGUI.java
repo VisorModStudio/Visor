@@ -10,12 +10,10 @@ import org.vmstudio.visor.core.client.VisorClientImpl;
 import org.vmstudio.visor.core.client.render.helpers.RenderStateHelper;
 import org.vmstudio.visor.core.client.render.target.RenderTargetHolder;
 import org.vmstudio.visor.core.client.render.target.VRRenderTarget;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
-
-import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
 @Getter
 public class RenderTargetGUI implements RenderTargetHolder {

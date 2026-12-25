@@ -4,7 +4,7 @@ import lombok.Getter;
 import org.vmstudio.visor.api.client.gui.GuiTexture;
 import org.vmstudio.visor.api.client.gui.widgets.info.WidgetInfoValueDrag;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.McWidget;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.widget.McWidget;
 import net.minecraft.network.chat.Component;
 
 

@@ -1,6 +1,6 @@
 package org.vmstudio.visor.compatibility.flashback.mixin;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import net.minecraft.client.gui.screens.AlertScreen;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;

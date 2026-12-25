@@ -1,7 +1,7 @@
 package org.vmstudio.visor.core.client.network;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiUtils;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.vmstudio.visor.api.ModLoader;
@@ -16,7 +16,7 @@ import org.vmstudio.visor.api.common.network.toserver.HandshakePayloadToServer;
 import org.vmstudio.visor.api.common.network.VisorPayloadToServer;
 import org.vmstudio.visor.api.common.network.toserver.vrstate.*;
 import org.vmstudio.visor.api.common.player.VRPlayer;
-import org.vmstudio.visor.api.compatibility.mcversion.util.McClientUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.util.McClientUtils;
 import org.vmstudio.visor.api.server.VRServerSettings;
 import org.vmstudio.visor.compatibility.RecorderModHelper;
 import org.vmstudio.visor.compatibility.replaymod.ReplayCompatHelper;

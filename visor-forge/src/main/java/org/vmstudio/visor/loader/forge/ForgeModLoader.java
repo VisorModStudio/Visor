@@ -8,7 +8,7 @@ import net.minecraft.resources.Identifier;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import java.util.concurrent.RejectedExecutionException;
-import org.vmstudio.visor.api.compatibility.mcversion.McDeltaTracker;
+import org.vmstudio.visor.api.compatibility.multiversion.McDeltaTracker;
 import java.util.concurrent.ConcurrentHashMap;
 //? if >=1.20.2 {
 import net.minecraftforge.event.network.CustomPayloadEvent;
@@ -365,7 +365,7 @@ public class ForgeModLoader implements ModLoader {
             if (renderer == null) {
                 return false;
             }
-            renderer.render(mat, org.vmstudio.visor.api.compatibility.mcversion.render.McFeatureRenderDispatcher.collector());
+            renderer.render(mat, org.vmstudio.visor.api.compatibility.multiversion.render.McFeatureRenderDispatcher.collector());
             return true;
         }
     }

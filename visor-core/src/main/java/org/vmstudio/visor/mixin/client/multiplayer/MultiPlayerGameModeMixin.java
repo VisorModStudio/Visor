@@ -15,7 +15,7 @@ import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
 import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.server.VRServerSettings;
 import org.vmstudio.visor.api.compatibility.ItemClassifier;
-import org.vmstudio.visor.api.compatibility.mcversion.world.item.McItemUseAnim;
+import org.vmstudio.visor.api.compatibility.multiversion.world.item.McItemUseAnim;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.player.VRAimPicker;

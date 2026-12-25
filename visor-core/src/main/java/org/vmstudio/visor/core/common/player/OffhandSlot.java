@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.common.player.VRPlayer;
-import org.vmstudio.visor.api.compatibility.mcversion.world.item.McItemStack;
+import org.vmstudio.visor.api.compatibility.multiversion.world.item.McItemStack;
 import org.vmstudio.visor.api.server.VRServerSettings;
 
 public class OffhandSlot extends Slot {

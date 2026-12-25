@@ -1,7 +1,7 @@
 //? if >=1.20.1 <=1.21.5 {
 /*package org.vmstudio.visor.mixin.client.renderer;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
+import org.vmstudio.visor.api.compatibility.multiversion.render.vertex.McPoseStack;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;

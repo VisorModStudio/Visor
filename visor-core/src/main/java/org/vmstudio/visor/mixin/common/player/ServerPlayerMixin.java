@@ -5,9 +5,9 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 //?} else {
 //?}
-import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McPlayer;
-import org.vmstudio.visor.api.compatibility.mcversion.world.item.McItemStack;
-import org.vmstudio.visor.api.compatibility.mcversion.world.item.McItemUseAnim;
+import org.vmstudio.visor.api.compatibility.multiversion.world.entity.McPlayer;
+import org.vmstudio.visor.api.compatibility.multiversion.world.item.McItemStack;
+import org.vmstudio.visor.api.compatibility.multiversion.world.item.McItemUseAnim;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.tags.DamageTypeTags;
@@ -98,8 +98,8 @@ public abstract class ServerPlayerMixin
     /*@WrapMethod(method = "readAdditionalSaveData")
     protected void visor$wrapReadData(CompoundTag compound, Operation<Void> original) {
         original.call(compound);
-        visor$rotationYCached = org.vmstudio.visor.api.compatibility.mcversion.McCompoundTag.getFloatOrDefault(compound, "visor$rotation_y", 0.0F);
-        visor$offhandSlotCached = org.vmstudio.visor.api.compatibility.mcversion.McCompoundTag.getIntOrDefault(compound, "visor$offhand_slot", -1);
+        visor$rotationYCached = org.vmstudio.visor.api.compatibility.multiversion.McCompoundTag.getFloatOrDefault(compound, "visor$rotation_y", 0.0F);
+        visor$offhandSlotCached = org.vmstudio.visor.api.compatibility.multiversion.McCompoundTag.getIntOrDefault(compound, "visor$offhand_slot", -1);
     }
     @WrapMethod(method = "addAdditionalSaveData")
     protected void visor$wrapSaveData(CompoundTag compound, Operation<Void> original) {

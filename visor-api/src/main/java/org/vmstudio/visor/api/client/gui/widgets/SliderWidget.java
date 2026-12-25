@@ -8,7 +8,7 @@ import org.vmstudio.visor.api.client.gui.widgets.info.WidgetInfoSlider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.McWidget;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.widget.McWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;

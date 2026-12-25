@@ -1,10 +1,10 @@
 package org.vmstudio.visor.core.client.render.helpers;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McProjection;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McFog;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McModelViewStack;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McProjection;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McFog;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McModelViewStack;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import me.phoenixra.atumvr.api.enums.EyeType;
@@ -12,13 +12,13 @@ import org.vmstudio.visor.extensions.client.WindowExtension;
 import org.vmstudio.visor.core.client.render.VRShaders;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.vmstudio.visor.core.client.utils.ClientUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiGraphics;
 import org.joml.Matrix4f;
 
 import java.util.List;
 
 import org.vmstudio.visor.core.client.ClientContext;
-import org.vmstudio.visor.api.compatibility.mcversion.render.device.McGlStateManager;
+import org.vmstudio.visor.api.compatibility.multiversion.render.device.McGlStateManager;
 
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 

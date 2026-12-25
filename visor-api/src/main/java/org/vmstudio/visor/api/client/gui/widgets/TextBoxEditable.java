@@ -1,8 +1,8 @@
 package org.vmstudio.visor.api.client.gui.widgets;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.McGuiEventListener;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.widget.McGuiEventListener;
 import lombok.Getter;
 import lombok.Setter;
 import org.vmstudio.visor.api.VisorAPI;
@@ -13,7 +13,7 @@ import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.McWidget;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.widget.McWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.sounds.SoundManager;
@@ -23,9 +23,9 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiInput;
-import org.vmstudio.visor.api.compatibility.mcversion.util.McStringUtil;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiGraphics;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiInput;
+import org.vmstudio.visor.api.compatibility.multiversion.util.McStringUtil;
 
 import java.util.ArrayList;
 import java.util.List;

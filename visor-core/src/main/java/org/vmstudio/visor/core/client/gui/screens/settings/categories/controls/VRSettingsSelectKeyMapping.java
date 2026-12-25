@@ -15,7 +15,7 @@ import org.vmstudio.visor.api.client.gui.widgets.info.WidgetInfoEditBox;
 import org.vmstudio.visor.api.client.gui.widgets.info.WidgetInfoSelectionList;
 import org.vmstudio.visor.api.client.gui.widgets.sets.SearchableListWidgetSet;
 import org.vmstudio.visor.api.client.input.InputHelper;
-import org.vmstudio.visor.api.compatibility.mcversion.util.McClientUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.util.McClientUtils;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.settings.VROverlaySettings;
 import org.vmstudio.visor.core.client.gui.screens.settings.OptionWidgetEntry;
 import org.vmstudio.visor.core.client.gui.screens.settings.VROptionsSet;

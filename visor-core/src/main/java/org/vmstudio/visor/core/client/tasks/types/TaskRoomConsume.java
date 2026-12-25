@@ -1,7 +1,7 @@
 package org.vmstudio.visor.core.client.tasks.types;
 
-import org.vmstudio.visor.api.compatibility.mcversion.world.item.McItemUseAnim;
-import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.world.item.McItemUseAnim;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.api.client.input.HapticFeedback;
 import lombok.Getter;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;

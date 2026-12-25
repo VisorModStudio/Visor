@@ -1,10 +1,10 @@
 package org.vmstudio.visor.core.client.render.decoration.hand;
 
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
-import org.vmstudio.visor.api.compatibility.mcversion.world.item.McEnchantmentHelper;
-import org.vmstudio.visor.api.compatibility.mcversion.world.item.McItemStack;
-import org.vmstudio.visor.api.compatibility.mcversion.world.item.McItemUseAnim;
+import org.vmstudio.visor.api.compatibility.multiversion.render.vertex.McPoseStack;
+import org.vmstudio.visor.api.compatibility.multiversion.world.item.McEnchantmentHelper;
+import org.vmstudio.visor.api.compatibility.multiversion.world.item.McItemStack;
+import org.vmstudio.visor.api.compatibility.multiversion.world.item.McItemUseAnim;
 import org.vmstudio.visor.api.client.input.HapticFeedback;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -44,7 +44,7 @@ import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.vmstudio.visor.api.common.addon.component.ComponentPriority;
 import org.vmstudio.visor.api.compatibility.ItemClassifier;
-import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McLivingEntity;
+import org.vmstudio.visor.api.compatibility.multiversion.world.entity.McLivingEntity;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.VROverlayItemPoseTest;

@@ -1,10 +1,10 @@
 package org.vmstudio.visor.core.client.render.decoration;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McFog;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McFog;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlState;
 import com.mojang.blaze3d.vertex.PoseStack;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McModelViewStack;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McModelViewStack;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
 import org.vmstudio.visor.core.client.render.helpers.RenderPoseHelper;
 import org.vmstudio.visor.core.client.render.helpers.RenderStateHelper;
 import lombok.Getter;

@@ -9,12 +9,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.vmstudio.visor.api.compatibility.mcversion.input.McInputConstants;
-import org.vmstudio.visor.api.compatibility.mcversion.input.McKeyboardHandler;
-import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
-import org.vmstudio.visor.api.compatibility.mcversion.input.McMouseHandler;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiInput;
-import org.vmstudio.visor.api.compatibility.mcversion.util.McClientUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.input.McInputConstants;
+import org.vmstudio.visor.api.compatibility.multiversion.input.McKeyboardHandler;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.input.McMouseHandler;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiInput;
+import org.vmstudio.visor.api.compatibility.multiversion.util.McClientUtils;
 
 import java.util.BitSet;
 import java.util.HashMap;

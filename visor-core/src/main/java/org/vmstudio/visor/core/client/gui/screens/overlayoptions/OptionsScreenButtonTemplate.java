@@ -1,7 +1,7 @@
 package org.vmstudio.visor.core.client.gui.screens.overlayoptions;
 
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiGraphics;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiInput;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiGraphics;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiInput;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;
 import org.vmstudio.visor.api.client.gui.overlays.VROverlay;
 import org.vmstudio.visor.api.client.gui.overlays.options.OptionsScreen;

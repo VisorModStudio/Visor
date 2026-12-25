@@ -11,7 +11,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.ai.attributes.Attribute;
-import org.vmstudio.visor.api.compatibility.mcversion.world.item.McItemStack;
+import org.vmstudio.visor.api.compatibility.multiversion.world.item.McItemStack;
 import net.minecraft.world.entity.player.Abilities;
 import org.vmstudio.visor.core.common.player.VROffhandEquipment;
 //? if >=1.21.5 {

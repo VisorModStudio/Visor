@@ -3,8 +3,8 @@ package org.vmstudio.visor.core.client.render.target;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import lombok.Getter;
 import org.vmstudio.visor.api.ModLoader;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
 import org.vmstudio.visor.compatibility.ShaderCompatHelper;
 import org.vmstudio.visor.extensions.client.render.RenderTargetExtension;
 

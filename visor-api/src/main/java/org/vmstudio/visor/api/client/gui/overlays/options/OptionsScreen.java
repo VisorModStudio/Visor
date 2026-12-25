@@ -3,7 +3,7 @@ package org.vmstudio.visor.api.client.gui.overlays.options;
 import lombok.Getter;
 import org.vmstudio.visor.api.client.gui.GuiTexture;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McScreen;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McScreen;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 

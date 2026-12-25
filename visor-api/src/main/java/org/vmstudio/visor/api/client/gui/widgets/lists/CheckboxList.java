@@ -19,12 +19,12 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.widget.types.McSelectionList;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.widget.types.McSelectionList;
 
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlState;
 
 public class CheckboxList extends McSelectionList<CheckboxList.CheckboxEntry> {
 

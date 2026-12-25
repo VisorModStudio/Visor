@@ -1,6 +1,6 @@
 package org.vmstudio.visor.core.client.render.decoration.effects;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McDeltaTracker;
+import org.vmstudio.visor.api.compatibility.multiversion.McDeltaTracker;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
@@ -14,8 +14,6 @@ import org.vmstudio.visor.core.client.render.decoration.decorators.winscreen.VRE
 import org.vmstudio.visor.core.client.render.helpers.RenderEffectsHelper;
 import org.vmstudio.visor.core.client.render.helpers.RenderPoseHelper;
 import org.vmstudio.visor.core.client.render.helpers.RenderStateHelper;
-
-import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
 
 @RegisterVRGameEffect

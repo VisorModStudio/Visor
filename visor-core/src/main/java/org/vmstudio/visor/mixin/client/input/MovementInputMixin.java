@@ -3,8 +3,8 @@ package org.vmstudio.visor.mixin.client.input;
 
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Unique;
-import org.vmstudio.visor.api.compatibility.mcversion.world.player.McClientInput;
-import org.vmstudio.visor.api.compatibility.mcversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.world.player.McClientInput;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.tasks.types.movement.TaskRoomSneak;

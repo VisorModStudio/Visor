@@ -1,16 +1,16 @@
 package org.vmstudio.visor.core.client.render.decoration.decorators.mainmenu;
 
 import org.vmstudio.visor.api.VisorAPI;
-import org.vmstudio.visor.api.compatibility.mcversion.McIdentifier;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McShaders;
-import org.vmstudio.visor.api.compatibility.mcversion.render.texture.McDynamicTexture;
-import org.vmstudio.visor.api.compatibility.mcversion.render.texture.McNativeImage;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McSkyRenderer;
-import org.vmstudio.visor.api.compatibility.mcversion.render.texture.McTextureManager;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McVertexBuilder;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McDrawInputs;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.multiversion.McIdentifier;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McShaders;
+import org.vmstudio.visor.api.compatibility.multiversion.render.texture.McDynamicTexture;
+import org.vmstudio.visor.api.compatibility.multiversion.render.texture.McNativeImage;
+import org.vmstudio.visor.api.compatibility.multiversion.render.McSkyRenderer;
+import org.vmstudio.visor.api.compatibility.multiversion.render.texture.McTextureManager;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McVertexBuilder;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McDrawInputs;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderPipeline;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
@@ -26,7 +26,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11C;
 import org.vmstudio.visor.core.client.VisorClientImpl;
-import org.vmstudio.visor.api.compatibility.mcversion.render.pipeline.McBlendFactor;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McBlendFactor;
 
 import java.io.InputStream;
 import java.time.LocalTime;

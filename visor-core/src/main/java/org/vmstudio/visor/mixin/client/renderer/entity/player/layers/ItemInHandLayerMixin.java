@@ -1,8 +1,8 @@
 //? if >=1.21.3 {
 package org.vmstudio.visor.mixin.client.renderer.entity.player.layers;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McDeltaTracker;
-import org.vmstudio.visor.api.compatibility.mcversion.render.vertex.McPoseStack;
+import org.vmstudio.visor.api.compatibility.multiversion.McDeltaTracker;
+import org.vmstudio.visor.api.compatibility.multiversion.render.vertex.McPoseStack;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;

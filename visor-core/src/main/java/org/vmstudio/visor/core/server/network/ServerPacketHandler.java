@@ -16,9 +16,9 @@ import org.vmstudio.visor.api.common.network.toclient.vrstate.OffhandSlotPayload
 import org.vmstudio.visor.api.common.network.toclient.vrstate.RotationYPayloadToClient;
 import org.vmstudio.visor.api.common.network.toserver.*;
 import org.vmstudio.visor.api.common.network.toserver.vrstate.*;
-import org.vmstudio.visor.api.compatibility.mcversion.util.McUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McEntity;
-import org.vmstudio.visor.api.compatibility.mcversion.world.entity.McPlayer;
+import org.vmstudio.visor.api.compatibility.multiversion.util.McUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.world.entity.McEntity;
+import org.vmstudio.visor.api.compatibility.multiversion.world.entity.McPlayer;
 import org.vmstudio.visor.api.server.SupportedMovement;
 import org.vmstudio.visor.api.server.VRServerSettings;
 import org.vmstudio.visor.core.common.ServerConfig;

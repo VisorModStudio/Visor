@@ -22,7 +22,7 @@ Stonecutter code is harder to read and understand, therefore we need to minimize
 hide in abstractions.
 
 There are adapters, facades, bridges and replicas providing stability of logic in all versions Visor supports.
-For more info check api/compatibility/mcversion.
+For more info check api/compatibility/multiversion.
 Later, it will be migrated to separate project - MultiversionLib.
 
 4. Refactor with "Search in comments and strings"
