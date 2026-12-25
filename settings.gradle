@@ -10,8 +10,12 @@ pluginManagement {
     }
 }
 buildscript {
+    repositories {
+        mavenCentral()
+        maven { name = "JitPack"; url = "https://jitpack.io" }
+    }
     dependencies {
-        classpath files("libs/multiversion-gradle-0.2.0.jar")
+        classpath "com.github.MultiversionLib:MultiversionGradle:0.1.0"
     }
 }
 plugins {

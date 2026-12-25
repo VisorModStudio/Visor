@@ -9,10 +9,11 @@ repositories {
     maven { name = "Architectury"; url = "https://maven.architectury.dev/" }
     maven { name = "Forge"; url = "https://maven.minecraftforge.net/" }
     maven { name = "NeoForge"; url = "https://maven.neoforged.net/releases/" }
+    maven { name = "JitPack"; url = "https://jitpack.io" }
 }
 
 dependencies {
     implementation "dev.architectury.loom:dev.architectury.loom.gradle.plugin:1.17.493"
     implementation "com.gradleup.shadow:com.gradleup.shadow.gradle.plugin:9.6.1"
-    implementation files("../libs/multiversion-gradle-0.2.0.jar")
+    implementation "com.github.MultiversionLib:MultiversionGradle:0.1.0"
 }
