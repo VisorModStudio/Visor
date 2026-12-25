@@ -1,6 +1,7 @@
 package org.vmstudio.visor.api.compatibility.mcversion.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 //? if >=1.21 && <1.21.6 {
@@ -14,6 +15,14 @@ import org.vmstudio.visor.api.compatibility.mcversion.framework.Facade;
 @Facade
 public final class McGameRenderer {
     private McGameRenderer() {
+    }
+
+    public static Camera mainCamera(GameRenderer self) {
+        //? if >=26.2 {
+        return self.mainCamera();
+        //?} else {
+        /*return self.getMainCamera();
+        *///?}
     }
 
     public static void render(GameRenderer self,

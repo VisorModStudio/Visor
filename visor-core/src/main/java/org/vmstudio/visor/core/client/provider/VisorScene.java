@@ -23,6 +23,7 @@ import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.compatibility.ShaderCompatHelper;
 import org.vmstudio.visor.core.client.render.camera.VRCameraEntitySwap;
 import org.vmstudio.visor.core.client.render.camera.VRCameraOverlaps;
+import org.vmstudio.visor.core.client.render.camera.VRGameCamera;
 import org.vmstudio.visor.core.client.render.helpers.RenderStateHelper;
 import org.jetbrains.annotations.NotNull;
 
@@ -91,7 +92,7 @@ public class VisorScene implements AtumVRScene {
 
         ShaderCompatHelper.bridge().endFrame();
 
-
+        ((VRGameCamera) McGameRenderer.mainCamera(MC.gameRenderer)).restoreToHMD();
     }
 
     private void renderOverlaysAfterPostProcessing(RenderContext context) {
