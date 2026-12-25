@@ -101,7 +101,6 @@
     "common.world.entity.projectiles.FishingHookMixin",
     "common.world.entity.projectiles.ThrowableProjectileMixin",
     "common.world.entity.projectiles.ThrownTridentMixin",
-    "common.world.item.BowItemMixin",
     "common.world.item.CrossbowItemMixin",
     "common.world.item.ItemMixin"
   ]
