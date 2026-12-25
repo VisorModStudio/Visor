@@ -213,7 +213,7 @@
   "visor.action.jump": "Sauter",
   "visor.action.sprint": "Sprinter",
   "visor.action.rotate": "Rotation",
-  "visor.action.shift": "Accroupissement",
+  "visor.action.shift": "Shift (Sneak)",
   "visor.action.hotbar_main": "Barre de raccourcis (Principale)",
   "visor.action.hotbar_offhand": "Barre de raccourcis (Secondaire)",
 

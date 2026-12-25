@@ -236,7 +236,7 @@
   "visor.action.jump": "Стрибок",
   "visor.action.sprint": "Біг",
   "visor.action.rotate": "Поворот",
-  "visor.action.shift": "Shift",
+  "visor.action.shift": "Shift (Sneak)",
   "visor.action.hotbar_main": "Хотбар (Осн. рука)",
   "visor.action.hotbar_offhand": "Хотбар (Друга рука)",
   "visor.action.screenshot": "Скріншот",
