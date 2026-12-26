@@ -211,6 +211,13 @@ public class MouseClickHandler {
         }
     }
 
+    public void releaseLostHand() {
+        if (wasPressedOverlay
+                && !ClientContext.rawPoseHandler.getControllerData(pressedHand).isTracking()) {
+            onRelease(pressedHand);
+        }
+    }
+
     public void onClear() {
         InputHelper.releaseMouse(buttonType);
         if (pressedOverlay != null && wasPressedOverlay) {

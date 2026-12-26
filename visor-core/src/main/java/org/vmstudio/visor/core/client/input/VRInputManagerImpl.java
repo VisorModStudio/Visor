@@ -18,6 +18,7 @@ import org.vmstudio.visor.core.client.input.actions.ActionLeftMouse;
 import org.vmstudio.visor.core.client.input.actions.ActionMiddleMouse;
 import org.vmstudio.visor.core.client.input.actions.ActionRightMouse;
 import org.vmstudio.visor.core.client.input.actions.ActionScrollMouse;
+import org.vmstudio.visor.core.client.input.mouse.MouseClickHandler;
 import org.vmstudio.visor.core.client.input.redirect.VRInputRedirectRegistry;
 import org.vmstudio.visor.core.client.provider.openxr.XrProvider;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
@@ -74,6 +75,8 @@ public class VRInputManagerImpl implements VRInputManager {
     }
 
     public void update(){
+        MouseClickHandler.LEFT_HANDLER.releaseLostHand();
+
         if(activeSet == null){
             return;
         }

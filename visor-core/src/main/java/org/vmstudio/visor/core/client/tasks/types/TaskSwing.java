@@ -100,6 +100,11 @@ public class TaskSwing extends VisorTask {
             lastAttackPoint = null;
             lastWeaponTip = null;
         }
+
+        private void clear() {
+            resetSwingState();
+            handHistory.clear();
+        }
     }
 
 
@@ -153,6 +158,11 @@ public class TaskSwing extends VisorTask {
         // Process each controller hand
         for (HandType hand : HandType.values()) {
             final HandSwingData data = handData.get(hand);
+
+            if (!ClientContext.rawPoseHandler.getControllerData(hand).isTracking()) {
+                data.clear();
+                continue;
+            }
 
             final InteractionHand interactionHand = hand.asInteractionHand();
             final EquipmentSlot equipmentSlot = (hand == HandType.OFFHAND)
@@ -269,9 +279,7 @@ public class TaskSwing extends VisorTask {
     @Override
     public void onClear(@Nullable LocalPlayer player) {
         for (HandType hand : HandType.values()) {
-            HandSwingData data = handData.get(hand);
-            data.resetSwingState();
-            data.handHistory.clear();
+            handData.get(hand).clear();
         }
         vanillaMiningPos = null;
     }

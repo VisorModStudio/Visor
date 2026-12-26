@@ -24,6 +24,8 @@ import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.vmstudio.visor.core.client.utils.RoomTasksUtils;
 
+import java.util.EnumSet;
+
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
 @RegisterVisorTask
@@ -45,6 +47,7 @@ public class TaskRoomSwim extends VisorTask {
 
     private Vector3fc motion = new Vector3f();
     private float lastDist;
+    private final EnumSet<HandType> trackedHands = EnumSet.noneOf(HandType.class);
 
 
     public TaskRoomSwim(@NotNull VisorAddon owner) {
@@ -54,11 +57,18 @@ public class TaskRoomSwim extends VisorTask {
 
     @Override
     protected void onRun(LocalPlayer player) {
+        if (updateTrackedHands()) {
+            this.lastDist = 0.0f;
+        }
 
         LocalPlayerPose preTickPose = ClientContext.localPlayer
                 .getPoseData(PlayerPoseType.TICK);
-        var mainHand = preTickPose.getHand(HandType.MAIN);
-        var offhand = preTickPose.getHand(HandType.OFFHAND);
+        var mainHand = preTickPose.getHand(
+                trackedHands.contains(HandType.MAIN) ? HandType.MAIN : HandType.OFFHAND
+        );
+        var offhand = preTickPose.getHand(
+                trackedHands.contains(HandType.OFFHAND) ? HandType.OFFHAND : HandType.MAIN
+        );
 
         var mainHandPos = mainHand.getPosition();
 
@@ -82,7 +92,7 @@ public class TaskRoomSwim extends VisorTask {
         float handDistance = headPivotPos.distance(betweenHandsPos);
         float distanceDelta = this.lastDist - handDistance;
 
-        if (distanceDelta > 0.0) {
+        if (distanceDelta > 0.0 && !trackedHands.isEmpty()) {
             Vector3f swimMotion = betweenHandsDir
                     .mul(distanceDelta * STROKE_GAIN * swimPower, new Vector3f());
             this.motion = this.motion.add(swimMotion.mul(SWIM_MOTION_SCALE), new Vector3f());
@@ -103,6 +113,16 @@ public class TaskRoomSwim extends VisorTask {
         player.push(this.motion.x(), this.motion.y(), this.motion.z());
 
         this.motion = this.motion.mul(MOTION_RETENTION, new Vector3f());
+    }
+
+    private boolean updateTrackedHands() {
+        boolean changed = false;
+        for (HandType hand : HandType.values()) {
+            changed |= ClientContext.rawPoseHandler.getControllerData(hand).isTracking()
+                    ? trackedHands.add(hand)
+                    : trackedHands.remove(hand);
+        }
+        return changed;
     }
 
     @Override

@@ -7,6 +7,7 @@ import me.phoenixra.atumvr.api.input.body.hand.AtumVRHandView;
 import me.phoenixra.atumvr.api.input.device.AtumVRDeviceController;
 import me.phoenixra.atumvr.api.input.device.AtumVRDeviceHMD;
 import me.phoenixra.atumvr.api.misc.pose.AtumVRPose;
+import me.phoenixra.atumvr.api.misc.pose.AtumVRPoseRecord;
 import me.phoenixra.atumvr.core.input.device.XRDeviceController;
 import me.phoenixra.atumvr.core.input.device.XRDeviceHMD;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
@@ -34,7 +35,8 @@ public class XrRawPoseHandler extends RawPoseHandler {
 
     // fallback when the runtime gives no usable grip pose
     private static final Quaternionfc DEFAULT_AIM_TO_GRIP = new Quaternionf().rotateX((float) Math.toRadians(VRPlayer.DEFAULT_GUN_ANGLE));
-    private static final float MIN_GRIP_DELTA = (float) Math.toRadians(10.0);
+    private static final float MIN_GUN_ANGLE = 10.0f;
+    private static final float MAX_GUN_ANGLE = 100.0f;
 
     private float gunAngleLogged = Float.NaN;
 
@@ -84,7 +86,7 @@ public class XrRawPoseHandler extends RawPoseHandler {
         var controllerLeftDevice = provider.getInputHandler().getDevice(
                 AtumVRDeviceController.ID_LEFT, XRDeviceController.class
         );
-        controllerLeftData.setTracking(controllerLeftDevice.isActive());
+        controllerLeftData.setTracking(isLocated(controllerLeftDevice));
 
         //---Aim
         controllerLeftData.getAimPoseMutable().set(
@@ -103,9 +105,11 @@ public class XrRawPoseHandler extends RawPoseHandler {
         );
 
         //---History
-        controllerLeftData.getPositionHistory().add(
-                controllerLeftData.getAimPosition()
-        );
+        if(controllerLeftData.isTracking()){
+            controllerLeftData.getPositionHistory().add(
+                    controllerLeftData.getAimPosition()
+            );
+        }
 
         controllerLeftData.getForwardHistory().add(
                 controllerLeftData.getAimVector()
@@ -119,7 +123,7 @@ public class XrRawPoseHandler extends RawPoseHandler {
         var controllerRightDevice = provider.getInputHandler().getDevice(
                 AtumVRDeviceController.ID_RIGHT, XRDeviceController.class
         );
-        controllerRightData.setTracking(controllerRightDevice.isActive());
+        controllerRightData.setTracking(isLocated(controllerRightDevice));
 
         //---Aim
         controllerRightData.getAimPoseMutable().set(
@@ -138,9 +142,11 @@ public class XrRawPoseHandler extends RawPoseHandler {
         );
 
         //---History
-        controllerRightData.getPositionHistory().add(
-                controllerRightData.getAimPosition()
-        );
+        if(controllerRightData.isTracking()){
+            controllerRightData.getPositionHistory().add(
+                    controllerRightData.getAimPosition()
+            );
+        }
 
         controllerRightData.getForwardHistory().add(
                 controllerRightData.getAimVector()
@@ -192,23 +198,31 @@ public class XrRawPoseHandler extends RawPoseHandler {
         }
     }
 
+    //@TODO move it to AtumVR
+    private static boolean isLocated(XRDeviceController device){
+        return device.isActive() && !device.getPose().matrix().equals(AtumVRPoseRecord.EMPTY.matrix());
+    }
+
     private static void updateAimToGrip(RawControllerImpl controllerData,
                                         XRDeviceController device){
         Quaternionf delta = controllerData.getAimToGripRotationMutable();
-        if(!device.isActive() || !device.isGripActive()){
-            delta.set(DEFAULT_AIM_TO_GRIP);
-            return;
-        }
-        delta.set(device.getPose().orientation())
-                .conjugate()
-                .mul(device.getGripPose().orientation())
-                .normalize();
+        if(device.isActive() && device.isGripActive()){
+            delta.set(device.getPose().orientation())
+                    .conjugate()
+                    .mul(device.getGripPose().orientation())
+                    .normalize();
 
-        // some runtimes return the aim pose as grip too
-        float angle = 2.0f * (float) Math.acos(Math.min(1.0f, Math.abs(delta.w)));
-        if(angle < MIN_GRIP_DELTA){
-            delta.set(DEFAULT_AIM_TO_GRIP);
+            // some runtimes return the aim pose as grip too, or another one for a hand without its controller
+            float measuredAngle = extractGunAngle(delta);
+            if(measuredAngle >= MIN_GUN_ANGLE && measuredAngle <= MAX_GUN_ANGLE){
+                return;
+            }
         }
+        delta.set(DEFAULT_AIM_TO_GRIP);
+        Matrix4f gripRotation = controllerData.getGripRotationMutable()
+                .set(controllerData.getAimRotation())
+                .rotate(delta);
+        controllerData.getGripPoseMutable().set3x3(gripRotation);
     }
 
     private static float extractGunAngle(Quaternionfc aimToGrip){
