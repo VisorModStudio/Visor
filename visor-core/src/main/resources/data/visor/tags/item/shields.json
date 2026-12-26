@@ -1,17 +1,8 @@
 {
   "replace": false,
   "values": [
-    "minecraft:shield",
     {
-      "id": "#c:shields",
-      "required": false
-    },
-    {
-      "id": "#c:tools/shield",
-      "required": false
-    },
-    {
-      "id": "#forge:tools/shields",
+      "id": "tetra:modular_shield",
       "required": false
     }
   ]

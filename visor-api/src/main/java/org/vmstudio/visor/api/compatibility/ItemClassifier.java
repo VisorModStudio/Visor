@@ -1,113 +1,128 @@
 package org.vmstudio.visor.api.compatibility;
 
-import lombok.Getter;
-//? if >=1.20.5 {
-import net.minecraft.tags.ItemTags;
-//?}
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.RedstoneTorchBlock;
+import net.minecraft.world.level.block.TorchBlock;
+import org.vmstudio.visor.api.compatibility.multiversion.McIdentifier;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
+/**
+ * How an item is identified in Visor
+ */
 public enum ItemClassifier {
-    //? if >=26.3 {
-    FARMING_TOOL((itemStack) -> itemStack.is(ItemTags.HOES)),
-    //?} else {
-    /*FARMING_TOOL((itemStack) -> itemStack.getItem() instanceof HoeItem),
-    *///?}
-    SHIELD((itemStack) -> itemStack.getItem() instanceof ShieldItem
-            || itemStack.is(VisorItemTags.SHIELDS)),
-    SWORD(ItemClassifier::isSword),
-    MACE(ItemClassifier::isMace),
-    TRIDENT(ItemClassifier::isTrident),
-    SPEAR(ItemClassifier::isSpear),
-    FOOD_STICK((itemStack) -> itemStack.getItem() instanceof FoodOnAStickItem),
-    THROWABLE(ItemClassifier::isThrowable);
+    //Default Tags are mostly stated here to keep them work properly on server without Visor
 
+    TOOL(ItemClassifier::isTool, "visor:tools",
+            "minecraft:pickaxes", "minecraft:axes", "minecraft:shovels", "minecraft:hoes"),
+    FARMING_TOOL(ItemClassifier::isHoe, "visor:farming_tools",
+            "minecraft:hoes"),
+    FISHING_ROD((item) -> item instanceof FishingRodItem, "visor:fishing_rods",
+            "c:tools/fishing_rod", "c:tools/fishing_rods", "forge:tools/fishing_rods"),
+    FOOD_STICK((item) -> item instanceof FoodOnAStickItem, "visor:food_sticks"),
+    STICK(ItemClassifier::isStick, "visor:sticks"),
+    TORCH(ItemClassifier::isTorch, "visor:torches"),
+    SHIELD((item) -> item instanceof ShieldItem, "visor:shields",
+            "c:tools/shield", "c:tools/shields", "c:shields", "forge:tools/shields"),
+    // 1.21.11 renamed enchantable/sword to enchantable/sweeping
+    SWORD(ItemClassifier::isSword, "visor:swords",
+            "minecraft:swords", "minecraft:enchantable/sword", "minecraft:enchantable/sweeping"),
+    MACE(ItemClassifier::isMace, "visor:maces",
+            "c:tools/mace", "minecraft:enchantable/mace"),
+    TRIDENT((item) -> item instanceof TridentItem, "visor:tridents",
+            "c:tools/trident", "forge:tools/tridents", "minecraft:enchantable/trident"),
+    SPEAR((item) -> false, "visor:spears",
+            "minecraft:spears"),
+    BOW((item) -> item instanceof BowItem, "visor:bows",
+            "c:tools/bow", "c:tools/bows", "forge:tools/bows"),
+    CROSSBOW((item) -> item instanceof CrossbowItem, "visor:crossbows",
+            "c:tools/crossbow", "c:tools/crossbows", "forge:tools/crossbows"),
+    THROWABLE(ItemClassifier::isThrowable, "visor:throwables");
 
-    @Getter
-    private final List<Predicate<ItemStack>> recognizers;
-    @Getter
-    private final List<Predicate<ItemStack>> filters;
+    private final Predicate<Item> vanillaRule;
+    private final List<TagKey<Item>> tags;
 
-    ItemClassifier(Predicate<ItemStack> defRecognizer) {
-        recognizers = new ArrayList<>();
-        filters = new ArrayList<>();
-        recognizers.add(defRecognizer);
+    ItemClassifier(Predicate<Item> vanillaRule, String... tags) {
+        this.vanillaRule = vanillaRule;
+        this.tags = Stream.of(tags)
+                .map((tag) -> TagKey.create(Registries.ITEM, McIdentifier.create(tag)))
+                .toList();
     }
-
 
     public boolean is(ItemStack itemStack) {
-        boolean recognized = false;
-        for (Predicate<ItemStack> entry : recognizers) {
-            if (entry.test(itemStack)) {
-                recognized = true;
-                break;
-            }
-        }
-        for (Predicate<ItemStack> entry : filters) {
-            if (!entry.test(itemStack)) {
-                recognized = false;
-                break;
-            }
-        }
-
-        return recognized;
-    }
-
-    public boolean is(Item item) {
-        return is(item.getDefaultInstance());
-    }
-
-
-    public static boolean isDiggerTool(Item item) {
-        //? if >=1.21.5 {
-        var holder = item.builtInRegistryHolder();
-        return holder.is(ItemTags.PICKAXES) || holder.is(ItemTags.AXES)
-                || holder.is(ItemTags.SHOVELS) || holder.is(ItemTags.HOES);
-        //?} else {
-        /*return item instanceof DiggerItem;
-        *///?}
-    }
-
-    public static boolean isPickaxe(Item item) {
-        //? if >=1.21.5 {
-        return item.builtInRegistryHolder().is(ItemTags.PICKAXES);
-        //?} else {
-        /*return item instanceof PickaxeItem;
-        *///?}
-    }
-
-    private static boolean isSword(ItemStack itemStack) {
-        // 1.21.11 renamed enchantable/sword (#swords) to enchantable/sweeping
-        //? if >=1.21.11 {
-        if (itemStack.is(ItemTags.SWEEPING_ENCHANTABLE)) {
+        if (vanillaRule.test(itemStack.getItem())) {
             return true;
         }
-        //?} elif >=1.20.5 {
-        /*if (itemStack.is(ItemTags.SWORD_ENCHANTABLE)) {
+        for (TagKey<Item> tag : tags) {
+            if (itemStack.is(tag)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isTool(Item item) {
+        //? if >=1.21.5 && <26.3 {
+        /*if (item instanceof AxeItem || item instanceof HoeItem || item instanceof ShovelItem) {
+            return true;
+        }
+        *///?} elif <1.21.5 {
+        /*if (item instanceof DiggerItem) {
             return true;
         }
         *///?}
-        //? if >=1.21.5 {
-        return itemStack.is(ItemTags.SWORDS);
+        return item instanceof FlintAndSteelItem || item instanceof BrushItem;
+    }
+
+    private static boolean isHoe(Item item) {
+        //? if >=26.3 {
+        return false;
         //?} else {
-        /*return itemStack.getItem() instanceof SwordItem;
+        /*return item instanceof HoeItem;
         *///?}
     }
 
-    private static boolean isMace(ItemStack itemStack) {
+    private static boolean isStick(Item item) {
+        // a flat item before 1.21.2
+        //? if >=1.21.2 {
+        if (item == Items.BREEZE_ROD) {
+            return true;
+        }
+        //?}
+        return item == Items.STICK
+                || item == Items.BONE
+                || item == Items.BAMBOO
+                || item == Items.BLAZE_ROD
+                || item instanceof DebugStickItem;
+    }
+
+    private static boolean isTorch(Item item) {
+        return item instanceof BlockItem blockItem
+                && (blockItem.getBlock() instanceof TorchBlock
+                || blockItem.getBlock() instanceof RedstoneTorchBlock);
+    }
+
+    private static boolean isSword(Item item) {
+        //? if >=1.21.5 {
+        return false;
+        //?} else {
+        /*return item instanceof SwordItem;
+        *///?}
+    }
+
+    private static boolean isMace(Item item) {
         //? if >=1.20.5 {
-        return itemStack.getItem() instanceof MaceItem
-                || itemStack.is(ItemTags.MACE_ENCHANTABLE);
+        return item instanceof MaceItem;
         //?} else {
         /*return false;
         *///?}
     }
 
-    private static boolean isThrowable(ItemStack itemStack) {
-        Item item = itemStack.getItem();
+    private static boolean isThrowable(Item item) {
         //? if >=1.20.5 {
         if (item instanceof WindChargeItem) {
             return true;
@@ -118,22 +133,5 @@ public enum ItemClassifier {
                 || item instanceof SplashPotionItem
                 || item instanceof LingeringPotionItem
                 || item instanceof FireChargeItem;
-    }
-
-    private static boolean isTrident(ItemStack itemStack) {
-        //? if >=1.20.5 {
-        if (itemStack.is(ItemTags.TRIDENT_ENCHANTABLE)) {
-            return true;
-        }
-        //?}
-        return itemStack.getItem() instanceof TridentItem;
-    }
-
-    private static boolean isSpear(ItemStack itemStack) {
-        //? if >=1.21.11 {
-        return itemStack.is(ItemTags.SPEARS);
-        //?} else {
-        /*return false;
-        *///?}
     }
 }

@@ -29,8 +29,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Ease;
 import net.minecraft.world.item.component.KineticWeapon;
 //?}
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.TorchBlock;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.joml.Quaternionfc;
@@ -155,7 +153,7 @@ public class VRItemPoseDefault extends VRHandItemPose {
                     yaw = -50 - 40;
                 }
             }
-            case CONSUMABLE, COMPASS, BLOCK_STICK, HORN -> {
+            case CONSUMABLE, COMPASS, HORN -> {
                 long ticks = player.getUseItemRemainingTicks();
                 translateY = 0.005f;
                 translateZ += 0.006f * Mth.sin(ticks) + 0.02f;
@@ -404,102 +402,56 @@ public class VRItemPoseDefault extends VRHandItemPose {
             return TransformType.SPEAR;
         }
 
-        if (isTool(item)) {
+        if (ItemClassifier.FISHING_ROD.is(itemStack) || ItemClassifier.FOOD_STICK.is(itemStack)) {
+            transformType = TransformType.FISHING_ROD;
+        } else if (ItemClassifier.TOOL.is(itemStack)) {
             transformType = TransformType.TOOL;
-
-            if (item instanceof FoodOnAStickItem
-                    || item instanceof FishingRodItem) {
-                transformType = TransformType.FISHING_ROD;
-            }
-        }
-        else if(isStick(item)){
+        } else if (ItemClassifier.STICK.is(itemStack)) {
             transformType = TransformType.STICK;
-        }else if(isTorch(item)){
+        } else if (ItemClassifier.TORCH.is(itemStack)) {
             transformType = TransformType.TORCH;
-        }
-        else if (item instanceof BlockItem) {
-            Block block = ((BlockItem) item).getBlock();
+        } else if (item instanceof BlockItem) {
+            //? if >=1.21.5 {
+            // updateForTopItem clears the reused state before filling it
+            ItemModelResolver resolver = MC.getItemModelResolver();
+            resolver.updateForTopItem(ITEM_RENDER_STATE, itemStack, ItemDisplayContext.GROUND,
+                    MC.level, MC.player, 0);
+            boolean gui3d = ITEM_RENDER_STATE.usesBlockLight();
+            //?} elif >=1.21.4 {
+            /*ItemModelResolver resolver = MC.getItemModelResolver();
+            resolver.updateForTopItem(ITEM_RENDER_STATE, itemStack, ItemDisplayContext.GROUND,
+                    false, MC.level, MC.player, 0);
+            boolean gui3d = ITEM_RENDER_STATE.isGui3d();
+            *///?} else {
+            /*BakedModel model = MC.getItemRenderer().getModel(
+                    itemStack, MC.level, MC.player, 0
+            );
+            boolean gui3d = model.isGui3d();
+            *///?}
 
-            if (block instanceof TorchBlock) {
-                transformType = TransformType.BLOCK_STICK;
+            if (gui3d) {
+                transformType = TransformType.BLOCK_3D;
             } else {
-                //? if >=1.21.5 {
-                // updateForTopItem clears the reused state before filling it
-                ItemModelResolver resolver = MC.getItemModelResolver();
-                resolver.updateForTopItem(ITEM_RENDER_STATE, itemStack, ItemDisplayContext.GROUND,
-                        MC.level, MC.player, 0);
-                boolean gui3d = ITEM_RENDER_STATE.usesBlockLight();
-                //?} elif >=1.21.4 {
-                /*ItemModelResolver resolver = MC.getItemModelResolver();
-                resolver.updateForTopItem(ITEM_RENDER_STATE, itemStack, ItemDisplayContext.GROUND,
-                        false, MC.level, MC.player, 0);
-                boolean gui3d = ITEM_RENDER_STATE.isGui3d();
-                *///?} else {
-                /*BakedModel model = MC.getItemRenderer().getModel(
-                        itemStack, MC.level, MC.player, 0
-                );
-                boolean gui3d = model.isGui3d();
-                *///?}
-
-                if (gui3d) {
-                    transformType = TransformType.BLOCK_3D;
-                } else {
-                    transformType = TransformType.BLOCK_ITEM;
-                }
+                transformType = TransformType.BLOCK_ITEM;
             }
         } else if (item instanceof MapItem) {
             transformType = TransformType.MAP;
-        } else if (item instanceof BowItem) {
+        } else if (ItemClassifier.CROSSBOW.is(itemStack)) {
+            transformType = TransformType.CROSSBOW;
+        } else if (ItemClassifier.BOW.is(itemStack)) {
             transformType = TransformType.BOW;
-
         } else if (McItemUseAnim.fromVanilla(useAnim) == McItemUseAnim.TOOT_HORN) {
             transformType = TransformType.HORN;
-        } else if (ItemClassifier.MACE.is(item)) {
+        } else if (ItemClassifier.MACE.is(itemStack)) {
             transformType = TransformType.MACE;
-        } else if (ItemClassifier.SWORD.is(item)) {
+        } else if (ItemClassifier.SWORD.is(itemStack)) {
             transformType = TransformType.SWORD;
-        } else if (ItemClassifier.SHIELD.is(item)) {
-            transformType = TransformType.SHIELD;
-        } else if (ItemClassifier.TRIDENT.is(item)) {
+        } else if (ItemClassifier.TRIDENT.is(itemStack)) {
             transformType = TransformType.TRIDENT;
-        } else if (item instanceof CrossbowItem) {
-            transformType = TransformType.CROSSBOW;
         } else if (item instanceof CompassItem || item == Items.CLOCK) {
             transformType = TransformType.COMPASS;
         }
         return transformType;
-    }
-
-    public static boolean isTool(final Item item) {
-        //? if >=26.3 {
-        return ItemClassifier.isDiggerTool(item)
-                || item instanceof FishingRodItem
-                || item instanceof FoodOnAStickItem
-                || item instanceof FlintAndSteelItem
-                || item instanceof BrushItem;
-        //?} else {
-        /*return ItemClassifier.isDiggerTool(item)
-                || item instanceof FishingRodItem
-                || item instanceof FoodOnAStickItem
-                || item instanceof FlintAndSteelItem
-                || item instanceof BrushItem
-                || item instanceof HoeItem
-                || item instanceof AxeItem
-                || ItemClassifier.isPickaxe(item)
-                || item instanceof ShovelItem;
-        *///?}
-    }
-    public static boolean isStick(final Item item){
-        return item instanceof DebugStickItem
-                || item == Items.BONE
-                || item == Items.BLAZE_ROD
-                || item == Items.BAMBOO
-                || item == Items.STICK;
-    }
-    public static boolean isTorch(final Item item){
-        return item == Items.TORCH
-                || item == Items.SOUL_TORCH
-                || item == Items.REDSTONE_TORCH;
     }
 
     @Override
@@ -529,7 +481,6 @@ public class VRItemPoseDefault extends VRHandItemPose {
     public enum TransformType {
         DEFAULT,
         BLOCK_3D,
-        BLOCK_STICK,
         BLOCK_ITEM,
         SHIELD,
         SWORD,

@@ -252,7 +252,7 @@ public class TaskVehicle extends VisorTask {
         }
         if (entity instanceof Mob mob && McEntity.isLocallyControlled(mob)) {
             final HandType handWithFood = ItemClassifier.FOOD_STICK
-                    .is(player.getMainHandItem().getItem())
+                    .is(player.getMainHandItem())
                     ? HandType.MAIN
                     : HandType.OFFHAND;
             final VRPose handPose = ClientContext.localPlayer

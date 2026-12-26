@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
 import org.vmstudio.visor.api.common.HandType;
+import org.vmstudio.visor.api.compatibility.ItemClassifier;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.core.client.render.helpers.RenderPoseHelper;
@@ -14,7 +15,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.FishingHookRenderer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
-import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
@@ -57,7 +57,7 @@ public abstract class FishingHookRendererMixin extends EntityRenderer<FishingHoo
                 .getPoseData(PlayerPoseType.RENDER);
 
         HandType handType = HandType.OFFHAND;
-        if (fishingHook.getPlayerOwner().getMainHandItem().getItem() instanceof FishingRodItem) {
+        if (ItemClassifier.FISHING_ROD.is(fishingHook.getPlayerOwner().getMainHandItem())) {
             handType = HandType.MAIN;
         }
         Vector3f handPos = new Vector3f(
@@ -79,8 +79,6 @@ public abstract class FishingHookRendererMixin extends EntityRenderer<FishingHoo
         return new Vec3(finalPos);
     }
 
-    // 1.20.5 replaced the three loose double locals of the line anchor with one getPlayerHandPos call,
-    // 1.21.2 moved that call into extractRenderState
     @WrapOperation(method = "extractRenderState(Lnet/minecraft/world/entity/projectile/FishingHook;Lnet/minecraft/client/renderer/entity/state/FishingHookRenderState;F)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/FishingHookRenderer;getPlayerHandPos(Lnet/minecraft/world/entity/player/Player;FF)Lnet/minecraft/world/phys/Vec3;"))
     private Vec3 visor$lineAnchor(FishingHookRenderer instance, Player player,

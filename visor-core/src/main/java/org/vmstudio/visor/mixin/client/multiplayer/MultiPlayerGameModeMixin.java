@@ -25,11 +25,9 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.EnderpearlItem;
 import net.minecraft.world.item.ExperienceBottleItem;
-import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PotionItem;
@@ -199,10 +197,12 @@ public abstract class MultiPlayerGameModeMixin {
                 || useAnim == McItemUseAnim.CROSSBOW
                 || useAnim == McItemUseAnim.TRIDENT
                 || useAnim == McItemUseAnim.SPEAR
+                || ItemClassifier.BOW.is(itemStack)
+                || ItemClassifier.CROSSBOW.is(itemStack)
                 || ItemClassifier.THROWABLE.is(itemStack)
                 || item instanceof EnderpearlItem
                 || item instanceof ExperienceBottleItem
-                || item instanceof FishingRodItem;
+                || ItemClassifier.FISHING_ROD.is(itemStack);
     }
 
     @Unique
@@ -226,10 +226,10 @@ public abstract class MultiPlayerGameModeMixin {
                 : player.getOffhandItem();
 
         // Check if the held item qualifies for aim adjustments.
-        boolean isThrowable = ItemClassifier.THROWABLE.is(heldItem.getItem());
+        boolean isThrowable = ItemClassifier.THROWABLE.is(heldItem);
         boolean isPotion = heldItem.getItem() instanceof PotionItem;
-        boolean isBow = heldItem.getItem() instanceof BowItem;
-        boolean isChargedCrossbow = heldItem.getItem() instanceof CrossbowItem
+        boolean isBow = ItemClassifier.BOW.is(heldItem);
+        boolean isChargedCrossbow = ItemClassifier.CROSSBOW.is(heldItem)
                 && CrossbowItem.isCharged(heldItem);
         boolean isShield = ItemClassifier.SHIELD.is(heldItem);
 

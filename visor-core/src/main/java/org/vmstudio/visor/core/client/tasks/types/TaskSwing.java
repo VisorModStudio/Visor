@@ -67,7 +67,6 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
@@ -198,7 +197,7 @@ public class TaskSwing extends VisorTask {
             final float itemLength = properties.itemLength;
             final float damageRange = properties.damageRange;
             final boolean isWeapon = properties.isWeapon;
-            final boolean itemRecognized = isWeapon || isTool(handItem);
+            final boolean itemRecognized = isWeapon || properties.isTool;
 
             // Calculate the swing point based on hand position, direction, and item length
             final Vec3 swingPoint = calculateSwingPoint(handPos, handDir, itemLength);
@@ -272,7 +271,7 @@ public class TaskSwing extends VisorTask {
             }
 
             data.lastSwingBlock = true;
-            handleBlockSwing(player, hand, handItem, blockState, blockHit, speed);
+            handleBlockSwing(player, hand, handItemStack, blockState, blockHit, speed);
         }
     }
 
@@ -317,9 +316,8 @@ public class TaskSwing extends VisorTask {
 
     // Computes the effective item length and damage range based on the item type.
     private ItemProperties getItemProperties(final ItemStack itemStack, final EquipmentSlot slot) {
-        final boolean isWeapon = ItemClassifier.SWORD.is(itemStack.getItem())
-                || ItemClassifier.TRIDENT.is(itemStack.getItem())
-                || ItemClassifier.MACE.is(itemStack.getItem());
+        final boolean isTool = isTool(itemStack);
+        final boolean isWeapon = !isTool && isWeapon(itemStack);
 
         float itemLength;
         float damageRange;
@@ -336,7 +334,7 @@ public class TaskSwing extends VisorTask {
             if (isWeapon) {
                 itemLength = SWORD_LENGTH;
                 reachShare = 1F;
-            } else if (isTool(itemStack.getItem())) {
+            } else if (isTool) {
                 itemLength = TOOL_LENGTH;
                 reachShare = 0.62F;
             } else {
@@ -348,7 +346,7 @@ public class TaskSwing extends VisorTask {
 
         itemLength *= ClientContext.localPlayer
                 .getPoseData(PlayerPoseType.TICK).getWorldScale();
-        return new ItemProperties(itemLength, damageRange, isWeapon);
+        return new ItemProperties(itemLength, damageRange, isWeapon, isTool);
     }
 
     // Attacks entities within the weapon reach. Each entity gets hit at most once per swing.
@@ -498,16 +496,16 @@ public class TaskSwing extends VisorTask {
 
     private void handleBlockSwing(final LocalPlayer player,
                                   final HandType hand,
-                                  final Item handItem,
+                                  final ItemStack handItemStack,
                                   final BlockState blockState,
                                   final BlockHitResult blockHit,
                                   final float speed) {
         var interactionHand = hand.asInteractionHand();
         int totalHits = 3;
-        final boolean isFarmItem = ItemClassifier.FARMING_TOOL.is(handItem);
+        final boolean isFarmItem = ItemClassifier.FARMING_TOOL.is(handItemStack);
         final boolean isFarmableBlock = isFarmItem &&
-                (BlockClassifier.FARMABLE_BLOCK.is(blockState.getBlock()) ||
-                        McUtils.shouldSwing(handItem.useOn(new UseOnContext(
+                (BlockClassifier.FARMABLE_BLOCK.is(blockState) ||
+                        McUtils.shouldSwing(handItemStack.getItem().useOn(new UseOnContext(
                                 player.level(), player, interactionHand,
                                 player.getItemInHand(interactionHand).copy(), blockHit
                         ))));
@@ -693,21 +691,21 @@ public class TaskSwing extends VisorTask {
         }
     }
 
-    private static final Set<Item> HANDHELD_MISC = Set.of(
-            Items.STICK, Items.BONE, Items.BAMBOO, Items.BLAZE_ROD,
-            Items.TORCH, Items.REDSTONE_TORCH
-    );
+    private static boolean isTool(final ItemStack itemStack) {
+        return ItemClassifier.TOOL.is(itemStack)
+                || ItemClassifier.FISHING_ROD.is(itemStack)
+                || ItemClassifier.FOOD_STICK.is(itemStack)
+                || ItemClassifier.STICK.is(itemStack)
+                || ItemClassifier.TORCH.is(itemStack)
+                || itemStack.getItem() instanceof ShearsItem
+                || itemStack.getItem() instanceof ArrowItem;
+    }
 
-    public static boolean isTool(final Item item) {
-        return HANDHELD_MISC.contains(item)
-                || ItemClassifier.isDiggerTool(item)
-                || item instanceof ShearsItem
-                || item instanceof FlintAndSteelItem
-                || item instanceof BrushItem
-                || item instanceof FishingRodItem
-                || item instanceof FoodOnAStickItem
-                || item instanceof ArrowItem
-                || item instanceof DebugStickItem;
+    private static boolean isWeapon(final ItemStack itemStack) {
+        return ItemClassifier.SWORD.is(itemStack)
+                || ItemClassifier.MACE.is(itemStack)
+                || ItemClassifier.TRIDENT.is(itemStack)
+                || ItemClassifier.SPEAR.is(itemStack);
     }
 
 
@@ -734,7 +732,8 @@ public class TaskSwing extends VisorTask {
 
     private record ItemProperties(float itemLength,
                                   float damageRange,
-                                  boolean isWeapon) { }
+                                  boolean isWeapon,
+                                  boolean isTool) { }
 
     private record PendingBreak(BlockState state, int tick) { }
 }

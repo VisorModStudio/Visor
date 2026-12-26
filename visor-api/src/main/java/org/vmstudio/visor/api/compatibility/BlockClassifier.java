@@ -1,46 +1,42 @@
 package org.vmstudio.visor.api.compatibility;
 
-import lombok.Getter;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.AttachedStemBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.StemBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import org.vmstudio.visor.api.compatibility.multiversion.McIdentifier;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.Predicate;
 
+/**
+ * How a block is identified in Visor
+ */
 public enum BlockClassifier {
-    FARMABLE_BLOCK(
-            (block)-> block instanceof CropBlock
-                    || block instanceof StemBlock
-                    || block instanceof AttachedStemBlock
-    );
+    FARMABLE_BLOCK(BlockClassifier::isFarmable);
 
-    @Getter
-    private final List<Predicate<Block>> recognizers;
-    @Getter
-    private final List<Predicate<Block>> filters;
-    BlockClassifier(Predicate<Block> defRecognizer){
-        recognizers = new ArrayList<>();
-        filters = new ArrayList<>();
-        recognizers.add(defRecognizer);
+    private static final TagKey<Block> FARMABLE_BLOCKS = TagKey.create(
+            Registries.BLOCK, McIdentifier.create("visor:farmable_blocks"));
+
+    private final Predicate<BlockState> rule;
+
+    BlockClassifier(Predicate<BlockState> rule) {
+        this.rule = rule;
     }
-    public boolean is(Block block){
-        boolean recognized = false;
-        for(Predicate<Block> entry : recognizers){
-            if(entry.test(block)){
-                recognized = true;
-                break;
-            }
-        }
-        for(Predicate<Block> entry : filters){
-            if(!entry.test(block)){
-                recognized = false;
-                break;
-            }
-        }
 
-        return recognized;
+    public boolean is(BlockState blockState) {
+        return rule.test(blockState);
+    }
+
+    private static boolean isFarmable(BlockState blockState) {
+        Block block = blockState.getBlock();
+        return block instanceof CropBlock
+                || block instanceof StemBlock
+                || block instanceof AttachedStemBlock
+                || blockState.is(BlockTags.CROPS)
+                || blockState.is(FARMABLE_BLOCKS);
     }
 }

@@ -2,13 +2,13 @@ package org.vmstudio.visor.mixin.client.world;
 
 import org.vmstudio.visor.api.client.input.HapticFeedback;
 import org.vmstudio.visor.api.common.HandType;
+import org.vmstudio.visor.api.compatibility.ItemClassifier;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -46,8 +46,7 @@ public abstract class FishingHookMixin extends Projectile {
         if(player == null || !player.isLocalPlayer()){
             return;
         }
-        HandType hand = player.getMainHandItem()
-                .getItem() instanceof FishingRodItem
+        HandType hand = ItemClassifier.FISHING_ROD.is(player.getMainHandItem())
                 ? HandType.MAIN : HandType.OFFHAND;
         if (biting && !visor$biteHandled) {
             // bite
