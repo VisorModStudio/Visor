@@ -30,6 +30,7 @@ import org.vmstudio.visor.core.client.player.height.PlayerHeightTracker;
 import org.vmstudio.visor.core.client.tasks.types.TaskHotBar;
 import org.vmstudio.visor.core.client.tasks.types.movement.TaskRoomClimb;
 import org.vmstudio.visor.core.client.tasks.types.movement.TaskRoomCrawl;
+import org.vmstudio.visor.core.client.utils.RoomTasksUtils;
 import org.vmstudio.visor.core.common.CommonUtils;
 import org.vmstudio.visor.core.common.player.PoseHistoryImpl;
 import org.vmstudio.visor.extensions.client.entity.LocalPlayerExtension;
@@ -50,6 +51,8 @@ import org.vmstudio.visor.core.client.ClientContext;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+
+import java.util.function.Predicate;
 
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
@@ -86,6 +89,8 @@ public class VRLocalPlayerImpl implements VRLocalPlayer {
     private boolean moving;
     @Getter @Setter
     private boolean overlayFocused;
+
+    private boolean heldBackBySneaking;
 
     @Getter
     private final PlayerHeightTracker heightTracker = new PlayerHeightTracker();
@@ -279,10 +284,13 @@ public class VRLocalPlayerImpl implements VRLocalPlayer {
     private void movePlayerInRoom(LocalPlayer player){
         if(player == null
                 || VisorState.get().isNotFocused()
-                || player.isShiftKeyDown()
                 || player.isSleeping()
                 || player.isPassenger()
                 || !player.isAlive()){
+            return;
+        }
+        if (player.isShiftKeyDown()) {
+            heldBackBySneaking = true;
             return;
         }
         var event = new InRoomMoveVREvent();
@@ -319,6 +327,10 @@ public class VRLocalPlayerImpl implements VRLocalPlayer {
             if (!isRoomPathClear(player, collisionBox)) {
                 return;
             }
+            if (heldBackBySneaking && isCrawling() && !isOpenGround(player, collisionBox)) {
+                return;
+            }
+            heldBackBySneaking = false;
             //avoid using player.setPos() since it is overridden by Visor
             player.setPosRaw(newPos.x, newPos.y, newPos.z);
             player.setBoundingBox(collisionBox);
@@ -333,6 +345,7 @@ public class VRLocalPlayerImpl implements VRLocalPlayer {
         );
 
         boolean canAutoClimb = (VRClientSettings.isWalkUpEnabled()
+                && !isCrawling()
                 && ((LocalPlayerExtension) player).visor$getJumpFactor() == 1.0F
                 && !smartBlocked);
 
@@ -408,6 +421,12 @@ public class VRLocalPlayerImpl implements VRLocalPlayer {
             }
         }
         return true;
+    }
+
+    private boolean isOpenGround(LocalPlayer player, AABB body) {
+        Predicate<AABB> isFree = box -> MC.level.noCollision(player, box);
+        return RoomTasksUtils.hasGround(body, isFree)
+                && RoomTasksUtils.hasHeadroom(body, getEyeAboveFeet(), isFree);
     }
 
     public void updatePlayerLook(LocalPlayer player, PlayerPoseType stage) {
@@ -631,6 +650,10 @@ public class VRLocalPlayerImpl implements VRLocalPlayer {
     @Override
     public float getFullHeightScale() {
         return VRClientSettings.getModelHeightRatio();
+    }
+
+    public float getEyeAboveFeet() {
+        return pose.getHmd().getPosition().y() - pose.getOrigin().y() + getCameraOffsetWorld();
     }
 
     public float getCameraOffsetWorld() {

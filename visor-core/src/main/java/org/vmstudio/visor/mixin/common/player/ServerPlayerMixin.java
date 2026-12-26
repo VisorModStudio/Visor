@@ -50,7 +50,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -133,21 +132,21 @@ public abstract class ServerPlayerMixin
         }
     }
 
-    @Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;tick()V", shift = Shift.AFTER), method = "doTick()V")
-    public void visor$tickBodyPose(CallbackInfo info) {
+    @Override
+    protected void visor$wrapUpdatePlayerPose(Operation<Void> original) {
         VRServerPlayer vrPlayer = visor$getVrPlayer();
-
-        if (vrPlayer != null
-                && vrPlayer.isCrawling()) {
+        if (vrPlayer != null && vrPlayer.isCrawling()) {
             visor$getPlayer().setPose(Pose.SWIMMING);
+            return;
         }
+        original.call();
     }
 
 
     //? if <1.21.5 {
     
      /*//keep @Local without variable name, to search by type
-     @Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z", shift = Shift.BEFORE), method = "drop(Lnet/minecraft/world/item/ItemStack;ZZ)Lnet/minecraft/world/entity/item/ItemEntity;")
+     @Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z", shift = At.Shift.BEFORE), method = "drop(Lnet/minecraft/world/item/ItemStack;ZZ)Lnet/minecraft/world/entity/item/ItemEntity;")
     public void visor$vrItemDrop(ItemStack itemStack,
                                 boolean dropAround,
                                 boolean includeName,

@@ -93,6 +93,11 @@ public abstract class Common_EntityMixin {
         original.call(type, pos);
     }
 
+    @WrapMethod(method = "refreshDimensions")
+    protected void visor$wrapRefreshDimensions(Operation<Void> original){
+        original.call();
+    }
+
 
 
 }

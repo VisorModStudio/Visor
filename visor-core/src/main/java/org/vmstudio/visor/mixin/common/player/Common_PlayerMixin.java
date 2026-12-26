@@ -101,6 +101,11 @@ public abstract class Common_PlayerMixin extends Common_LivingEntityMixin
 
     }
 
+    @WrapMethod(method = "updatePlayerPose")
+    protected void visor$wrapUpdatePlayerPose(Operation<Void> original) {
+        original.call();
+    }
+
     //? if >=26.1 {
     @Inject(method = "attack", at = @At("HEAD"), cancellable = true)
     protected void visor$noAttackWhileShieldUp(Entity target, CallbackInfo ci) {

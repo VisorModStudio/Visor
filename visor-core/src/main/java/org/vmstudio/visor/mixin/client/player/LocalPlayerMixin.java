@@ -15,6 +15,7 @@ import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.network.ClientNetworking;
 import org.vmstudio.visor.core.client.render.helpers.RenderPoseHelper;
 import org.vmstudio.visor.core.client.tasks.types.movement.vehicle.TaskVehicle;
+import org.vmstudio.visor.core.client.utils.RoomTasksUtils;
 import org.vmstudio.visor.core.common.CommonUtils;
 import org.vmstudio.visor.mixin.common.player.Common_PlayerMixin;
 import org.vmstudio.visor.extensions.client.entity.LocalPlayerExtension;
@@ -35,7 +36,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
@@ -76,6 +76,12 @@ public abstract class LocalPlayerMixin extends Common_PlayerMixin implements Loc
 
     @Unique
     private double visor$roomYOffsetApplied;
+
+    @Unique
+    private Pose visor$tickedPose;
+
+    @Unique
+    private boolean visor$resizing;
 
 
     @Shadow
@@ -147,6 +153,7 @@ public abstract class LocalPlayerMixin extends Common_PlayerMixin implements Loc
         if (ClientContext.localPlayer.isCrawling()) {
             player.setPose(Pose.SWIMMING);
         }
+        visor$tickedPose = player.getPose();
         ClientContext.localPlayer.updatePlayerLook(
                 player,
                 PlayerPoseType.TICK
@@ -315,7 +322,20 @@ public abstract class LocalPlayerMixin extends Common_PlayerMixin implements Loc
     }
 
     @Override
+    protected void visor$wrapRefreshDimensions(Operation<Void> original) {
+        visor$resizing = true;
+        try {
+            original.call();
+        } finally {
+            visor$resizing = false;
+        }
+    }
+
+    @Override
     protected void visor$injectSetPos(double x, double y, double z, CallbackInfo ci) {
+        if (visor$resizing) {
+            return;
+        }
         boolean shouldReset = (x + y + z) == 0;
         var thisPlayer = ((LocalPlayer) (Object) this);
 
@@ -546,9 +566,7 @@ public abstract class LocalPlayerMixin extends Common_PlayerMixin implements Loc
     @Unique
     private void visor$tickRoomYOffset() {
         double target = 0.0D;
-        var tickPose = ClientContext.localPlayer.getPoseData(PlayerPoseType.TICK);
-        double eyeAboveFeet = tickPose.getHmd().getPosition().y() - tickPose.getOrigin().y()
-                + ClientContext.localPlayer.getCameraOffsetWorld();
+        double eyeAboveFeet = ClientContext.localPlayer.getEyeAboveFeet();
         if (visor$isPoseModifyCamera(eyeAboveFeet)) {
             final double modifiedEyeHeight = 0.4D;
             target = modifiedEyeHeight - eyeAboveFeet;
@@ -559,7 +577,7 @@ public abstract class LocalPlayerMixin extends Common_PlayerMixin implements Loc
 
     @Unique
     private boolean visor$isPoseModifyCamera(double eyeAboveFeet) {
-        Pose pose = this.getPose();
+        Pose pose = visor$tickedPose;
         if (pose == Pose.SPIN_ATTACK || pose == Pose.FALL_FLYING) {
             return true;
         }
@@ -567,18 +585,9 @@ public abstract class LocalPlayerMixin extends Common_PlayerMixin implements Loc
             return false;
         }
         // real head height, when there is a room for that
-        return !ClientContext.localPlayer.isCrawling() || !visor$hasHeadroom(eyeAboveFeet);
-    }
-
-    @Unique
-    private boolean visor$hasHeadroom(double eyeAboveFeet) {
-        final double aboveEye = 0.1D;
         var player = visor$getPlayer();
-        AABB body = player.getBoundingBox();
-        return player.level().noCollision(player, new AABB(
-                body.minX, body.minY, body.minZ,
-                body.maxX, body.minY + eyeAboveFeet + aboveEye, body.maxZ
-        ));
+        return !ClientContext.localPlayer.isCrawling()
+                || !RoomTasksUtils.hasHeadroom(player.getBoundingBox(), eyeAboveFeet, box -> player.level().noCollision(player, box));
     }
 
     @Override
