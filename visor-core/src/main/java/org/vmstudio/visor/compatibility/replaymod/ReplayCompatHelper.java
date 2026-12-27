@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.protocol.Packet;
 import org.vmstudio.visor.api.ModLoader;
 import org.vmstudio.visor.api.common.utils.LoggerUtils;
+import org.vmstudio.visor.compatibility.CompatClasses;
 import org.vmstudio.visor.compatibility.OneShotSetup;
 
 import java.lang.reflect.Method;
@@ -12,7 +13,7 @@ public class ReplayCompatHelper {
     private static final String MOD_ID = "replaymod";
     private static final OneShotSetup SETUP = new OneShotSetup(ReplayCompatHelper::resolve);
 
-    private static Method handlerFromLevelRenderer;
+    private static HandlerLookup currentHandler;
     private static Method acceptPacket;
 
     private ReplayCompatHelper() {
@@ -45,7 +46,7 @@ public class ReplayCompatHelper {
             return null;
         }
         try {
-            return handlerFromLevelRenderer.invoke(Minecraft.getInstance().levelRenderer);
+            return currentHandler.find();
         } catch (ReflectiveOperationException e) {
             SETUP.disable();
             LoggerUtils.getLogger().error("Visor: can't get ReplayMod's recording handler", e);
@@ -54,10 +55,25 @@ public class ReplayCompatHelper {
     }
 
     private static boolean resolve() throws ReflectiveOperationException {
-        handlerFromLevelRenderer = Class.forName("com.replaymod.recording.handler.RecordingEventHandler$RecordingEventSender")
-                .getMethod("getRecordingEventHandler");
         acceptPacket = Class.forName("com.replaymod.recording.handler.RecordingEventHandler")
                 .getMethod("onPacket", Packet.class);
+
+        Class<?> handlerSender = CompatClasses.find("com.replaymod.recording.handler.RecordingEventHandler$RecordingEventSender");
+        if (handlerSender != null) {
+            Method getHandler = handlerSender.getMethod("getRecordingEventHandler");
+            currentHandler = () -> getHandler.invoke(Minecraft.getInstance().levelRenderer);
+            return true;
+        }
+
+        Class<?> recordingModule = Class.forName("com.replaymod.recording.ReplayModRecording");
+        Object recording = recordingModule.getField("instance").get(null);
+        Method getConnectionHandler = recordingModule.getMethod("getConnectionEventHandler");
+        Method getHandler = getConnectionHandler.getReturnType().getMethod("getRecordingEventHandler");
+        currentHandler = () -> getHandler.invoke(getConnectionHandler.invoke(recording));
         return true;
+    }
+
+    private interface HandlerLookup {
+        Object find() throws ReflectiveOperationException;
     }
 }
