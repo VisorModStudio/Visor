@@ -83,6 +83,9 @@ public class VisorScene implements AtumVRScene {
             GLUtils.checkGLError("post VR render pass: " + renderPass.name());
 
             RenderStateHelper.endRenderPass();
+            if (renderPass.isEye()) {
+                ClientContext.renderer.onEyeRendered();
+            }
             profiler.pop();
         }
 
