@@ -9,8 +9,11 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import org.jetbrains.annotations.ApiStatus;
 import org.vmstudio.visor.api.compatibility.multiversion.McIdentifier;
 import org.vmstudio.visor.api.compatibility.multiversion.framework.MultiversionLib;
+
+import java.util.function.BiConsumer;
 //? if >=26.1 {
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
@@ -39,6 +42,7 @@ public final class McRenderPipeline {
     final State state;
     final boolean ownMatrices;
     //? if >=1.21.5 {
+    private static volatile BiConsumer<RenderPipeline, McShaders.Core> compileListener = (pipeline, shader) -> {};
     private static int compiledCount;
     private RenderPipeline compiled;
     //?}
@@ -85,8 +89,14 @@ public final class McRenderPipeline {
         }
         if (compiled == null) {
             compiled = McShaders.compile(core, format, topology, state);
+            compileListener.accept(compiled, core);
         }
         return compiled;
+    }
+
+    @ApiStatus.Internal
+    public static void setCompileListener(BiConsumer<RenderPipeline, McShaders.Core> listener) {
+        compileListener = listener;
     }
 
     void draw(MeshData mesh, RenderTarget target) {

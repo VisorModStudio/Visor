@@ -2,8 +2,10 @@ package org.vmstudio.visor.compatibility.iris;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import me.phoenixra.atumvr.api.enums.EyeType;
+import net.irisshaders.iris.api.v0.IrisApi;
 import org.jetbrains.annotations.NotNull;
 import org.vmstudio.visor.api.ModLoader;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderPipeline;
 import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
 import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McVertexBuilder;
 import org.vmstudio.visor.api.client.render.VRRenderPass;
@@ -191,6 +193,7 @@ public final class IrisCompatHelper {
         }
         //? if >=1.21.5 {
         skipFormatExtension();
+        assignPipelines();
         //?}
     }
 
@@ -216,6 +219,19 @@ public final class IrisCompatHelper {
             LoggerUtils.getLogger().warn("Visor: could not map Iris' ImmediateState.skipExtension; "
                     + "Iris may extend the vertex formats of Visor meshes", t);
         }
+    }
+
+    private static void assignPipelines() {
+        McRenderPipeline.setCompileListener((pipeline, shader) -> {
+            var program = switch (shader) {
+                case POSITION, POSITION_COLOR -> net.irisshaders.iris.api.v0.IrisProgram.BASIC;
+                case POSITION_TEX, POSITION_TEX_COLOR -> net.irisshaders.iris.api.v0.IrisProgram.TEXTURED;
+                case RENDERTYPE_TEXT -> null;
+            };
+            if (program != null) {
+                IrisApi.getInstance().assignPipeline(pipeline, program);
+            }
+        });
     }
     //?}
 
