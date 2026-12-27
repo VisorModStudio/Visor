@@ -2,6 +2,7 @@ package org.vmstudio.visor.core.client.settings;
 
 import lombok.Getter;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
+import org.vmstudio.visor.api.client.settings.enums.FBTMode;
 import org.vmstudio.visor.api.client.settings.VROptionCategory;
 import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.compatibility.ShaderCompatHelper;
@@ -347,9 +348,16 @@ public enum VROptionWidgetType {
             (it) -> null
     ),
     FBT(
-            VROptionCategory.VR_BODY,
-            "fbt",
+            VROptionCategory.VR_BODY_FBT,
+            "enabled",
             (it) -> null
+    ),
+    FBT_MODE(
+            VROptionCategory.VR_BODY_FBT,
+            "mode",
+            (it) -> OptionBehaviourFactory.simple(it)
+                    .setOnNextValue((old) -> VRClientSettings.nextFbtMode((FBTMode) old))
+                    .build()
     ),
     HAND_TRACKING(
             VROptionCategory.VR_BODY,
@@ -643,6 +651,7 @@ public enum VROptionWidgetType {
 
     @Getter
     private final OptionBehaviour behaviour;
+
 
 
     VROptionWidgetType(@NotNull VROptionCategory category,

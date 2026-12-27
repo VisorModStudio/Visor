@@ -1,16 +1,19 @@
 package org.vmstudio.visor.core.client.provider.openxr;
 
 import me.phoenixra.atumvr.api.enums.EyeType;
-import me.phoenixra.atumvr.api.input.body.AtumVRBodyJoint;
 import me.phoenixra.atumvr.api.input.body.hand.AtumVRHandJoint;
 import me.phoenixra.atumvr.api.input.body.hand.AtumVRHandView;
+import me.phoenixra.atumvr.api.input.body.skeleton.AtumVRBodySkeletonJoint;
 import me.phoenixra.atumvr.api.input.device.AtumVRDeviceController;
 import me.phoenixra.atumvr.api.input.device.AtumVRDeviceHMD;
+import me.phoenixra.atumvr.api.input.tracker.AtumVRTracker;
 import me.phoenixra.atumvr.api.misc.pose.AtumVRPose;
+import org.jetbrains.annotations.Nullable;
 import me.phoenixra.atumvr.core.input.device.XRDeviceController;
 import me.phoenixra.atumvr.core.input.device.XRDeviceHMD;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
+import org.vmstudio.visor.api.client.settings.enums.FBTMode;
 import org.vmstudio.visor.api.common.player.VRBodyPartType;
 import org.vmstudio.visor.api.common.player.VRHandDataSource;
 import org.vmstudio.visor.api.common.player.VRHandJointType;
@@ -27,16 +30,36 @@ import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorClientImpl;
 import org.vmstudio.visor.core.client.player.pose.raw.RawHandImpl;
 import org.vmstudio.visor.core.client.player.pose.raw.RawTrackerImpl;
+import org.vmstudio.visor.core.client.player.fbt.FbtTrackerAssignment;
+import org.vmstudio.visor.core.client.player.fbt.FbtTrackerCalibration;
+import org.vmstudio.visor.core.client.player.fbt.FbtSkeletonCalibration;
+import org.vmstudio.visor.core.client.player.fbt.FbtTrackerRole;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 
 public class XrRawPoseHandler extends RawPoseHandler {
 
-    private static final VRBodyPartType[] BODY_PARTS = VRBodyPartType.values();
+    //parts that have raw tracker slots; head and hands come from the HMD/controller devices
+    private static final VRBodyPartType[] TRACKER_PARTS = Arrays.stream(VRBodyPartType.values())
+            .filter(part -> part != VRBodyPartType.HEAD
+                    && part != VRBodyPartType.MAIN_HAND
+                    && part != VRBodyPartType.OFFHAND)
+            .toArray(VRBodyPartType[]::new);
 
     // fallback when the runtime gives no usable grip pose
     private static final Quaternionfc DEFAULT_AIM_TO_GRIP = new Quaternionf().rotateX((float) Math.toRadians(VRPlayer.DEFAULT_GUN_ANGLE));
     private static final float MIN_GRIP_DELTA = (float) Math.toRadians(10.0);
 
     private float gunAngleLogged = Float.NaN;
+
+    //per frame tracker to role assignment, buffers reused between frames
+    private final Map<VRBodyPartType, AtumVRTracker> trackerAssignment = new EnumMap<>(VRBodyPartType.class);
+    private final Set<AtumVRTracker> trackerAssignmentUsed = new HashSet<>();
+    private final Matrix4f calibratedTrackerPose = new Matrix4f();
 
     private final XrProvider provider;
     public XrRawPoseHandler(XrProvider provider){
@@ -160,20 +183,77 @@ public class XrRawPoseHandler extends RawPoseHandler {
 
         //TRACKERS
         if(trackersData.isTracking()){
-            if(VRClientSettings.isFbtEnabled()){
-                var body = provider.getInputHandler().getVRBody();
-                for(VRBodyPartType part : BODY_PARTS){
-                    AtumVRBodyJoint joint = toBodyJoint(part);
-                    if(joint == null){
+            FBTMode fbtMode = VRClientSettings.isFbtEnabled()
+                    ? VRClientSettings.resolveFbtMode()
+                    : null;
+            if(fbtMode == FBTMode.TRACKER){
+                Collection<? extends AtumVRTracker> trackers = provider.getInputHandler().getTrackers();
+                FbtTrackerAssignment.resolve(trackers, trackerAssignment, trackerAssignmentUsed);
+                for(VRBodyPartType part : TRACKER_PARTS){
+                    FbtTrackerRole role = FbtTrackerRole.fromPart(part);
+                    AtumVRTracker tracker = role == null
+                            ? null
+                            : trackerAssignment.get(part);
+                    AtumVRPose pose = tracker != null && tracker.isActive()
+                            ? tracker.getPose()
+                            : null;
+                    if(pose == null){
+                        updateTracker(
+                                trackersData.getTracker(part),
+                                (Matrix4f) null
+                        );
                         continue;
                     }
-                    updateTracker(trackersData.getTracker(part), body.getJointPose(joint));
+                    FbtTrackerCalibration.Offset offset = FbtTrackerCalibration.getOffset(role);
+                    if(offset == null){
+                        updateTracker(
+                                trackersData.getTracker(part),
+                                pose
+                        );
+                    }else{
+                        //tracker-local offset, applied as a right-multiply so it stays correct when the user moves
+                        offset.applyTo(pose, calibratedTrackerPose);
+                        updateTracker(
+                                trackersData.getTracker(part),
+                                calibratedTrackerPose
+                        );
+                    }
+                }
+            }else if(fbtMode == FBTMode.SKELETON){
+                var skeleton = provider.getInputHandler().getVRBodySkeleton();
+                FbtSkeletonCalibration.ensure(skeleton);
+                for(VRBodyPartType part : TRACKER_PARTS){
+                    FbtTrackerRole role = FbtTrackerRole.fromPart(part);
+                    AtumVRBodySkeletonJoint joint = role == null
+                            ? null
+                            : role.getSkeletonJoint();
+                    AtumVRPose pose = joint == null
+                            ? null
+                            : skeleton.getJointPose(joint);
+                    if(pose == null){
+                        updateTracker(
+                                trackersData.getTracker(part),
+                                (Matrix4f) null
+                        );
+                        continue;
+                    }
+                    FbtTrackerCalibration.Offset offset = FbtSkeletonCalibration.getOffset(role);
+                    if(offset == null){
+                        updateTracker(
+                                trackersData.getTracker(part),
+                                pose
+                        );
+                    }else{
+                        //joint-local offset, applied as a right-multiply so it stays correct when the user moves
+                        offset.applyTo(pose, calibratedTrackerPose);
+                        updateTracker(
+                                trackersData.getTracker(part),
+                                calibratedTrackerPose
+                        );
+                    }
                 }
             }else{
-                for(VRBodyPartType part : BODY_PARTS){
-                    if(toBodyJoint(part) == null){
-                        continue;
-                    }
+                for(VRBodyPartType part : TRACKER_PARTS){
                     trackersData.getTracker(part).setTracking(false);
                 }
             }
@@ -239,26 +319,7 @@ public class XrRawPoseHandler extends RawPoseHandler {
         );
     }
 
-    private static AtumVRBodyJoint toBodyJoint(VRBodyPartType part){
-        return switch (part){
-            case WAIST -> AtumVRBodyJoint.WAIST;
-            case CHEST -> AtumVRBodyJoint.CHEST;
-            case LEFT_FOOT -> AtumVRBodyJoint.LEFT_FOOT;
-            case RIGHT_FOOT -> AtumVRBodyJoint.RIGHT_FOOT;
-            case LEFT_ANKLE -> AtumVRBodyJoint.LEFT_ANKLE;
-            case RIGHT_ANKLE -> AtumVRBodyJoint.RIGHT_ANKLE;
-            case LEFT_KNEE -> AtumVRBodyJoint.LEFT_KNEE;
-            case RIGHT_KNEE -> AtumVRBodyJoint.RIGHT_KNEE;
-            case LEFT_WRIST -> AtumVRBodyJoint.LEFT_WRIST;
-            case RIGHT_WRIST -> AtumVRBodyJoint.RIGHT_WRIST;
-            case LEFT_ELBOW -> AtumVRBodyJoint.LEFT_ELBOW;
-            case RIGHT_ELBOW -> AtumVRBodyJoint.RIGHT_ELBOW;
-            case LEFT_SHOULDER -> AtumVRBodyJoint.LEFT_SHOULDER;
-            case RIGHT_SHOULDER -> AtumVRBodyJoint.RIGHT_SHOULDER;
-            //delivered by the HMD/controller devices, not trackers
-            case HEAD, MAIN_HAND, OFFHAND -> null;
-        };
-    }
+
 
     private void updateHand(RawHandImpl handData, AtumVRHandView handView){
         if(!handView.isTracked()){
@@ -300,23 +361,32 @@ public class XrRawPoseHandler extends RawPoseHandler {
         };
     }
 
-    private void updateTracker(RawTrackerImpl tracker, AtumVRPose jointPose){
+    private void updateTracker(RawTrackerImpl tracker, @Nullable AtumVRPose jointPose){
         if(jointPose == null){
             tracker.setTracking(false);
             return;
         }
         tracker.getDevicePoseMutable().set(jointPose.matrix());
         tracker.getRotationMutable().set(jointPose.orientation());
+        commitTrackerPose(tracker);
+    }
 
-        Matrix4f trackerPose = tracker.getDevicePoseMutable();
-        Matrix4f trackerRotation = tracker.getRotationMutable();
-        trackerRotation.set3x3(trackerPose);
+    private void updateTracker(RawTrackerImpl tracker, @Nullable Matrix4f jointPose){
+        if(jointPose == null){
+            tracker.setTracking(false);
+            return;
+        }
+        tracker.getDevicePoseMutable().set(jointPose);
+        tracker.getRotationMutable().set3x3(jointPose);
+        commitTrackerPose(tracker);
+    }
 
+    private void commitTrackerPose(RawTrackerImpl tracker){
         Vector3f trackerPos = tracker.getPosition();
         tracker.getPositionHistory()
                 .add(trackerPos);
         tracker.getRotationHistory()
-                .add(new Quaternionf().setFromNormalized(trackerRotation)
+                .add(new Quaternionf().setFromNormalized(tracker.getRotation())
                         .rotateY(ClientContext.localPlayer.getPoseData(PlayerPoseType.TICK).getRotationY()));
         tracker.setTracking(true);
     }

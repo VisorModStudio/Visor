@@ -45,9 +45,7 @@ public class PlayerRenderMixins {
 
         @Inject(method = "getRenderer(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;)Lnet/minecraft/client/renderer/entity/EntityRenderer;", at = @At("HEAD"), cancellable = true)
         private void visor$swapInVRBodyRendererForState(EntityRenderState state, CallbackInfoReturnable<Object> cir) {
-            if (state instanceof VRPlayerRenderState vrState) {
-                visor$useVRBodyRenderer(vrState.player, cir);
-            }
+            visor$useVRBodyRenderer(VRPlayerRenderState.playerOf(state), cir);
         }
 
         @Unique

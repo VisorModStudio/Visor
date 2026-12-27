@@ -179,7 +179,7 @@ public abstract class GameRendererMixin {
      * Only process this when rendering vanilla
      * or VR camera that is a worldUpdater
      ^/
-    @WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/Util;getMillis()J"), method = "render")
+    @WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Util;getMillis()J"), method = "render")
     public long visor$useActiveTimeOncePerFrame(Operation<Long> original) {
         if (VisorState.get().isNotActive() || VRRenderState.getRenderPass() == VRRenderPass.worldUpdater()) {
             return original.call();

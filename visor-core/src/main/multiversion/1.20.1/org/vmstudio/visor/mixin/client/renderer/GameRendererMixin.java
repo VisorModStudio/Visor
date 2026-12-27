@@ -106,8 +106,8 @@ public abstract class GameRendererMixin {
     // item activation animation: skipped in the GUI pass, GameEffectVanilla draws it
 
     //? if >=1.21 {
-    @WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemActivationAnimation(Lnet/minecraft/client/gui/GuiGraphicsExtractor;F)V"), method = "render(Lnet/minecraft/client/DeltaTracker;Z)V")
-    private void visor$noItemActivationAnimInGUI(GameRenderer instance, GuiGraphicsExtractor guiGraphics, float f, Operation<Void> original) {
+    @WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemActivationAnimation(Lnet/minecraft/client/gui/GuiGraphics;F)V"), method = "render(Lnet/minecraft/client/DeltaTracker;Z)V")
+    private void visor$noItemActivationAnimInGUI(GameRenderer instance, GuiGraphics guiGraphics, float f, Operation<Void> original) {
         if(VRRenderState.getPhase().isVanilla()) {
             original.call(instance, guiGraphics, f);
         }

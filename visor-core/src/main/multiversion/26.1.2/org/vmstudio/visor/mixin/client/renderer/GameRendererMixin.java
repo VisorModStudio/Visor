@@ -96,7 +96,7 @@ public abstract class GameRendererMixin {
         }
     }
 
-    @WrapOperation(at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/CommandEncoder;clearColorAndDepthTextures(Lcom/mojang/renderpearl/api/textures/GpuTexture;Lorg/joml/Vector4fc;Lcom/mojang/renderpearl/api/textures/GpuTexture;D)V", remap = false), method = "render", require = 1)
+    @WrapOperation(at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/CommandEncoder;clearColorAndDepthTextures(Lcom/mojang/blaze3d/textures/GpuTexture;Lorg/joml/Vector4fc;Lcom/mojang/blaze3d/textures/GpuTexture;D)V", remap = false), method = "render", require = 1)
     private void visor$noFrameClearInWorldPass(CommandEncoder encoder, GpuTexture color, Vector4fc clearColor,
                                                GpuTexture depth, double clearDepth, Operation<Void> original) {
         if (VRRenderState.getPhase().isNotVRWorld()) {

@@ -26,8 +26,8 @@ public final class McSkyRenderer {
             .map(phase -> McIdentifier.create("moon/" + phase.getSerializedName()))
             .toArray(Identifier[]::new);
     //?} else {
-    /*private static final Identifier SUN_TEXTURE = McIdentifier.create("textures/environment/sun.png");
-    private static final Identifier MOON_PHASES_TEXTURE = McIdentifier.create("textures/environment/moon_phases.png");
+    /*private static final ResourceLocation SUN_TEXTURE = McIdentifier.create("textures/environment/sun.png");
+    private static final ResourceLocation MOON_PHASES_TEXTURE = McIdentifier.create("textures/environment/moon_phases.png");
     *///?}
 
     private McSkyRenderer() {

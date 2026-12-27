@@ -11,14 +11,17 @@ import me.phoenixra.atumvr.core.input.XRInputHandler;
 import me.phoenixra.atumvr.core.input.action.XRActionSet;
 
 import me.phoenixra.atumvr.core.input.body.XRCommonBodyView;
+import me.phoenixra.atumvr.core.input.body.skeleton.FBBodyTrackingProvider;
+import me.phoenixra.atumvr.core.input.body.skeleton.XRBodySkeletonProvider;
 import me.phoenixra.atumvr.core.input.device.XRDevice;
 import me.phoenixra.atumvr.core.input.device.XRDeviceController;
 import me.phoenixra.atumvr.core.input.device.XRDeviceHMD;
 import me.phoenixra.atumvr.core.input.haptics.XRBodyHapticsProvider;
 import me.phoenixra.atumvr.core.input.haptics.bhaptics.BHapticsProvider;
 import me.phoenixra.atumvr.core.input.profile.XRProfileManager;
-import me.phoenixra.atumvr.core.input.profile.tracker.FBBodyTrackingProvider;
+import me.phoenixra.atumvr.core.input.profile.tracker.MndxXDevTrackerProvider;
 import me.phoenixra.atumvr.core.input.profile.tracker.ViveTrackerProvider;
+import me.phoenixra.atumvr.core.input.profile.tracker.XRTrackerProvider;
 import me.phoenixra.atumvr.core.input.profile.tracker.hand.EXTHandTrackingProvider;
 import me.phoenixra.atumvr.core.input.profile.tracker.hand.XRHandsProvider;
 import me.phoenixra.atumvr.core.input.treadmill.XRTreadmillProvider;
@@ -72,6 +75,11 @@ public class XrInputHandler extends XRInputHandler {
 
     @Override
     protected @NotNull List<? extends AtumVRBodyView> generateBodyViews(@NotNull MemoryStack stack) {
+        return List.of(new XRCommonBodyView(getVrProvider()));
+    }
+
+    @Override
+    protected @NotNull List<? extends XRTrackerProvider> generateTrackerProviders(@NotNull MemoryStack stack) {
         var viveTrackers = new ViveTrackerProvider(getVrProvider());
         //TRACKERS EMULATION TESTING
         //viveTrackers.setEmulated(true);
@@ -79,13 +87,19 @@ public class XrInputHandler extends XRInputHandler {
         //--------
         var event = new RegisterBodyTrackersVREvent(
                 List.of(
-                        new XRCommonBodyView(getVrProvider()),
                         viveTrackers,
-                        new FBBodyTrackingProvider(getVrProvider())
+                        new MndxXDevTrackerProvider(getVrProvider())
                 )
         );
         VisorAPI.eventBus().callEvent(event);
         return event.getProviders();
+    }
+
+    @Override
+    protected @NotNull List<? extends XRBodySkeletonProvider> generateBodySkeletonProviders(@NotNull MemoryStack stack) {
+        return List.of(
+                new FBBodyTrackingProvider(getVrProvider())
+        );
     }
 
     @Override

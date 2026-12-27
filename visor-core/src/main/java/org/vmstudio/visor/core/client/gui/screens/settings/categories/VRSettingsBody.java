@@ -39,6 +39,13 @@ public class VRSettingsBody extends VROptionsSet {
                         OptionWidgetPosition.RIGHT,
                         0,
                         "visor.options.vr_body.height.button"
+                ),
+                new OptionWidgetEntry(
+                        this,
+                        new VRSettingsFbtSettings(getScreen(), this, onWidgetsChanged),
+                        OptionWidgetPosition.LEFT,
+                        1,
+                        "visor.options.vr_body.fbt_settings.button"
                 )
         };
     }
