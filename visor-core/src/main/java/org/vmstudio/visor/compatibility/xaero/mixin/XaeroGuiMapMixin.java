@@ -30,7 +30,7 @@ public class XaeroGuiMapMixin {
     }
 
     //1.21.5-
-    @ModifyExpressionValue(method = {"render", "method_25394"},
+    @ModifyExpressionValue(method = {"render", "method_25394", "m_88315_"},
             at = @At(value = "FIELD", target = "Lxaero/map/mods/SupportMods;vivecraft:Z", opcode = Opcodes.GETSTATIC),
             require = 0, remap = false)
     private boolean visor$vivecraftRenderPath(boolean original) {
