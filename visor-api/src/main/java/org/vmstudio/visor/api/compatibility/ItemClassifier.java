@@ -12,7 +12,7 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
- * How an item is identified in Visor
+ * How an item is classified in Visor
  */
 public enum ItemClassifier {
     //Default Tags are mostly stated here to keep them work properly on server without Visor

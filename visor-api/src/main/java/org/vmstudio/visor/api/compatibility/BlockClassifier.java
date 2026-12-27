@@ -13,7 +13,7 @@ import org.vmstudio.visor.api.compatibility.multiversion.McIdentifier;
 import java.util.function.Predicate;
 
 /**
- * How a block is identified in Visor
+ * How a block is classified in Visor
  */
 public enum BlockClassifier {
     FARMABLE_BLOCK(BlockClassifier::isFarmable);
