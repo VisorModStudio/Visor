@@ -136,11 +136,9 @@ public class VisorScene implements AtumVRScene {
 
         ShaderCompatHelper.bridge().beginEye(renderPass.getEyeOrLeft());
 
-        if (ShaderCompatHelper.isShaderActive()) {
-            McGlState.clearShaderTexture(0);
-            McGlState.clearShaderTexture(1);
-            McGlState.clearShaderTexture(2);
-        }
+        McGlState.clearShaderTexture(0);
+        McGlState.clearShaderTexture(1);
+        McGlState.clearShaderTexture(2);
 
         VRCameraEntitySwap.restoreIfLeaked();
         try {

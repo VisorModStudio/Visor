@@ -43,5 +43,13 @@ public class GlStateManagerMixin {
         ShaderTextureHelper.onTextureCreated(cir.getReturnValue());
     }
 
+    //Fix for a weird issue on NeoForge 1.21.5
+    //? if <1.21.6 {
+    /*@Inject(method = "_genTexture", at = @At("RETURN"), remap = false)
+    private static void visor$forgetStaleBinding(CallbackInfoReturnable<Integer> cir) {
+        GlStateManager._bindTexture(0);
+    }
+    *///?}
+
 }
 //?}
