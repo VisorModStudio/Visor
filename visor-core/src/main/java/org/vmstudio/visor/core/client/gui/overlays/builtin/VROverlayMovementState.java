@@ -8,8 +8,8 @@ import org.vmstudio.visor.api.client.gui.overlays.options.types.OverlayOptionsPo
 import org.vmstudio.visor.api.client.gui.overlays.options.types.OverlayOptionsVisibility;
 import org.vmstudio.visor.api.client.player.pose.PoseAnchor;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.McIdentifier;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.ClientContext;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -25,11 +25,12 @@ public class VROverlayMovementState extends VROverlayScreen {
 
     protected final OverlayOptionsPose optionsPose;
 
-    protected static final Identifier RESOURCE = McVersionUtils.newResourceLoc(
+    protected static final Identifier RESOURCE = McIdentifier.create(
             "visor:textures/gui/overlays/movement_state.png"
     );
     protected static final int TEX_WIDTH = 162;
     protected static final int TEX_HEIGHT = 212;
+    private static final int ICON_SIZE = 256;
 
     protected static final GuiTexture RUN_STATE = new GuiTexture(
             RESOURCE,
@@ -125,14 +126,17 @@ public class VROverlayMovementState extends VROverlayScreen {
             stateTexture = CLIMB_STATE;
         }
 
-        if (stateTexture != null) {
-            stateTexture.blit(
-                    guiGraphics,
-                    0,0,
-                    256,256
-            );
-        }
+        if (stateTexture == null) return;
 
+        boolean mirrored = VROverlayHelper.isLeftHandMirrored(
+                optionsPose.getPositionAnchor(),
+                optionsPose.getRotationAnchor()
+        );
+        if (mirrored) {
+            stateTexture.blitFlipped(guiGraphics, width - ICON_SIZE, 0, ICON_SIZE, ICON_SIZE);
+        } else {
+            stateTexture.blit(guiGraphics, 0, 0, ICON_SIZE, ICON_SIZE);
+        }
     }
 
     @Override
@@ -162,7 +166,7 @@ public class VROverlayMovementState extends VROverlayScreen {
 
     @Override
     protected boolean updateVisibility() {
-        if(McVersionClientUtils.screen() != null){
+        if(McMinecraftClient.screen() != null){
             return false;
         }
         if(MC.player == null) return false;

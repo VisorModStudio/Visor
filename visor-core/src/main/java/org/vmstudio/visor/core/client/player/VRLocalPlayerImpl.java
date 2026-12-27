@@ -1,10 +1,6 @@
 package org.vmstudio.visor.core.client.player;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McEntity;
-import org.vmstudio.visor.api.compatibility.mcversion.McPlayerInput;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
-
+import org.vmstudio.visor.api.compatibility.multiversion.*;
 import lombok.Getter;
 
 import lombok.Setter;
@@ -23,13 +19,18 @@ import org.vmstudio.visor.api.common.network.toserver.vrstate.ActiveHandPayloadT
 import org.vmstudio.visor.api.common.player.VRPose;
 import org.vmstudio.visor.api.common.player.VRPlayer;
 import org.vmstudio.visor.api.common.utils.VRMathUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.world.entity.McEntity;
+import org.vmstudio.visor.api.compatibility.multiversion.world.entity.McEntityDimensions;
+import org.vmstudio.visor.api.compatibility.multiversion.world.player.McClientInput;
 import org.vmstudio.visor.api.server.VRServerSettings;
 import org.vmstudio.visor.core.client.VisorState;
+import org.vmstudio.visor.core.client.player.pose.FirstPersonCameraStabilizer;
 import org.vmstudio.visor.core.client.player.pose.LocalPlayerPose;
 import org.vmstudio.visor.core.client.player.height.PlayerHeightTracker;
 import org.vmstudio.visor.core.client.tasks.types.TaskHotBar;
 import org.vmstudio.visor.core.client.tasks.types.movement.TaskRoomClimb;
 import org.vmstudio.visor.core.client.tasks.types.movement.TaskRoomCrawl;
+import org.vmstudio.visor.core.client.utils.RoomTasksUtils;
 import org.vmstudio.visor.core.common.CommonUtils;
 import org.vmstudio.visor.core.common.player.PoseHistoryImpl;
 import org.vmstudio.visor.extensions.client.entity.LocalPlayerExtension;
@@ -50,6 +51,8 @@ import org.vmstudio.visor.core.client.ClientContext;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+
+import java.util.function.Predicate;
 
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
@@ -87,8 +90,13 @@ public class VRLocalPlayerImpl implements VRLocalPlayer {
     @Getter @Setter
     private boolean overlayFocused;
 
+    private boolean heldBackBySneaking;
+
     @Getter
     private final PlayerHeightTracker heightTracker = new PlayerHeightTracker();
+
+    @Getter
+    private final FirstPersonCameraStabilizer cameraStabilizer = new FirstPersonCameraStabilizer();
 
     public VRLocalPlayerImpl() {
         this.roomPose = new LocalPlayerPose(this, PlayerPoseType.ROOM);
@@ -137,6 +145,14 @@ public class VRLocalPlayerImpl implements VRLocalPlayer {
     }
 
     public void onGameLoopStart(){
+        var hmdData = ClientContext.rawPoseHandler.getHmdData();
+        this.cameraStabilizer.update(
+                hmdData.getRotation(),
+                hmdData.getPosition(),
+                VRClientSettings.getMirrorSmooth(),
+                VRClientSettings.isMirrorLevelHorizon(),
+                System.nanoTime()
+        );
         this.roomPose.updateTracking(
                 VRMathUtils.ZERO_VECTOR,
                 1.0f, 0.0f
@@ -199,8 +215,12 @@ public class VRLocalPlayerImpl implements VRLocalPlayer {
                 rotationYRaw
         );
 
+        if (!VRServerSettings.isTwoHandedVR()
+                && (MC.player == null || !MC.player.isUsingItem())) {
+            setActiveHand(HandType.MAIN);
+        }
         this.updatePlayerLook(MC.player, PlayerPoseType.TICK);
-        this.overlayFocused = McVersionClientUtils.screen() != null || ClientContext.cursorHandler.isAnyHandFocused(false);
+        this.overlayFocused = McMinecraftClient.screen() != null || ClientContext.cursorHandler.isAnyHandFocused(false);
 
         ClientNetworking.sendVRPlayerState();
 
@@ -264,10 +284,13 @@ public class VRLocalPlayerImpl implements VRLocalPlayer {
     private void movePlayerInRoom(LocalPlayer player){
         if(player == null
                 || VisorState.get().isNotFocused()
-                || player.isShiftKeyDown()
                 || player.isSleeping()
                 || player.isPassenger()
                 || !player.isAlive()){
+            return;
+        }
+        if (player.isShiftKeyDown()) {
+            heldBackBySneaking = true;
             return;
         }
         var event = new InRoomMoveVREvent();
@@ -304,6 +327,10 @@ public class VRLocalPlayerImpl implements VRLocalPlayer {
             if (!isRoomPathClear(player, collisionBox)) {
                 return;
             }
+            if (heldBackBySneaking && isCrawling() && !isOpenGround(player, collisionBox)) {
+                return;
+            }
+            heldBackBySneaking = false;
             //avoid using player.setPos() since it is overridden by Visor
             player.setPosRaw(newPos.x, newPos.y, newPos.z);
             player.setBoundingBox(collisionBox);
@@ -318,13 +345,14 @@ public class VRLocalPlayerImpl implements VRLocalPlayer {
         );
 
         boolean canAutoClimb = (VRClientSettings.isWalkUpEnabled()
+                && !isCrawling()
                 && ((LocalPlayerExtension) player).visor$getJumpFactor() == 1.0F
                 && !smartBlocked);
 
         if (canAutoClimb && McEntity.fallDistance(player) == 0.0) {
             // Reduce the collision box width for climbing checks.
-            float climbShrink = McVersionUtils.dimensionsWidth(
-                    player.getDimensions(player.getPose())) * 0.45F;
+            var entityDimensions = player.getDimensions(player.getPose());
+            float climbShrink = McEntityDimensions.width(entityDimensions) * 0.45F;
             double climbShrinkHalfWidth = playerHalfWidth - climbShrink;
 
             AABB collisionBoxClimb = new AABB(
@@ -395,6 +423,12 @@ public class VRLocalPlayerImpl implements VRLocalPlayer {
         return true;
     }
 
+    private boolean isOpenGround(LocalPlayer player, AABB body) {
+        Predicate<AABB> isFree = box -> MC.level.noCollision(player, box);
+        return RoomTasksUtils.hasGround(body, isFree)
+                && RoomTasksUtils.hasHeadroom(body, getEyeAboveFeet(), isFree);
+    }
+
     public void updatePlayerLook(LocalPlayer player, PlayerPoseType stage) {
         if (player == null) {
             return;
@@ -433,7 +467,7 @@ public class VRLocalPlayerImpl implements VRLocalPlayer {
         }
 
         if (player.isSprinting()
-                && (McPlayerInput.isJumping(player) || MC.options.keyJump.isDown())
+                && (McClientInput.isJumpPressed(player.input) || MC.options.keyJump.isDown())
                 || player.isFallFlying()
                 || player.isSwimming()
                 && player.zza > 0.0F) {
@@ -616,6 +650,10 @@ public class VRLocalPlayerImpl implements VRLocalPlayer {
     @Override
     public float getFullHeightScale() {
         return VRClientSettings.getModelHeightRatio();
+    }
+
+    public float getEyeAboveFeet() {
+        return pose.getHmd().getPosition().y() - pose.getOrigin().y() + getCameraOffsetWorld();
     }
 
     public float getCameraOffsetWorld() {

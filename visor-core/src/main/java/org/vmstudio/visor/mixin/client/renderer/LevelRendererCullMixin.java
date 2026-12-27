@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 1.20.2+
+//? if >=1.20.2 {
 package org.vmstudio.visor.mixin.client.renderer;
 
 import org.vmstudio.visor.compatibility.sodium.SodiumHelper;
@@ -112,3 +112,4 @@ public class LevelRendererCullMixin {
     }
 }
 *///?}
+//?}

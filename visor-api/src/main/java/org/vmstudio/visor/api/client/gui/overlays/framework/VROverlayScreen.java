@@ -32,9 +32,9 @@ import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 import org.vmstudio.visor.api.common.player.VRPose;
 import org.vmstudio.visor.api.common.utils.VRMathUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McScreen;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiRenderer;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McScreen;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiGraphics;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiInput;
 
 import java.io.IOException;
 import java.util.*;
@@ -277,9 +277,9 @@ public abstract class VROverlayScreen extends McScreen implements VROverlay {
 
 
     @Override
-    protected final void renderContents(@NotNull GuiGraphicsExtractor guiGraphics,
-                                        int pMouseX, int pMouseY,
-                                        float partialTicks
+    protected final void mcRenderContents(@NotNull GuiGraphicsExtractor guiGraphics,
+                                          int pMouseX, int pMouseY,
+                                          float partialTicks
     ) {
         if (initAgain) {
             init();
@@ -309,7 +309,7 @@ public abstract class VROverlayScreen extends McScreen implements VROverlay {
                     partialTicks
             );
 
-            super.renderContents(guiGraphics, pMouseX, pMouseY, partialTicks);
+            super.mcRenderContents(guiGraphics, pMouseX, pMouseY, partialTicks);
 
             onRender(
                     guiGraphics,
@@ -331,12 +331,12 @@ public abstract class VROverlayScreen extends McScreen implements VROverlay {
         VROverlayScreen previousRendering = renderingOverlay;
         renderingOverlay = this;
         try {
-            McGuiUtils.renderWithTooltip(
+            McScreen.renderScreenWithTooltip(
                     this, guiGraphics,
                     getMouseX(), getMouseY(),
                     partialTicks
             );
-            McGuiRenderer.end(guiGraphics);
+            McGuiGraphics.end(guiGraphics);
         } finally {
             renderingOverlay = previousRendering;
         }
@@ -357,9 +357,9 @@ public abstract class VROverlayScreen extends McScreen implements VROverlay {
 
 
     @Override
-    protected void renderScreenBackground(@NotNull GuiGraphicsExtractor guiGraphics,
-                                          int mouseX, int mouseY,
-                                          float partialTicks) {
+    protected void mcRenderBackground(@NotNull GuiGraphicsExtractor guiGraphics,
+                                      int mouseX, int mouseY,
+                                      float partialTicks) {
         //empty
     }
 
@@ -394,7 +394,7 @@ public abstract class VROverlayScreen extends McScreen implements VROverlay {
                 getRequestedWidth(),
                 getRequestedHeight()
         );
-        McGuiUtils.initScreen(
+        McScreen.initScreen(
                 this,
                 getRequestedWidthScaled(),
                 getRequestedHeightScaled()
@@ -438,24 +438,7 @@ public abstract class VROverlayScreen extends McScreen implements VROverlay {
 
         OverlayOptionsPose poseOptions = getOption(OverlayOptionsPose.ID, OverlayOptionsPose.class);
         if (poseOptions != null) {
-            VRPlayerPoseClient renderPose = VisorAPI.client().getVRLocalPlayer().getPoseData(PlayerPoseType.RENDER);
-
-            PoseAnchor posAnchor = poseOptions.getPositionAnchor();
-            VRPose posAnchorPose = posAnchor.getSupplier().apply(renderPose);
-            Vector3f offsetPos = posAnchorPose.inverseTransformDirection(
-                    getPose().getPosition().sub(posAnchorPose.getPosition(), new Vector3f())
-            ).div(renderPose.getWorldScale());
-
-            poseOptions.setPositionOffset(offsetPos);
-
-            if (!poseOptions.isAimedRotation()) {
-                PoseAnchor rotAnchor = poseOptions.getRotationAnchor();
-                VRPose rotAnchorPose = rotAnchor.getSupplier().apply(renderPose);
-                Matrix4f rotOffsetMatrix = rotAnchorPose.getRotation().invert(new Matrix4f())
-                        .mul(getPose().getRotation(), new Matrix4f());
-                poseOptions.setRotationOffset(rotOffsetMatrix);
-            }
-
+            VROverlayHelper.capturePoseToOptions(pose, poseOptions);
             poseOptions.save();
         }
 
@@ -549,7 +532,7 @@ public abstract class VROverlayScreen extends McScreen implements VROverlay {
     public void startDragMouse(int buttonType){
         pressedDragMouseButtons.add(MouseButtonType.fromId(buttonType));
         mouseDragDelay = System.currentTimeMillis();
-        mouseDragged(getMouseX(), getMouseY(), buttonType, 0, 0);
+        mcMouseDragged(getMouseX(), getMouseY(), buttonType, McGuiInput.currentModifiers(), 0, 0);
     }
     public void finishDragMouse(int buttonType){
         pressedDragMouseButtons.remove(MouseButtonType.fromId(buttonType));
@@ -597,15 +580,16 @@ public abstract class VROverlayScreen extends McScreen implements VROverlay {
         }
 
         // ---- Move and Drag events
-        mouseMoved(cursorData.getCursorX(), cursorData.getCursorY());
+        mcMouseMoved(cursorData.getCursorX(), cursorData.getCursorY());
 
         if (canDragMouse()) {
             int deltaX = cursorData.getCursorX() - oldMouseX;
             int deltaY = cursorData.getCursorY() - oldMouseY;
+            int modifiers = McGuiInput.currentModifiers();
             for (MouseButtonType type : pressedDragMouseButtons) {
-                mouseDragged(
+                mcMouseDragged(
                         cursorData.getCursorX(), cursorData.getCursorY(),
-                        type.getId(),
+                        type.getId(), modifiers,
                         deltaX, deltaY
                 );
             }
@@ -633,7 +617,7 @@ public abstract class VROverlayScreen extends McScreen implements VROverlay {
 
 
     @Override
-    protected boolean onMouseClicked(double mouseX, double mouseY, int buttonType) {
+    public boolean mcMouseClicked(double mouseX, double mouseY, int buttonType, int modifiers, boolean doubleClick) {
         if (buttonType == InputConstants.MOUSE_BUTTON_LEFT && isCursorOnResizeHandle(getRawMouseX(), getRawMouseY())) {
             startResizing();
             return true;
@@ -642,10 +626,10 @@ public abstract class VROverlayScreen extends McScreen implements VROverlay {
             startDragging();
             return true;
         }
-        return super.onMouseClicked(mouseX, mouseY, buttonType);
+        return super.mcMouseClicked(mouseX, mouseY, buttonType, modifiers, doubleClick);
     }
     @Override
-    protected boolean onMouseReleased(double mouseX, double mouseY, int buttonType) {
+    public boolean mcMouseReleased(double mouseX, double mouseY, int buttonType, int modifiers) {
         if (buttonType == InputConstants.MOUSE_BUTTON_LEFT && isBeingResized()) {
             stopResizing();
             return true;
@@ -654,44 +638,7 @@ public abstract class VROverlayScreen extends McScreen implements VROverlay {
             stopDragging();
             return true;
         }
-        return super.onMouseReleased(mouseX, mouseY, buttonType);
-    }
-
-    // ------ !!KEEP METHODS BELOW!! ------
-    // Remapping will break these methods if not overridden
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int buttonType) {
-        return onMouseClicked(mouseX, mouseY, buttonType);
-    }
-    @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int buttonType) {
-        return onMouseReleased(mouseX, mouseY, buttonType);
-    }
-    @Override
-    public boolean mouseDragged(double mouseX, double mouseY,
-                                int buttonType,
-                                double deltaX, double deltaY) {
-        return onMouseDragged(mouseX, mouseY, buttonType, deltaX, deltaY);
-    }
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollDelta) {
-        return onMouseScrolled(mouseX, mouseY, scrollDelta);
-    }
-    @Override
-    public void mouseMoved(double mouseX, double mouseY) {
-        super.mouseMoved(mouseX, mouseY);
-    }
-    @Override
-    public boolean keyPressed(int keyCode, int keyScan, int modifiers) {
-        return onKeyPressed(keyCode, keyScan, modifiers);
-    }
-    @Override
-    public boolean keyReleased(int keyCode, int keyScan, int modifiers) {
-        return onKeyReleased(keyCode, keyScan, modifiers);
-    }
-    @Override
-    public boolean charTyped(char chr, int modifiers) {
-        return onCharTyped(chr, modifiers);
+        return super.mcMouseReleased(mouseX, mouseY, buttonType, modifiers);
     }
 
     @Override

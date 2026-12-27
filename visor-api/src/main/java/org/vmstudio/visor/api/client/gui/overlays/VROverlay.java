@@ -758,10 +758,12 @@ public interface VROverlay extends VisorComponent, PrioritySupporter {
      * @param mouseX the mouse position X
      * @param mouseY the mouse position Y
      * @param buttonType the button type (0 - left, 1 - right, 3 - scroll)
+     * @param modifiers the key modifiers
+     * @param doubleClick if it is the second click of a double click
      *
      * @return if succeeded
      */
-    boolean mouseClicked(double mouseX, double mouseY, int buttonType);
+    boolean mcMouseClicked(double mouseX, double mouseY, int buttonType, int modifiers, boolean doubleClick);
 
     /**
      * On Mouse released
@@ -771,10 +773,11 @@ public interface VROverlay extends VisorComponent, PrioritySupporter {
      * @param mouseX the mouse position X
      * @param mouseY the mouse position Y
      * @param buttonType the button type (0 - left, 1 - right, 3 - scroll)
+     * @param modifiers the key modifiers
      *
      * @return if succeeded
      */
-    boolean mouseReleased(double mouseX, double mouseY, int buttonType);
+    boolean mcMouseReleased(double mouseX, double mouseY, int buttonType, int modifiers);
 
     /**
      * On Mouse scrolled
@@ -787,7 +790,7 @@ public interface VROverlay extends VisorComponent, PrioritySupporter {
      *
      * @return if succeeded
      */
-    boolean mouseScrolled(double mouseX, double mouseY, double scrollDelta);
+    boolean mcMouseScrolled(double mouseX, double mouseY, double scrollDelta);
 
     /**
      * On Mouse moved
@@ -797,7 +800,7 @@ public interface VROverlay extends VisorComponent, PrioritySupporter {
      * @param mouseX the mouse position X
      * @param mouseY the mouse position Y
      */
-    void mouseMoved(double mouseX, double mouseY);
+    void mcMouseMoved(double mouseX, double mouseY);
 
     /**
      * On Mouse dragged
@@ -807,14 +810,15 @@ public interface VROverlay extends VisorComponent, PrioritySupporter {
      * @param mouseX the mouse position X
      * @param mouseY the mouse position Y
      * @param buttonType the button type (0 - left, 1 - right, 3 - scroll)
+     * @param modifiers the key modifiers
      * @param deltaX the delta between current and previous mouse X position
      * @param deltaY the delta between current and previous mouse Y position
      *
      * @return if succeeded
      */
-    boolean mouseDragged(double mouseX, double mouseY,
-                         int buttonType,
-                         double deltaX, double deltaY);
+    boolean mcMouseDragged(double mouseX, double mouseY,
+                           int buttonType, int modifiers,
+                           double deltaX, double deltaY);
 
 
     /**
@@ -828,7 +832,7 @@ public interface VROverlay extends VisorComponent, PrioritySupporter {
      *
      * @return if succeeded
      */
-    boolean keyPressed(int keyCode, int keyScan, int modifiers);
+    boolean mcKeyPressed(int keyCode, int keyScan, int modifiers);
 
     /**
      * On Key released
@@ -841,7 +845,7 @@ public interface VROverlay extends VisorComponent, PrioritySupporter {
      *
      * @return if succeeded
      */
-    boolean keyReleased(int keyCode, int keyScan, int modifiers);
+    boolean mcKeyReleased(int keyCode, int keyScan, int modifiers);
 
     /**
      * On Char typed
@@ -853,7 +857,7 @@ public interface VROverlay extends VisorComponent, PrioritySupporter {
      *
      * @return if succeeded
      */
-    boolean charTyped(char chr, int modifiers);
+    boolean mcCharTyped(char chr, int modifiers);
 
 
     //-------------------------

@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 1.21.10+
+//? if >=1.21.10 {
 package org.vmstudio.visor.mixin.client.renderer.particle;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -33,3 +33,4 @@ public class ItemPickupParticleMixin {
     // the VR re-anchor to the headset has no hook here any more and is disabled until it is redesigned.
 
 }
+//?}

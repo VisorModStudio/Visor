@@ -1,6 +1,6 @@
 package org.vmstudio.visor.api.client.gui.overlays.options.types.properties;
 
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiUtils;
 import lombok.Getter;
 import me.phoenixra.atumconfig.api.config.Config;
 import org.vmstudio.visor.api.client.gui.widgets.EditBoxImaged;

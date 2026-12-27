@@ -2,11 +2,7 @@ package org.vmstudio.visor.api.client.render.decoration;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-//? if >=1.21.9 {
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
-//?} else {
-/*import net.minecraft.client.renderer.entity.player.PlayerRenderer;
-*///?}
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3fc;

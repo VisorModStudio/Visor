@@ -1,11 +1,11 @@
 package org.vmstudio.visor.core.client.provider;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McProjection;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McModelViewStack;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McProjection;
+import org.vmstudio.visor.api.compatibility.multiversion.render.McGameRenderer;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McModelViewStack;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -21,10 +21,9 @@ import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.render.VRShaders;
 import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.compatibility.ShaderCompatHelper;
-//? if >=26.1 {
 import org.vmstudio.visor.core.client.render.camera.VRCameraEntitySwap;
 import org.vmstudio.visor.core.client.render.camera.VRCameraOverlaps;
-//?}
+import org.vmstudio.visor.core.client.render.camera.VRGameCamera;
 import org.vmstudio.visor.core.client.render.helpers.RenderStateHelper;
 import org.jetbrains.annotations.NotNull;
 
@@ -64,7 +63,7 @@ public class VisorScene implements AtumVRScene {
 
         profiler.push("VROverlay texturing");
         ClientContext.overlayManager.renderOverlayTextures(
-                McVersionClientUtils.profiler(),
+                McMinecraftClient.profiler(),
                 renderContext.partialTicks()
         );
         profiler.pop();
@@ -83,14 +82,17 @@ public class VisorScene implements AtumVRScene {
             );
             GLUtils.checkGLError("post VR render pass: " + renderPass.name());
 
-            McRenderUtils.endRenderPass();
+            RenderStateHelper.endRenderPass();
+            if (renderPass.isEye()) {
+                ClientContext.renderer.onEyeRendered();
+            }
             profiler.pop();
         }
 
 
         ShaderCompatHelper.bridge().endFrame();
 
-
+        ((VRGameCamera) McGameRenderer.mainCamera(MC.gameRenderer)).restoreToHMD();
     }
 
     private void renderOverlaysAfterPostProcessing(RenderContext context) {
@@ -140,34 +142,25 @@ public class VisorScene implements AtumVRScene {
             McGlState.clearShaderTexture(2);
         }
 
-        //? if >=26.1 {
-        boolean levelPass = context.renderLevel() && MC.level != null && MC.player != null
-                && MC.isGameLoadFinished();
-        if (levelPass) {
-            VRCameraEntitySwap.cacheCameraEntity(MC.getCameraEntity());
-            VRCameraEntitySwap.setupCameraEntityAsVRCamera();
-            VRCameraOverlaps.updateCameraOverlaps();
-        }
+        VRCameraEntitySwap.restoreIfLeaked();
         try {
-            McRenderUtils.renderGame(
+            //? if >=26.1 {
+            if (context.renderLevel() && MC.level != null && MC.player != null
+                    && MC.isGameLoadFinished()) {
+                VRCameraEntitySwap.cacheCameraEntity(MC.getCameraEntity());
+                VRCameraEntitySwap.setupCameraEntityAsVRCamera();
+                VRCameraOverlaps.updateCameraOverlaps();
+            }
+            //?}
+            McGameRenderer.render(
                     MC.gameRenderer,
                     context.partialTicks(),
                     context.nanoTime(),
                     context.renderLevel()
             );
         } finally {
-            if (levelPass) {
-                VRCameraEntitySwap.restoreCameraEntity(MC.getCameraEntity());
-            }
+            VRCameraEntitySwap.restoreAll();
         }
-        //?} else {
-        /*McRenderUtils.renderGame(
-                MC.gameRenderer,
-                context.partialTicks(),
-                context.nanoTime(),
-                context.renderLevel()
-        );
-        *///?}
         //render game is outside of VR control. many mods might interfere
         //so, we drain GL errors instead of crash
         RenderStateHelper.drainExternalGLErrors("VR level render");

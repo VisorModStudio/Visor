@@ -3,11 +3,7 @@ package org.vmstudio.visor.core.client.player.body;
 import com.mojang.blaze3d.vertex.PoseStack;
 import lombok.Getter;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-//? if >=1.21.9 {
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
-//?} else {
-/*import net.minecraft.client.renderer.entity.player.PlayerRenderer;
-*///?}
 import org.jetbrains.annotations.NotNull;
 import org.vmstudio.visor.api.client.player.VRClientPlayer;
 import org.vmstudio.visor.api.client.render.decoration.VRBodyRenderer;

@@ -2,7 +2,6 @@ package org.vmstudio.visor.api.client.gui.overlays.framework;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import lombok.Getter;
-import lombok.Setter;
 import me.phoenixra.atumconfig.api.config.ConfigFile;
 import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.client.gui.overlays.*;
@@ -291,24 +290,7 @@ public abstract class VROverlayFrameBuffer implements VROverlay {
 
         OverlayOptionsPose poseOptions = getOption(OverlayOptionsPose.ID, OverlayOptionsPose.class);
         if (poseOptions != null) {
-            VRPlayerPoseClient renderPose = VisorAPI.client().getVRLocalPlayer().getPoseData(PlayerPoseType.RENDER);
-
-            PoseAnchor posAnchor = poseOptions.getPositionAnchor();
-            VRPose posAnchorPose = posAnchor.getSupplier().apply(renderPose);
-            Vector3f offsetPos = posAnchorPose.inverseTransformDirection(
-                    getPose().getPosition().sub(posAnchorPose.getPosition(), new Vector3f())
-            ).div(renderPose.getWorldScale());
-
-            poseOptions.setPositionOffset(offsetPos);
-
-            if (!poseOptions.isAimedRotation()) {
-                PoseAnchor rotAnchor = poseOptions.getRotationAnchor();
-                VRPose rotAnchorPose = rotAnchor.getSupplier().apply(renderPose);
-                Matrix4f rotOffsetMatrix = rotAnchorPose.getRotation().invert(new Matrix4f())
-                        .mul(getPose().getRotation(), new Matrix4f());
-                poseOptions.setRotationOffset(rotOffsetMatrix);
-            }
-
+            VROverlayHelper.capturePoseToOptions(pose, poseOptions);
             poseOptions.save();
         }
 
@@ -431,41 +413,41 @@ public abstract class VROverlayFrameBuffer implements VROverlay {
 
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int buttonType) {
+    public boolean mcMouseClicked(double mouseX, double mouseY, int buttonType, int modifiers, boolean doubleClick) {
         return false;
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int buttonType) {
+    public boolean mcMouseReleased(double mouseX, double mouseY, int buttonType, int modifiers) {
         return false;
     }
 
     @Override
-    public void mouseMoved(double mouseX, double mouseY) {
+    public void mcMouseMoved(double mouseX, double mouseY) {
 
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int buttonType, double deltaX, double deltaY) {
+    public boolean mcMouseDragged(double mouseX, double mouseY, int buttonType, int modifiers, double deltaX, double deltaY) {
         return false;
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollDelta) {
+    public boolean mcMouseScrolled(double mouseX, double mouseY, double scrollDelta) {
         return false;
     }
 
     @Override
-    public boolean keyReleased(int keyCode, int keyScan, int modifiers) {
+    public boolean mcKeyReleased(int keyCode, int keyScan, int modifiers) {
         return false;
     }
 
     @Override
-    public boolean charTyped(char chr, int modifiers) {
+    public boolean mcCharTyped(char chr, int modifiers) {
         return false;
     }
     @Override
-    public boolean keyPressed(int keyCode, int keyScan, int modifiers) {
+    public boolean mcKeyPressed(int keyCode, int keyScan, int modifiers) {
         return false;
     }
 

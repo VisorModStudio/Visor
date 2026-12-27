@@ -230,7 +230,7 @@ public class OptionsScreenPose extends OptionsScreen<OverlayOptionsPose> {
     @Override
     public void onRender(@NotNull GuiGraphicsExtractor guiGraphics,
                          int mouseX, int mouseY, float partialTicks) {
-        renderScreenBackground(guiGraphics, mouseX, mouseY, partialTicks);
+        mcRenderBackground(guiGraphics, mouseX, mouseY, partialTicks);
         poseEditorWidgetSet.onPreRender(guiGraphics, mouseX, mouseY, partialTicks);
     }
 

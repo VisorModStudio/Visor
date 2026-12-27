@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 1.21.5+
+//? if >=1.21.5 {
 package org.vmstudio.visor.mixin.common.player;
 
 import net.minecraft.world.Container;
@@ -10,3 +10,4 @@ import org.spongepowered.asm.mixin.Mixin;
 public abstract class InventoryMixin implements Container, Nameable {
     // since 1.21.5 the offhand redirect lives in VROffhandEquipment, installed by Common_PlayerMixin
 }
+//?}

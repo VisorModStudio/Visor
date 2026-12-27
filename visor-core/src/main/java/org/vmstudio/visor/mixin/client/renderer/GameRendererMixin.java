@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 26.3+
+//? if >=26.3 {
 package org.vmstudio.visor.mixin.client.renderer;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -12,7 +12,7 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import org.vmstudio.visor.api.client.ClientFeature;
 import org.vmstudio.visor.api.client.render.VRRenderPass;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McFeatureRenderer;
+import org.vmstudio.visor.api.compatibility.multiversion.render.McFeatureRenderDispatcher;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.render.VRRenderState;
@@ -81,7 +81,7 @@ public abstract class GameRendererMixin {
     private void visor$endFrameInPCMode(CallbackInfo ci) {
         if (VisorState.get().isNotActive()) {
             // fixes memory leak after flashback export in PC mode
-            McFeatureRenderer.endFrame();
+            McFeatureRenderDispatcher.endFrame();
         }
     }
 
@@ -146,3 +146,4 @@ public abstract class GameRendererMixin {
      * or VR camera that is a worldUpdater
      */
 }
+//?}

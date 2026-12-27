@@ -2,7 +2,7 @@
 """Helper of .github/workflows (build.yml, ci.yml, release.yml, publish.yml), settings in .github/release.toml.
 
     release.py config <key>                      one setting, e.g. build.java
-    release.py plan [--versions FILE]            build matrix, one job per [targets] version (outputs: matrix, java,
+    release.py plan [--versions FILE]            build matrix, one job per Minecraft version (outputs: matrix, java,
                [--only VERSIONS]                 args, jars, versions)
     release.py collect [--versions FILE]         copy the release jars of [build] jars into build/release-assets/
                [--mc VERSIONS]
@@ -134,6 +134,11 @@ def load_versions(path):
         return tomllib.load(f)
 
 
+def version_loaders(versions):
+    """{Minecraft version: its loaders}. Every table of the version table is one version's record."""
+    return {mc: record.get("loaders", []) for mc, record in versions.items() if isinstance(record, dict)}
+
+
 def split_top_level(spec):
     """'[1.20,1.20.1],[1.21,)' -> ['[1.20,1.20.1]', '[1.21,)']"""
     parts, depth, current = [], 0, ""
@@ -188,16 +193,17 @@ def version_list(text):
 
 
 def check_targets(entries, versions, only=()):
-    """Warn when [targets] expects a jar that is not there (of the `only` versions, when given), or a jar is not in [targets]."""
-    targets = versions.get("targets")
+    """Warn when the version table expects a jar that is not there (of the `only` versions, when given),
+    or a jar is not in the version table."""
+    targets = version_loaders(versions)
     if not targets:
         return
     found = {(entry["mc"], entry["loader"]) for entry in entries}
     expected = {(mc, loader) for mc, loaders in targets.items() for loader in loaders if not only or mc in only}
     for mc, loader in sorted(expected - found, key=lambda pair: (version_key(pair[0]), pair[1])):
-        warn(f"[targets] expects a jar for Minecraft {mc} {loader}, there is none")
+        warn(f"The version table expects a jar for Minecraft {mc} {loader}, there is none")
     for mc, loader in sorted(found - expected, key=lambda pair: (version_key(pair[0]), pair[1])):
-        warn(f"The jar for Minecraft {mc} {loader} is not in [targets]")
+        warn(f"The jar for Minecraft {mc} {loader} is not in the version table")
 
 
 def publish_names(entry, versions):
@@ -250,12 +256,12 @@ def cmd_plan(args):
     wanted = version_list(args.only)
     if "{mc}" in task:
         table = args.versions or ROOT / settings("publish.versions.file", "")
-        targets = sorted(load_versions(table).get("targets") or {}, key=version_key)
+        targets = sorted(version_loaders(load_versions(table)), key=version_key)
         if not targets:
-            fail(f"build.task {task} builds one version of [targets], {table} has none")
+            fail(f"build.task {task} builds one Minecraft version, {table} has no version record")
         unknown = [mc for mc in wanted if mc not in targets]
         if unknown:
-            fail(f"Not in [targets]: {', '.join(unknown)}. The versions are {', '.join(targets)}")
+            fail(f"No version record for {', '.join(unknown)}. The versions are {', '.join(targets)}")
         jobs = [{"mc": mc, "task": task.replace("{mc}", mc)} for mc in targets if not wanted or mc in wanted]
     elif wanted:
         fail(f"build.task {task} builds every version at once, put {{mc}} in it to pick versions")
@@ -426,20 +432,20 @@ def main():
     p.add_argument("key")
     p.set_defaults(run=cmd_config)
 
-    p = commands.add_parser("plan", help="build matrix, one job per [targets] version")
+    p = commands.add_parser("plan", help="build matrix, one job per Minecraft version")
     p.add_argument("--versions", help="version table of the release tag, default publish.versions.file")
     p.add_argument("--only", help="build only these Minecraft versions, comma or space separated")
     p.set_defaults(run=cmd_plan)
 
     p = commands.add_parser("collect", help="copy the release jars into build/release-assets/")
     p.add_argument("--versions", help="version table of the release tag, default publish.versions.file")
-    p.add_argument("--mc", help="the Minecraft versions that were built, [targets] expects jars of these only")
+    p.add_argument("--mc", help="the Minecraft versions that were built, jars are expected of these only")
     p.set_defaults(run=cmd_collect)
 
     p = commands.add_parser("matrix", help="publish matrix from the release assets")
     p.add_argument("assets", help="output of: gh release view <tag> --json assets")
     p.add_argument("--tag", required=True)
-    p.add_argument("--versions", help="version table of the release tag, checks [targets] against the assets")
+    p.add_argument("--versions", help="version table of the release tag, checks its records against the assets")
     p.add_argument("--only", help="publish only main jars matching this pattern")
     p.add_argument("--modrinth", action="store_true", help="fail on names Modrinth rejects instead of warning")
     p.set_defaults(run=cmd_matrix)

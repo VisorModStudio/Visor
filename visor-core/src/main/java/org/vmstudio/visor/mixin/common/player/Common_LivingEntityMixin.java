@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 26.3+
+//? if >=26.3 {
 package org.vmstudio.visor.mixin.common.player;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -162,3 +162,4 @@ public abstract class Common_LivingEntityMixin extends Common_EntityMixin {
         );
     }
 }
+//?}

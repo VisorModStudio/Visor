@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 1.21.8+
+//? if >=1.21.8 {
 package org.vmstudio.visor.mixin.client.renderer;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,3 +29,4 @@ public class CloudRendererMixin {
         }
     }
 }
+//?}

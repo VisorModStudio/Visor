@@ -124,7 +124,7 @@ accessible field net/minecraft/client/player/FirstPersonHandsAndItems offHandHei
 accessible field net/minecraft/client/player/FirstPersonHandsAndItems oOffHandHeight F
 #?}
 
-# Used in: McGlState
+# Used in: McGlStateManager, McRenderPipeline
 #? if >=26.2 && <26.3 {
 #accessible field com/mojang/blaze3d/opengl/GlStateManager BLEND [Lcom/mojang/blaze3d/opengl/GlStateManager$BlendState;
 #accessible class com/mojang/blaze3d/opengl/GlStateManager$BlendState
@@ -134,6 +134,14 @@ accessible class com/mojang/renderpearl/backend/opengl/GlStateManager$BlendState
 #?} else {
 #accessible field com/mojang/blaze3d/platform/GlStateManager BLEND Lcom/mojang/blaze3d/platform/GlStateManager$BlendState;
 #accessible class com/mojang/blaze3d/platform/GlStateManager$BlendState
+#accessible field com/mojang/blaze3d/platform/GlStateManager DEPTH Lcom/mojang/blaze3d/platform/GlStateManager$DepthState;
+#accessible class com/mojang/blaze3d/platform/GlStateManager$DepthState
+#accessible field com/mojang/blaze3d/platform/GlStateManager CULL Lcom/mojang/blaze3d/platform/GlStateManager$CullState;
+#accessible class com/mojang/blaze3d/platform/GlStateManager$CullState
+#accessible field com/mojang/blaze3d/platform/GlStateManager COLOR_MASK Lcom/mojang/blaze3d/platform/GlStateManager$ColorMask;
+#accessible class com/mojang/blaze3d/platform/GlStateManager$ColorMask
+#accessible class com/mojang/blaze3d/platform/GlStateManager$BooleanState
+#accessible field com/mojang/blaze3d/platform/GlStateManager$BooleanState enabled Z
 #?}
 
 # Used in: McGlState, McRenderTarget
@@ -171,14 +179,14 @@ accessible method net/minecraft/client/renderer/rendertype/RenderType <init> (Lj
 #accessible method net/minecraft/client/renderer/ItemInHandRenderer renderArmWithItem (Lnet/minecraft/client/player/AbstractClientPlayer;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V
 #?}
 
-# Used in: GameEffectVanilla, GameRendererMixin
+# Used in: McGameRenderer, GameRendererMixin
 #? if >=1.21 && <1.21.6 {
 #accessible method net/minecraft/client/renderer/GameRenderer renderItemActivationAnimation (Lnet/minecraft/client/gui/GuiGraphics;F)V
 #?} elif <1.21 {
 #accessible method net/minecraft/client/renderer/GameRenderer renderItemActivationAnimation (IIF)V
 #?}
 
-# Used in: McFog, McGuiRenderer, McRenderUtils, OptionsScreenRegion
+# Used in: McFog, McGameRenderer, McGuiGraphics, OptionsScreenRegion
 #? if >=1.21.6 {
 accessible field net/minecraft/client/renderer/GameRenderer fogRenderer Lnet/minecraft/client/renderer/fog/FogRenderer;
 accessible field net/minecraft/client/renderer/GameRenderer guiRenderer Lnet/minecraft/client/gui/render/GuiRenderer;

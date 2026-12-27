@@ -133,13 +133,13 @@ public class VROverlayOptionsMenu extends VROverlayScreenInScreen<OptionsScreen<
 
 
     @Override
-    protected boolean onMouseClicked(double mouseX, double mouseY, int buttonType) {
+    public boolean mcMouseClicked(double mouseX, double mouseY, int buttonType, int modifiers, boolean doubleClick) {
         VROverlayDemo demo = (VROverlayDemo) ClientContext.overlayManager
                 .getOverlay(VROverlayDemo.ID);
         if(demo != null && demo.getMovingByAnchor() != null){
             return true;
         }
-        return super.onMouseClicked(mouseX, mouseY, buttonType);
+        return super.mcMouseClicked(mouseX, mouseY, buttonType, modifiers, doubleClick);
     }
 
     @Override

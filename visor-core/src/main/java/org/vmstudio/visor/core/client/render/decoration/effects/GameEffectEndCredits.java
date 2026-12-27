@@ -1,6 +1,6 @@
 package org.vmstudio.visor.core.client.render.decoration.effects;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.McDeltaTracker;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
@@ -14,8 +14,6 @@ import org.vmstudio.visor.core.client.render.decoration.decorators.winscreen.VRE
 import org.vmstudio.visor.core.client.render.helpers.RenderEffectsHelper;
 import org.vmstudio.visor.core.client.render.helpers.RenderPoseHelper;
 import org.vmstudio.visor.core.client.render.helpers.RenderStateHelper;
-
-import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
 
 @RegisterVRGameEffect
@@ -75,7 +73,7 @@ public class GameEffectEndCredits extends VRGameEffect {
     }
 
     private void advance() {
-        float seconds = McRenderUtils.deltaFrameTicks() / TICKS_PER_SECOND;
+        float seconds = McDeltaTracker.deltaFrameTicks() / TICKS_PER_SECOND;
         fade = Math.min(1.0f, fade + seconds / FADE_SECONDS);
         driftDegree += seconds * DRIFT_DEG_PER_SECOND;
         portalTicks += seconds * PORTAL_TICKS_PER_SECOND;

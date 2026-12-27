@@ -1,11 +1,17 @@
 package org.vmstudio.visor.core.client.render.camera;
 
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McProjection;
+import org.vmstudio.visor.core.client.VisorState;
+import org.vmstudio.visor.core.client.render.helpers.CullFrustumHelper;
+import org.vmstudio.visor.extensions.client.render.GameRendererExtension;
+import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 //? if <1.21 {
 /*import com.mojang.math.Axis;
 *///?}
 import org.vmstudio.visor.api.common.player.VRPose;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
-import org.vmstudio.visor.api.client.render.VRRenderPass;
 import org.vmstudio.visor.api.common.utils.VRMathUtils;
 import org.vmstudio.visor.core.client.player.VRClientPlayers;
 import org.vmstudio.visor.core.client.render.VRRenderState;
@@ -14,27 +20,16 @@ import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;
 //? if >=26.1 {
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import org.joml.Matrix4f;
-import org.joml.Quaternionf;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McProjection;
-import org.vmstudio.visor.core.client.VisorState;
-import org.vmstudio.visor.core.client.render.helpers.CullFrustumHelper;
-import org.vmstudio.visor.extensions.client.render.GameRendererExtension;
 //?} elif >=1.21.11 {
 /*import net.minecraft.world.level.Level;
 *///?} else {
 /*import net.minecraft.world.level.BlockGetter;
 *///?}
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
-import org.joml.Vector3f;
 
 import org.vmstudio.visor.core.client.ClientContext;
 //? if >=26.3 {
 import net.minecraft.client.DeltaTracker;
-//?}
-//? if >=26.1 {
-import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 //?}
 
 
@@ -170,39 +165,19 @@ public class VRGameCamera extends Camera {
         return VRRenderState.isSelfModelRenderCamera();
     }
 
+    public void restoreToHMD() {
+        applyPose(ClientContext.localPlayer.getPoseData(PlayerPoseType.RENDER).getHmd());
+    }
 
 
     private void setupVR(Entity entity) {
         this.initialized = true;
         this.entity = entity;
-
-        VRRenderPass renderPass = VRRenderState.getRenderPass();
-        VRPose cameraElement = ClientContext.localPlayer
-                .getPoseData(PlayerPoseType.RENDER)
-                .getCameraPose(renderPass);
-
-        // Position
-        this.setPosition(new Vec3(
-                (Vector3f) RenderPoseHelper.getCameraPosition(
-                        renderPass,
-                        ClientContext.localPlayer.getPoseData(PlayerPoseType.RENDER)
-                )
-        ));
-
-        // Orientation
-        this.xRot = -cameraElement.getPitchDegrees();
-        this.yRot =  cameraElement.getYawDegrees();
-
-        // Look, Up, Left vectors
-        var dir = cameraElement.getDirection();
-        var upVec = cameraElement.transformDirection(VRMathUtils.UP_VECTOR);
-        var leftVec = cameraElement.transformDirection(VRMathUtils.LEFT_VECTOR);
-
-        this.forwards.set(dir.x(), dir.y(), dir.z());
-        this.up.set(upVec.x, upVec.y, upVec.z);
-        this.left.set(leftVec.x, leftVec.y, leftVec.z);
-
-        applyPoseRotation(cameraElement);
+        applyPose(
+                ClientContext.localPlayer
+                        .getPoseData(PlayerPoseType.RENDER)
+                        .getCameraPose(VRRenderState.getRenderPass())
+        );
     }
 
     private void setupSpectatedVR(Entity entity) {
@@ -210,23 +185,23 @@ public class VRGameCamera extends Camera {
         if (vrPlayer == null) {
             return;
         }
-        VRPose hmd = vrPlayer.getPoseData(PlayerPoseType.RENDER).getHmd();
+        applyPose(vrPlayer.getPoseData(PlayerPoseType.RENDER).getHmd());
+    }
 
-        this.setPosition(new Vec3((Vector3f) hmd.getPosition()));
+    private void applyPose(VRPose pose) {
+        // Position
+        this.setPosition(pose.getPositionVec3());
 
         // Orientation
-        this.xRot = -hmd.getPitchDegrees();
-        this.yRot =  hmd.getYawDegrees();
+        this.xRot = -pose.getPitchDegrees();
+        this.yRot =  pose.getYawDegrees();
 
-        var dir = hmd.getDirection();
-        var upVec = hmd.transformDirection(VRMathUtils.UP_VECTOR);
-        var leftVec = hmd.transformDirection(VRMathUtils.LEFT_VECTOR);
+        // Look, Up, Left vectors
+        this.forwards.set(pose.getDirection());
+        this.up.set(pose.transformDirection(VRMathUtils.UP_VECTOR));
+        this.left.set(pose.transformDirection(VRMathUtils.LEFT_VECTOR));
 
-        this.forwards.set(dir.x(), dir.y(), dir.z());
-        this.up.set(upVec.x, upVec.y, upVec.z);
-        this.left.set(leftVec.x, leftVec.y, leftVec.z);
-
-        applyPoseRotation(hmd);
+        applyPoseRotation(pose);
     }
 
     // 1.21 flipped the Camera basis to -Z forward / -X left, so rotation()

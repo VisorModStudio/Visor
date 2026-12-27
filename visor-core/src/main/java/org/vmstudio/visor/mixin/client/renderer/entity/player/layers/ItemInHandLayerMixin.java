@@ -1,7 +1,8 @@
-// #!MC-VERSION:: 1.21.3+
+//? if >=1.21.3 {
 package org.vmstudio.visor.mixin.client.renderer.entity.player.layers;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.McDeltaTracker;
+import org.vmstudio.visor.api.compatibility.multiversion.render.vertex.McPoseStack;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -30,17 +31,16 @@ import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.player.VRClientPlayers;
 import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.extensions.client.render.ItemInHandRendererExtension;
-//? if >=1.21.11 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import org.vmstudio.visor.core.client.render.player.VRPlayerRenderState;
+//? if >=1.21.11 {
 import net.minecraft.client.model.HumanoidModel;
 //?}
 //? if >=1.21.4 {
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
-import org.vmstudio.visor.core.client.render.player.VRPlayerRenderState;
 //?} else {
 /*import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import org.vmstudio.visor.core.client.render.player.VRPlayerRenderState;
 *///?}
 
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
@@ -191,16 +191,19 @@ public abstract class ItemInHandLayerMixin extends RenderLayer {
         if (ClientContext.handRenderer == null) return;
         if (!(entity instanceof AbstractClientPlayer player)) return;
 
-        HandType hand = (arm == player.getMainArm()) ? HandType.MAIN : HandType.OFFHAND;
+        VRClientPlayer vrPlayer = VRClientPlayers.getPlayer(player.getUUID());
+        // Items were placed on arms by VR handedness, so label the arm the same way
+        HandType hand = vrPlayer != null
+                ? HandType.fromMcArm(arm, vrPlayer.isLeftHanded())
+                : (arm == player.getMainArm()) ? HandType.MAIN : HandType.OFFHAND;
         InteractionHand mcHand = hand == HandType.MAIN
                 ? InteractionHand.MAIN_HAND
                 : InteractionHand.OFF_HAND;
         float equipProgress = ((ItemInHandRendererExtension) MC.gameRenderer.firstPersonHandsAndItemsRenderer)
-                .visor$getEquipProgress(mcHand, McRenderUtils.partialTick());
+                .visor$getEquipProgress(mcHand, McDeltaTracker.partialTick());
 
         //@TODO rework this since the change is globally applied and might be a problem for addons to work with
         if (!VRRenderState.isSelfModelRender(entity)) {
-            VRClientPlayer vrPlayer = VRClientPlayers.getPlayer(player.getUUID());
             if (vrPlayer != null) {
                 VRPose handPose = vrPlayer.getPoseData(PlayerPoseType.RENDER)
                         .getBody().getHand(hand).getPose();
@@ -228,14 +231,15 @@ public abstract class ItemInHandLayerMixin extends RenderLayer {
                         float sin = new Vector3f(refUp).cross(ctrlUp).dot(aim);
                         float roll = (float) Math.atan2(sin, cos);
 
-                        McRenderUtils.rotate(poseStack, Axis.ZP.rotation(-roll));
+                        McPoseStack.rotate(poseStack, Axis.ZP.rotation(-roll));
                     }
                 }
             }
         }
 
         ClientContext.handRenderer.applyItemHandPose(
-                player, hand, itemStack, poseStack, equipProgress, McRenderUtils.partialTick()
+                player, hand, itemStack, poseStack, equipProgress, McDeltaTracker.partialTick()
         );
     }
 }
+//?}

@@ -7,8 +7,8 @@
 
   "visor.options.main": "Настройки VR",
   "visor.options.main.button": "Настройки VR...",
-  "visor.options.main.overlay_settings": "Настройка оверлеев (VR)",
-  "visor.options.main.addons": "Настройка аддонов",
+  "visor.options.main.overlay_settings": "Настройки оверлеев (VR)",
+  "visor.options.main.addons": "Аддоны",
   "visor.options.main.join_community": "Наше сообщество",
 
   "_comment.presets": "----Настройки пресетов----",
@@ -88,6 +88,10 @@
   "visor.options.rendering.mirror_mode.tooltip": "§bОкно на мониторе§r\n\n§e•§r §eВЫКЛ§r - нет изображения на мониторе §7(макс. FPS)§r\n§e•§r §eGUI§r - только интерфейс\n§e•§r §eОдин глаз / Кроп§r - вид из одного глаза\n§e•§r §eОба глаза§r - стерео-вид (side-by-side)\n§e•§r §e1-е лицо§r - вид от первого лица без искажений\n§e•§r §e3-е лицо§r - камера со стороны\n§e•§r §eСмешанная реальность§r - комбинированный вид",
   "visor.options.rendering.mirror_eye": "Глаз для зеркала",
   "visor.options.rendering.mirror_eye.tooltip": "§bГлаз для зеркала§r\n\nВыберите, какой глаз отображать в окне на рабочем столе.\n\n§e•§r §eЛевый§r или §eПравый§r",
+  "visor.options.rendering.mirror_smooth": "Сглаживание зеркала",
+  "visor.options.rendering.mirror_smooth.tooltip": "§bСглаживание зеркала§r\n\nСглаживает камеру зеркала от 1-го лица, чтобы запись\nс рабочего стола не тряслась вместе с головой.\n\n§e•§r §eВЫКЛ§r — точно следует за шлемом\n§e•§r §e0,3 с§r — стабильная картинка §7(для записи)§r\n§e•§r §eБольше§r — плавнее, кинематографичнее\n\n§r",
+  "visor.options.rendering.mirror_level_horizon": "Ровный горизонт",
+  "visor.options.rendering.mirror_level_horizon.tooltip": "§bРовный горизонт§r\n\nДержит камеру зеркала от 1-го лица ровно,\nкогда вы наклоняете голову вбок.\n\n§r",
   "visor.options.rendering.dh_mirror_passes": "LOD'ы в зеркале",
   "visor.options.rendering.dh_mirror_passes.tooltip": "§bDistant Horizons / Voxy в зеркале§r\n\nРендерить LOD'ы Distant Horizons и Voxy также в камере\nзеркала на рабочем столе (вид от 1-го/3-го лица).\n\n§e•§r §eВЫКЛ§r — LOD'ы только в глазах VR §7(рекомендуется)§r\n§e•§r §eВКЛ§r — LOD'ы и в зеркале, но LOD-мод пересоздаёт\nсвои текстуры каждый кадр §7(сильные фризы)§r\n\n§7Voxy с шейдерпаком рендерится в зеркале всегда.§r",
   "visor.options.rendering.graphics_api": "Графический API",
@@ -145,14 +149,13 @@
 
   "_comment.controls": "----Настройки управления----",
   "visor.options.controls.button": "Управление",
-  "visor.options.controls.left_handed": "Левша",
-  "visor.options.controls.right_handed": "Правша",
-  "visor.options.controls.left_handed.tooltip": "Сделать левую руку основной",
+  "visor.options.controls.left_handed": "[Левша]",
+  "visor.options.controls.right_handed": "[Правша]",
   "visor.options.controls.action_sets": "Выбор набора действий",
   "visor.options.controls.action_sets.button": "Назначение кнопок...",
   "visor.options.controls.keyboard_layouts.button": "Клавиатура...",
   "visor.options.controls.keyboard_layouts.title": "Раскладки клавиатуры",
-  "visor.options.controls.keyboard_layouts.always_enabled": "Английская раскладка (US) включена всегда",
+  "visor.options.controls.keyboard_layouts.always_enabled": "Если все раскладки выключены, используется английская (US)",
   "visor.options.controls.action": "Действие",
 
   "_comment.immersion": "----Настройки погружения----",
@@ -236,7 +239,7 @@
   "visor.action.jump": "Прыжок",
   "visor.action.sprint": "Бег",
   "visor.action.rotate": "Поворот",
-  "visor.action.shift": "Shift",
+  "visor.action.shift": "Shift (Sneak)",
   "visor.action.hotbar_main": "Хотбар (Осн. рука)",
   "visor.action.hotbar_offhand": "Хотбар (Втор. рука)",
   "visor.action.screenshot": "Скриншот",
@@ -293,22 +296,22 @@
 
   "visor.action.options.key_modifier_tooltip": "§bМодификатор клавиш§r\n\nВключите модификатор для этого профиля.\n\nКогда включено, триггер на каждом контроллере\nдействует как клавиша-модификатор §7(как Shift или Ctrl)§f и больше не\nможет быть использован как отдельное действие.",
 
-  "visor.action.options.add_key_action_tooltip": "§bДобавить клавишу§r\n\nСоздать новое действие, имитирующее нажатие клавиши клавиатуры в VR.",
+  "visor.action.options.add_custom_action_tooltip": "§bДобавить своё действие§r\n\nСоздать новое действие, имитирующее нажатие клавиши клавиатуры в VR.",
 
   "visor.action.options.hand.left_handed": "Л",
   "visor.action.options.hand.right_handed": "П",
   "visor.action.options.hand.tooltip": "§bПриоритет рук§r\n\nПереключение между раскладками для §eлевшей§r и\n§eправшей§r.",
 
-  "visor.action.options.add_key_action": "Добавить клавишу",
-  "visor.action.options.add_key_action.id": "ID: %s",
+  "visor.action.options.add_custom_action": "Добавить своё действие",
+  "visor.action.options.add_custom_action.id": "ID: %s",
 
-  "visor.action.options.add_key_action.type_name": "Название...",
-  "visor.action.options.add_key_action.type_name.tooltip": "§bНазвание действия§r\n\nОтображаемое имя для этого действия.\n\n§7Требования:§r\n§e•§r Минимум §e3§r символа\n\n§aСовет:§r Укажите клавишу в названии для удобства.\n§7Пример: \"Открыть карту (Клавиша M)\"§r",
+  "visor.action.options.add_custom_action.type_name": "Название...",
+  "visor.action.options.add_custom_action.type_name.tooltip": "§bНазвание действия§r\n\nОтображаемое имя для этого действия.\n\n§7Требования:§r\n§e•§r Минимум §e3§r символа\n\n§aСовет:§r Укажите клавишу в названии для удобства.\n§7Пример: \"Открыть карту (Клавиша M)\"§r",
 
-  "visor.action.options.add_key_action.type_key": "Клавиша...",
-  "visor.action.options.add_key_action.type_key.tooltip": "§bКлавиша§r\n\nКлавиша клавиатуры, которая будет нажата при выполнении действия.\n\n§7Требования:§r\n§e•§r Введите §eодин символ§r\n\n§aЗаметка:§r Заглавная буква означает зажатый Shift. В большинстве случаев используйте строчные (маленькие) буквы.",
+  "visor.action.options.add_custom_action.type_key": "Клавиша...",
+  "visor.action.options.add_custom_action.type_key.tooltip": "§bКлавиша§r\n\nКлавиша клавиатуры, которая будет нажата при выполнении действия.\n\n§7Требования:§r\n§e•§r Введите §eодин символ§r\n\n§aЗаметка:§r Заглавная буква означает зажатый Shift. В большинстве случаев используйте строчные (маленькие) буквы.",
 
-  "visor.action.options.add_key_action.create": "Создать",
+  "visor.action.options.add_custom_action.create": "Создать",
 
   "visor.action.options.bindings.cross.title": "Синхронизировать бинд",
   "visor.action.options.bindings.cross.counter": "%s / %s",

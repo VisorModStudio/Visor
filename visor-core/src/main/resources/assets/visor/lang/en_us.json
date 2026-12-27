@@ -7,8 +7,8 @@
 
   "visor.options.main": "VR Settings",
   "visor.options.main.button": "VR Settings...",
-  "visor.options.main.overlay_settings": "Setup Overlays (VR)",
-  "visor.options.main.addons": "Setup Addons",
+  "visor.options.main.overlay_settings": "Overlay Settings (VR)",
+  "visor.options.main.addons": "Addons",
   "visor.options.main.join_community": "Join our Community",
 
   "_comment.presets": "----Presets Settings----",
@@ -90,6 +90,10 @@
   "visor.options.rendering.mirror_mode.tooltip": "§bDesktop Mirror§r\n\n§e•§r §eOFF§r — No mirror §7(best performance)§r\n§e•§r §eGUI§r — GUI only\n§e•§r §eCropped / Single§r — One eye view\n§e•§r §eDual§r — Both eyes side-by-side\n§e•§r §e1st Person§r — Undistorted first-person\n§e•§r §e3rd Person§r — Third-person camera\n§e•§r §eMixed Reality§r — Composite view",
   "visor.options.rendering.mirror_eye": "Mirror Eye",
   "visor.options.rendering.mirror_eye.tooltip": "§bMirror Eye§r\n\nChoose which eye to display on the desktop mirror window.\n\n§e•§r §eLeft§r or §eRight§r eye",
+  "visor.options.rendering.mirror_smooth": "Mirror Smoothing",
+  "visor.options.rendering.mirror_smooth.tooltip": "§bMirror Smoothing§r\n\nSmooths the first-person desktop mirror camera,\nso recordings don't shake with your head.\n\n§e•§r §eOFF§r — follows the headset exactly\n§e•§r §e0.3 s§r — steady footage §7(good for recording)§r\n§e•§r §eHigher§r — slower, more cinematic camera\n\n§r",
+  "visor.options.rendering.mirror_level_horizon": "Level Horizon",
+  "visor.options.rendering.mirror_level_horizon.tooltip": "§bLevel Horizon§r\n\nKeeps the first-person desktop mirror camera level\nwhen you tilt your head to the side.§r",
   "visor.options.rendering.dh_mirror_passes": "LODs in Mirror",
   "visor.options.rendering.dh_mirror_passes.tooltip": "§bDistant Horizons / Voxy in Mirror§r\n\nAlso renders the LODs of Distant Horizons and Voxy\nin the desktop mirror camera (1st/3rd person view).\n\n§e•§r §eOFF§r — LODs only in the VR eyes §7(recommended)§r\n§e•§r §eON§r — LODs in the mirror too, but the LOD mod re-creates\nits render textures every frame §7(heavy stutter)§r\n\n§7Voxy with a shader pack always renders in the mirror.§r",
   "visor.options.rendering.graphics_api": "Graphics API",
@@ -162,9 +166,8 @@
 
   "_comment.controls": "----Controls Settings----",
   "visor.options.controls.button": "Controls",
-  "visor.options.controls.left_handed": "Left Handed",
-  "visor.options.controls.right_handed": "Right Handed",
-  "visor.options.controls.left_handed.tooltip": "If left hand should be dominant",
+  "visor.options.controls.left_handed": "[Left Handed]",
+  "visor.options.controls.right_handed": "[Right Handed]",
   "visor.options.controls.action_sets": "Select action set",
   "visor.options.controls.action_sets.button": "Action Bindings...",
   "visor.options.controls.keyboard_layouts.button": "Keyboard Layouts...",
@@ -285,7 +288,7 @@
   "visor.action.jump": "Jump",
   "visor.action.sprint": "Sprint",
   "visor.action.rotate": "Rotate",
-  "visor.action.shift": "Shift",
+  "visor.action.shift": "Shift (Sneak)",
   "visor.action.hotbar_main": "Hotbar (Main)",
   "visor.action.hotbar_offhand": "Hotbar (Offhand)",
   "visor.action.screenshot": "Screenshot",
@@ -342,22 +345,32 @@
 
   "visor.action.options.key_modifier_tooltip": "§bKey Modifier§r\n\nEnable a key modifier for this profile.\n\nWhen enabled, the trigger on each controller\nacts as a modifier key §7(like Shift or Ctrl on a keyboard)§f and will no longer be\navailable for direct binding.",
 
-  "visor.action.options.add_key_action_tooltip": "§bAdd Key Action§r\n\nCreate a new action that emulates a keyboard key press in VR.",
+  "visor.action.options.add_custom_action_tooltip": "§bAdd Custom Action",
 
   "visor.action.options.hand.left_handed": "L",
   "visor.action.options.hand.right_handed": "R",
   "visor.action.options.hand.tooltip": "§bHand Preference§r\n\nSwitch between §eLeft-handed§r and\n§eRight-handed§r binding layouts.",
 
-  "visor.action.options.add_key_action": "Add Key Action",
-  "visor.action.options.add_key_action.id": "Id: %s",
+  "visor.action.options.add_custom_action": "Add Custom Action",
+  "visor.action.options.add_custom_action.id": "Id: %s",
 
-  "visor.action.options.add_key_action.type_name": "Action name...",
-  "visor.action.options.add_key_action.type_name.tooltip": "§bAction Name§r\n\nA display name for this key action.\n\n§7Requirements:§r\n§e•§r Minimum §e3§r characters\n\n§aTip:§r Include the key in the name for easy reference.\n§7Example: \"Open ModMenu (H key)\"§r",
+  "visor.action.options.add_custom_action.type_name": "Action name...",
+  "visor.action.options.add_custom_action.type_name.tooltip": "§bAction Name§r\n\nA display name for this custom action.\n\n§7Requirements:§r\n§e•§r Minimum §e3§r characters\n\n§7Example: \"Open ModMenu\"§r",
 
-  "visor.action.options.add_key_action.type_key": "Key...",
-  "visor.action.options.add_key_action.type_key.tooltip": "§bAction Key§r\n\nThe keyboard key to emulate when this action is triggered.\n\n§7Requirements:§r\n§e•§r Enter a §esingle character§r\n\n§aNote:§r Uppercase character means Shift or Caps Lock is held down, you won't need it in most cases, use lowercase instead",
+  "visor.action.options.add_custom_action.type_key": "Key...",
+  "visor.action.options.add_custom_action.type_key.tooltip": "§bAction Key§r\n\nThe keyboard key to emulate when this action is pressed.\n\n§7Requirements:§r\n§e•§r Enter a §esingle character§r\n\n§aNote:§r Uppercase character means Shift or Caps Lock is held down, you won't need it in most cases, use lowercase instead",
 
-  "visor.action.options.add_key_action.create": "Create",
+  "visor.action.options.add_custom_action.type.keyboard": "Keyboard Key",
+  "visor.action.options.add_custom_action.type.keyboard.tooltip": "§bKeyboard Key§r\n\nThe action presses a single keyboard key.",
+  "visor.action.options.add_custom_action.type.minecraft": "Minecraft Keybind",
+  "visor.action.options.add_custom_action.type.minecraft.tooltip": "§bMinecraft Keybind§r\n\nThe action triggers a Minecraft or mod keybind",
+
+  "visor.action.options.add_custom_action.select_keybind": "Select keybind...",
+
+  "visor.action.options.select_keybind": "Select Keybind",
+  "visor.action.options.select_keybind.entry.tooltip": "§b%s§r\n\n§7Category:§r %s\n§7Bound to:§r %s",
+
+  "visor.action.options.add_custom_action.create": "Create",
 
   "visor.action.options.bindings.cross.title": "Sync with other action sets",
   "visor.action.options.bindings.cross.counter": "%s / %s",

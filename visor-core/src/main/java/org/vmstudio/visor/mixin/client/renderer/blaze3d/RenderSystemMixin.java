@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 1.21.5+
+//? if >=1.21.5 {
 package org.vmstudio.visor.mixin.client.renderer.blaze3d;
 
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -31,3 +31,4 @@ public class RenderSystemMixin {
     }
 
 }
+//?}

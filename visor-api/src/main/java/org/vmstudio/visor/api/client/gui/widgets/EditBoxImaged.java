@@ -6,11 +6,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
-//? if >=26.1 {
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-//?}
 
 
 public class EditBoxImaged extends EditBox {

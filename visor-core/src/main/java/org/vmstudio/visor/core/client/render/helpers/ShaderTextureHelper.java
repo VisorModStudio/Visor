@@ -5,9 +5,6 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import org.lwjgl.opengl.GL11C;
 import org.vmstudio.visor.api.common.utils.LoggerUtils;
-//? if <1.21.5 {
-/*import org.vmstudio.visor.mixin.client.accessors.RenderSystemAccessor;
-*///?}
 
 public class ShaderTextureHelper {
     private static final IntSet DELETED = new IntOpenHashSet();
@@ -23,7 +20,7 @@ public class ShaderTextureHelper {
         DELETED.add(textureId);
 
         //? if <1.21.5 {
-        /*int[] slots = RenderSystemAccessor.getShaderTextures();
+        /*int[] slots = org.vmstudio.visor.mixin.client.accessors.RenderSystemAccessor.getShaderTextures();
         if (slots == null){
             return;
         }

@@ -1,25 +1,24 @@
 package org.vmstudio.visor.core.client.render.helpers;
 
-import org.vmstudio.visor.api.compatibility.mcversion.render.McGlState;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McProjection;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McFog;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McModelViewStack;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlState;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McProjection;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McFog;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McModelViewStack;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.vertex.*;
 import me.phoenixra.atumvr.api.enums.EyeType;
 import org.vmstudio.visor.extensions.client.WindowExtension;
 import org.vmstudio.visor.core.client.render.VRShaders;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.vmstudio.visor.core.client.utils.ClientUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiRenderer;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiGraphics;
 import org.joml.Matrix4f;
 
 import java.util.List;
 
 import org.vmstudio.visor.core.client.ClientContext;
+import org.vmstudio.visor.api.compatibility.multiversion.render.device.McGlStateManager;
 
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
@@ -153,7 +152,7 @@ public class MirrorHelper {
     private static void drawTextMirror(String text, boolean clearBackground) {
         final int CLEAR_DEPTH_FLAG = 256;
         final int CLEAR_COLOR_FLAG = 16384;
-        final int TEXT_COLOR       = 0xFFFFFF;
+        final int TEXT_COLOR       = 0xFFFFFFFF;
         final int CHAR_WIDTH       = 22;
         final int LINE_HEIGHT      = 5;
         final int TEXT_X_OFFSET    = 1;
@@ -169,7 +168,7 @@ public class MirrorHelper {
 
         // 2) viewport + projection
         McProjection.State savedProjection = McProjection.save();
-        McGlState.viewport(0, 0, vrWidth, vrHeight);
+        McGlStateManager.viewport(0, 0, vrWidth, vrHeight);
         var proj = new Matrix4f().setOrtho(0, vrWidth, vrHeight, 0, NEAR_PLANE, FAR_PLANE);
         McProjection.setOrthographic(proj);
 
@@ -189,8 +188,8 @@ public class MirrorHelper {
             }
 
             // 5) prepare GuiGraphicsExtractor with scaled text
-            var gui = McGuiRenderer.begin();
-            McGuiUtils.scale(gui, TEXT_SCALE, TEXT_SCALE);
+            var gui = McGuiGraphics.begin();
+            McGuiGraphics.scale(gui, TEXT_SCALE, TEXT_SCALE);
 
             // 6) wrap & draw text lines
             int wrapWidth = vrWidth / CHAR_WIDTH;
@@ -200,11 +199,11 @@ public class MirrorHelper {
 
             int y = LINE_HEIGHT;
             for (String line : lines) {
-                McGuiUtils.drawString(gui, MC.font, line, TEXT_X_OFFSET, y, TEXT_COLOR);
+                McGuiGraphics.drawString(gui, MC.font, line, TEXT_X_OFFSET, y, TEXT_COLOR);
                 y += LINE_HEIGHT;
             }
 
-            McGuiRenderer.end(gui);
+            McGuiGraphics.end(gui);
         } finally {
             McModelViewStack.pop();
             McModelViewStack.apply();

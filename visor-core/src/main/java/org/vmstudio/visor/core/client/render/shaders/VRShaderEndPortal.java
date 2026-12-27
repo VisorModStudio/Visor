@@ -1,12 +1,13 @@
 package org.vmstudio.visor.core.client.render.shaders;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import lombok.Getter;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
 import org.joml.Matrix3f;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McShaderProgram;
+import org.lwjgl.opengl.GL11C;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderPipeline;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McShaderProgram;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 
 public class VRShaderEndPortal implements VRShader{
@@ -14,6 +15,9 @@ public class VRShaderEndPortal implements VRShader{
     private McShaderProgram handle;
     @Getter
     private RenderType renderType;
+    // the portal effect as a box around the camera
+    @Getter
+    private McRenderPipeline backdropPipeline;
 
     @Override
     public void init() throws Exception {
@@ -23,6 +27,10 @@ public class VRShaderEndPortal implements VRShader{
         handle.setUniform("IViewRotMat", new Matrix3f());
 
         renderType = createRenderType();
+        backdropPipeline = McRenderPipeline.builder(handle, PrimitiveTopology.QUADS)
+                .withDepthTest(GL11C.GL_ALWAYS)
+                .withCull(false)
+                .build();
     }
 
 

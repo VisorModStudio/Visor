@@ -8,7 +8,7 @@
   "visor.options.main": "Налаштування VR",
   "visor.options.main.button": "Налаштування VR...",
   "visor.options.main.overlay_settings": "Налаштування оверлеїв (VR)",
-  "visor.options.main.addons": "Налаштування аддонів",
+  "visor.options.main.addons": "Аддони",
   "visor.options.main.join_community": "Наша спільнота",
 
   "_comment.presets": "----Налаштування пресетів----",
@@ -88,6 +88,10 @@
   "visor.options.rendering.mirror_mode.tooltip": "§bВікно на моніторі§r\n\n§e•§r §eВИМК§r - немає зображення на моніторі §7(макс. FPS)§r\n§e•§r §eGUI§r - тільки інтерфейс\n§e•§r §eОдне око / Кроп§r - вигляд з одного ока\n§e•§r §eДва ока§r - стерео-вигляд (side-by-side)\n§e•§r §e1-е обличчя§r - вигляд від першої особи без спотворень\n§e•§r §e3-є обличчя§r - камера збоку\n§e•§r §eЗмішана реальність§r - комбінований вигляд",
   "visor.options.rendering.mirror_eye": "Око для дзеркала",
   "visor.options.rendering.mirror_eye.tooltip": "§bОко для дзеркала§r\n\nВиберіть, яке око відображати у вікні на робочому столі.\n\n§e•§r §eЛіве§r або §eПраве§r",
+  "visor.options.rendering.mirror_smooth": "Згладжування дзеркала",
+  "visor.options.rendering.mirror_smooth.tooltip": "§bЗгладжування дзеркала§r\n\nЗгладжує камеру дзеркала від 1-ї особи, щоб запис\nз робочого столу не трусився разом із головою.\n\n§e•§r §eВИМК§r — точно стежить за шоломом\n§e•§r §e0,3 с§r — стабільна картинка §7(для запису)§r\n§e•§r §eБільше§r — плавніше, кінематографічніше§r",
+  "visor.options.rendering.mirror_level_horizon": "Рівний горизонт",
+  "visor.options.rendering.mirror_level_horizon.tooltip": "§bРівний горизонт§r\n\nТримає камеру дзеркала від 1-ї особи рівно,\nколи ви нахиляєте голову вбік.§r",
   "visor.options.rendering.dh_mirror_passes": "LOD'и у дзеркалі",
   "visor.options.rendering.dh_mirror_passes.tooltip": "§bDistant Horizons / Voxy у дзеркалі§r\n\nРендерити LOD'и Distant Horizons і Voxy також у камері\nдзеркала на робочому столі (вигляд від 1-ї/3-ї особи).\n\n§e•§r §eВИМК§r — LOD'и лише в очах VR §7(рекомендовано)§r\n§e•§r §eУВІМК§r — LOD'и й у дзеркалі, але LOD-мод перестворює\nсвої текстури щокадру §7(сильні фризи)§r\n\n§7Voxy із шейдерпаком рендериться в дзеркалі завжди.§r",
   "visor.options.rendering.graphics_api": "Графічний API",
@@ -145,14 +149,13 @@
 
   "_comment.controls": "----Налаштування керування----",
   "visor.options.controls.button": "Керування",
-  "visor.options.controls.left_handed": "Шульга",
-  "visor.options.controls.right_handed": "Правша",
-  "visor.options.controls.left_handed.tooltip": "Зробити ліву руку основною",
+  "visor.options.controls.left_handed": "[Шульга]",
+  "visor.options.controls.right_handed": "[Правша]",
   "visor.options.controls.action_sets": "Вибір набору дій",
   "visor.options.controls.action_sets.button": "Призначення кнопок...",
   "visor.options.controls.keyboard_layouts.button": "Клавіатура...",
   "visor.options.controls.keyboard_layouts.title": "Розкладки клавіатури",
-  "visor.options.controls.keyboard_layouts.always_enabled": "Англійська розкладка (US) увімкнена завжди",
+  "visor.options.controls.keyboard_layouts.always_enabled": "Якщо всі розкладки вимкнено, використовується англійська (US)",
   "visor.options.controls.action": "Дія",
 
   "_comment.immersion": "----Налаштування занурення----",
@@ -233,7 +236,7 @@
   "visor.action.jump": "Стрибок",
   "visor.action.sprint": "Біг",
   "visor.action.rotate": "Поворот",
-  "visor.action.shift": "Shift",
+  "visor.action.shift": "Shift (Sneak)",
   "visor.action.hotbar_main": "Хотбар (Осн. рука)",
   "visor.action.hotbar_offhand": "Хотбар (Друга рука)",
   "visor.action.screenshot": "Скріншот",
@@ -290,22 +293,22 @@
 
   "visor.action.options.key_modifier_tooltip": "§bМодифікатор клавіш§r\n\nУвімкніть модифікатор для цього профілю.\n\nКоли увімкнено, тригер на кожному контролері\nдіє як клавіша-модифікатор §7(як Shift або Ctrl)§f і більше не\nможе бути використаний як окрема дія.",
 
-  "visor.action.options.add_key_action_tooltip": "§bДодати клавішу§r\n\nСтворити нову дію, що імітує натискання клавіші клавіатури у VR.",
+  "visor.action.options.add_custom_action_tooltip": "§bДодати власну дію§r\n\nСтворити нову дію, що імітує натискання клавіші клавіатури у VR.",
 
   "visor.action.options.hand.left_handed": "Л",
   "visor.action.options.hand.right_handed": "П",
   "visor.action.options.hand.tooltip": "§bПріоритет рук§r\n\nПеремикання між розкладками для §eшульги§r та\n§eправші§r.",
 
-  "visor.action.options.add_key_action": "Додати клавішу",
-  "visor.action.options.add_key_action.id": "ID: %s",
+  "visor.action.options.add_custom_action": "Додати власну дію",
+  "visor.action.options.add_custom_action.id": "ID: %s",
 
-  "visor.action.options.add_key_action.type_name": "Назва...",
-  "visor.action.options.add_key_action.type_name.tooltip": "§bНазва дії§r\n\nВідображуване ім'я для цієї дії.\n\n§7Вимоги:§r\n§e•§r Мінімум §e3§r символи\n\n§aПорада:§r Вкажіть клавішу в назві для зручності.\n§7Приклад: \"Відкрити карту (Клавіша M)\"§r",
+  "visor.action.options.add_custom_action.type_name": "Назва...",
+  "visor.action.options.add_custom_action.type_name.tooltip": "§bНазва дії§r\n\nВідображуване ім'я для цієї дії.\n\n§7Вимоги:§r\n§e•§r Мінімум §e3§r символи\n\n§aПорада:§r Вкажіть клавішу в назві для зручності.\n§7Приклад: \"Відкрити карту (Клавіша M)\"§r",
 
-  "visor.action.options.add_key_action.type_key": "Клавіша...",
-  "visor.action.options.add_key_action.type_key.tooltip": "§bКлавіша§r\n\nКлавіша клавіатури, яка буде натиснута при виконанні дії.\n\n§7Вимоги:§r\n§e•§r Введіть §eодин символ§r\n\n§aПримітка:§r Велика літера означає затиснутий Shift. У більшості випадків використовуйте малі літери.",
+  "visor.action.options.add_custom_action.type_key": "Клавіша...",
+  "visor.action.options.add_custom_action.type_key.tooltip": "§bКлавіша§r\n\nКлавіша клавіатури, яка буде натиснута при виконанні дії.\n\n§7Вимоги:§r\n§e•§r Введіть §eодин символ§r\n\n§aПримітка:§r Велика літера означає затиснутий Shift. У більшості випадків використовуйте малі літери.",
 
-  "visor.action.options.add_key_action.create": "Створити",
+  "visor.action.options.add_custom_action.create": "Створити",
 
   "visor.action.options.bindings.cross.title": "Синхронізувати бинд",
   "visor.action.options.bindings.cross.counter": "%s / %s",

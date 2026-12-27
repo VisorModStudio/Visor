@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 26.3+
+//? if >=26.3 {
 package org.vmstudio.visor.mixin.client.renderer;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McShaderProgram;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McShaderProgram;
 
 @Mixin(PreparedRenderType.class)
 public abstract class PreparedRenderTypeMixin {
@@ -27,3 +27,4 @@ public abstract class PreparedRenderTypeMixin {
         McShaderProgram.bindRenderTypeDraw(pass, this.pipeline);
     }
 }
+//?}

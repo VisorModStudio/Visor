@@ -1,19 +1,17 @@
 package org.vmstudio.visor.core.client.tasks.types.movement.vehicle;
 
 
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import lombok.Getter;
-import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
+import me.phoenixra.atumvr.api.enums.ControllerType;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.vmstudio.visor.api.client.tasks.RegisterVisorTask;
 import org.vmstudio.visor.api.client.tasks.TaskType;
 import org.vmstudio.visor.api.client.tasks.VisorTask;
 import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.world.entity.McEntity;
 import org.vmstudio.visor.core.client.ClientContext;
-import org.vmstudio.visor.core.client.tasks.types.TaskRoomConsume;
-import org.vmstudio.visor.core.client.utils.RoomTasksUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import org.jetbrains.annotations.NotNull;
@@ -47,8 +45,9 @@ public class TaskBoat extends VisorTask {
     @Override
     public void onRun(LocalPlayer player) {
 
-        final double handRightSpeed = rowingSpeed(player, HandType.MAIN);
-        final double handLeftSpeed = rowingSpeed(player, HandType.OFFHAND);
+        final boolean leftHanded = ClientContext.localPlayer.isLeftHanded();
+        final double handRightSpeed = rowingSpeed(player, HandType.fromController(ControllerType.RIGHT, leftHanded));
+        final double handLeftSpeed = rowingSpeed(player, HandType.fromController(ControllerType.LEFT, leftHanded));
 
         // Calculate oar speeds by subtracting an offset.
         this.oarRight = (float) Math.max(handRightSpeed - SPEED_OFFSET, 0.0);
@@ -90,9 +89,9 @@ public class TaskBoat extends VisorTask {
         if (!VRClientSettings.isRoomBoatRowingEnabled()) return false;
         if (p == null || !p.isAlive()) return false;
         if (MC.gameMode == null) return false;
-        if (McVersionClientUtils.screen() != null) return false;
+        if (McMinecraftClient.screen() != null) return false;
         if (Minecraft.getInstance().options.keyUp.isDown()) return false;
-        return McVersionUtils.isBoat(p.getVehicle());
+        return McEntity.isBoat(p.getVehicle());
     }
 
     private double rowingSpeed(LocalPlayer player, HandType hand) {

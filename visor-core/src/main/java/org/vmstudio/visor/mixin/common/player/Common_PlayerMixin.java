@@ -11,12 +11,12 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.ai.attributes.Attribute;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.world.item.McItemStack;
 import net.minecraft.world.entity.player.Abilities;
+import org.vmstudio.visor.core.common.player.VROffhandEquipment;
 //? if >=1.21.5 {
 import net.minecraft.world.entity.EntityEquipment;
 import net.minecraft.world.entity.player.Inventory;
-import org.vmstudio.visor.core.common.player.VROffhandEquipment;
 //?}
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -99,6 +99,11 @@ public abstract class Common_PlayerMixin extends Common_LivingEntityMixin
     @Inject(method = "die", at = @At("TAIL"))
     protected void visor$afterDie(DamageSource damageSource, CallbackInfo ci){
 
+    }
+
+    @WrapMethod(method = "updatePlayerPose")
+    protected void visor$wrapUpdatePlayerPose(Operation<Void> original) {
+        original.call();
     }
 
     //? if >=26.1 {
@@ -185,7 +190,7 @@ public abstract class Common_PlayerMixin extends Common_LivingEntityMixin
     }
 
 
-    @Inject(at = @At("HEAD"), method = "hasCorrectToolForDrops",
+    @Inject(at = @At("HEAD"), method = "hasCorrectToolForDrops(Lnet/minecraft/world/level/block/state/BlockState;)Z",
             cancellable = true)
     public void visor$hasCorrectToolForDrops(BlockState blockState,
                                              CallbackInfoReturnable<Boolean> ci
@@ -472,10 +477,10 @@ public abstract class Common_PlayerMixin extends Common_LivingEntityMixin
 
         // Strip mainhand modifiers, apply offhand modifiers as if it were mainhand
         if (!main.isEmpty()) {
-            McVersionUtils.removeItemAttributeModifiers(self, main, EquipmentSlot.MAINHAND);
+            McItemStack.removeItemAttributeModifiers(main, self, EquipmentSlot.MAINHAND);
         }
         if (!off.isEmpty()) {
-            McVersionUtils.addItemAttributeModifiers(self, off, EquipmentSlot.MAINHAND);
+            McItemStack.addItemAttributeModifiers(off, self, EquipmentSlot.MAINHAND);
         }
 
         try {
@@ -483,10 +488,10 @@ public abstract class Common_PlayerMixin extends Common_LivingEntityMixin
         } finally {
             // Always restore, even if action.get() threw
             if (!off.isEmpty()) {
-                McVersionUtils.removeItemAttributeModifiers(self, off, EquipmentSlot.MAINHAND);
+                McItemStack.removeItemAttributeModifiers(off, self, EquipmentSlot.MAINHAND);
             }
             if (!main.isEmpty()) {
-                McVersionUtils.addItemAttributeModifiers(self, main, EquipmentSlot.MAINHAND);
+                McItemStack.addItemAttributeModifiers(main, self, EquipmentSlot.MAINHAND);
             }
         }
     }

@@ -10,7 +10,7 @@ import net.minecraft.resources.Identifier;
 import org.vmstudio.visor.api.ModLoader;
 import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.client.render.RenderPipelineCallback;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.McDeltaTracker;
 import org.vmstudio.visor.api.client.render.RenderPipelineStage;
 import org.vmstudio.visor.api.common.VRException;
 import org.vmstudio.visor.api.common.network.VisorChannel;
@@ -120,7 +120,7 @@ public class FabricModLoader implements ModLoader {
     @Override
     //?}
     public void fireLevelStage(RenderPipelineStage stage) {
-        fireCallbacks(stage, new PoseStack(), McRenderUtils.partialTick());
+        fireCallbacks(stage, new PoseStack(), McDeltaTracker.partialTick());
     }
     //?} else {
     /*// matrixStack() is null for some events
@@ -314,10 +314,17 @@ public class FabricModLoader implements ModLoader {
     private record RawPayload(CustomPacketPayload.Type<RawPayload> type, FriendlyByteBuf buffer)
             implements CustomPacketPayload {
 
+        // fix for flashback 1.20.5+ (except 26.3 latest builds, those work).
+        // Without that on newer versions other VR players won't be visible
+        @Override
+        public FriendlyByteBuf buffer() {
+            return new FriendlyByteBuf(buffer.slice());
+        }
+
         private static StreamCodec<FriendlyByteBuf, RawPayload> codec(
                 CustomPacketPayload.Type<RawPayload> type) {
             return CustomPacketPayload.codec(
-                    (payload, target) -> target.writeBytes(payload.buffer().slice()),
+                    (payload, target) -> target.writeBytes(payload.buffer()),
                     source -> {
                         // decoded off the game thread, the source buffer is reclaimed after this
                         FriendlyByteBuf copy = new FriendlyByteBuf(Unpooled.buffer());

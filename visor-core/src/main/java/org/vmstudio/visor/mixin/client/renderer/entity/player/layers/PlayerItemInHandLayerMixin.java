@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 1.21.3+
+//? if >=1.21.3 {
 package org.vmstudio.visor.mixin.client.renderer.entity.player.layers;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -15,13 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.render.VRRenderState;
-//? if >=1.21.9 {
+import org.vmstudio.visor.core.client.render.player.VRPlayerRenderState;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import org.vmstudio.visor.core.client.render.player.VRPlayerRenderState;
-//?} else {
-/*import net.minecraft.client.renderer.entity.state.PlayerRenderState;
-import org.vmstudio.visor.core.client.render.player.VRPlayerRenderState;
-*///?}
 
 @Mixin(value = PlayerItemInHandLayer.class, priority = 900)
 public class PlayerItemInHandLayerMixin {
@@ -108,3 +103,4 @@ public class PlayerItemInHandLayerMixin {
         return false;
     }
 }
+//?}

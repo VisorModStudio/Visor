@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 26.2+
+//? if >=26.2 {
 package org.vmstudio.visor.mixin.client.renderer;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.SkyRenderer;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderTarget;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
 
 @Mixin(SkyRenderer.class)
 public abstract class SkyRendererMixin {
@@ -27,3 +27,4 @@ public abstract class SkyRendererMixin {
         return main != null ? main : created;
     }
 }
+//?}

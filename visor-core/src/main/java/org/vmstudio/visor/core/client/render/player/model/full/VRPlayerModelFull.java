@@ -1,6 +1,5 @@
 package org.vmstudio.visor.core.client.render.player.model.full;
 
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -10,7 +9,9 @@ import net.minecraft.world.entity.HumanoidArm;
 import org.vmstudio.visor.api.client.player.VRClientPlayer;
 import org.vmstudio.visor.api.client.player.body.VRBodyType;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
+import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.player.VRPose;
+import org.vmstudio.visor.api.compatibility.multiversion.world.entity.McLivingEntity;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.player.VRClientPlayers;
 import org.vmstudio.visor.core.client.player.body.full.VRBodyFull;
@@ -138,7 +139,7 @@ public class VRPlayerModelFull extends PlayerModel {
         float partialTicks = ClientContext.visor != null
                 ? ClientContext.visor.getPartialTicks()
                 : 1.0F;
-        applyVanillaSwingPose(model, player, partialTicks);
+        applyVanillaSwingPose(model, player, vrPlayer, partialTicks);
 
         //? if <1.21.2 {
         /*model.leftSleeve.copyFrom(model.leftArm);
@@ -169,19 +170,18 @@ public class VRPlayerModelFull extends PlayerModel {
 
     private static void applyVanillaSwingPose(VRPlayerModelFull model,
                                               AbstractClientPlayer player,
+                                              VRClientPlayer vrPlayer,
                                               float partialTicks) {
-        InteractionHand swinging = McVersionUtils.swingingArm(player);
+        InteractionHand swinging = McLivingEntity.swingingArm(player);
         if (swinging == null || VRItemPoseDefault.isSpearStab(player, swinging)) {
             return;
         }
-        float attackTime = McVersionUtils.attackAnim(player, partialTicks);
+        float attackTime = McLivingEntity.attackAnim(player, partialTicks);
         if (attackTime <= 0.0F) {
             return;
         }
 
-        HumanoidArm attackArm = (swinging == InteractionHand.MAIN_HAND)
-                ? player.getMainArm()
-                : player.getMainArm().getOpposite();
+        HumanoidArm attackArm = HandType.fromMc(swinging).asHumanoidArm(vrPlayer.isLeftHanded());
 
         float bodyTwist = model.body.yRot;
         model.leftArm.yRot  += bodyTwist;

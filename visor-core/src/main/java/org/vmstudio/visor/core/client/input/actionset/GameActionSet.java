@@ -9,9 +9,8 @@ import org.vmstudio.visor.api.client.input.action.framework.VRActionKey;
 import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.jetbrains.annotations.NotNull;
-import org.vmstudio.visor.core.client.input.actions.*;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.input.actions.game.*;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
 
 import java.util.List;
 import java.util.Map;
@@ -52,9 +51,7 @@ public class GameActionSet extends VRActionSet {
                 new GameActionHotBar(this, HandType.MAIN),
                 new GameActionHotBar(this, HandType.OFFHAND),
 
-                new VRActionKey("open_inventory",this,"key.inventory"),
-                new VRActionKey("drop_item",this,"key.drop"),
-                new VRActionKey("swap_offhand",this,"key.swapOffhand")
+                new VRActionKey("open_inventory",this,"key.inventory")
         );
     }
 
@@ -65,7 +62,7 @@ public class GameActionSet extends VRActionSet {
 
     @Override
     public boolean canActivate() {
-        return McVersionClientUtils.screen() == null && MC.player != null;
+        return McMinecraftClient.screen() == null && MC.player != null;
     }
 
     @Override

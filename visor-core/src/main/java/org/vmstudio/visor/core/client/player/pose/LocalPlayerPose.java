@@ -47,6 +47,7 @@ public class LocalPlayerPose implements VRPlayerPoseClient {
     protected final VRPoseImpl gripMainHand;
     protected final VRPoseImpl gripOffhand;
 
+    protected final VRPoseImpl firstPersonCamera;
     protected final VRPoseImpl thirdPersonCamera;
 
     protected final LocalTrackersPose trackers;
@@ -78,6 +79,7 @@ public class LocalPlayerPose implements VRPlayerPoseClient {
         this.gripOffhand = new VRPoseImpl();
         this.gripMainHand = new VRPoseImpl();
 
+        this.firstPersonCamera = new VRPoseImpl();
         this.thirdPersonCamera = new VRPoseImpl();
 
         this.trackers = new LocalTrackersPose(this);
@@ -99,7 +101,7 @@ public class LocalPlayerPose implements VRPlayerPoseClient {
                         eyeLeft, eyeRight,
                         mainHand, offhand,
                         gripOffhand, gripMainHand,
-                        thirdPersonCamera
+                        firstPersonCamera, thirdPersonCamera
                 )
         );
         elements.addAll(trackers.getActiveTrackersPose());
@@ -131,7 +133,7 @@ public class LocalPlayerPose implements VRPlayerPoseClient {
                         eyeLeft, eyeRight,
                         mainHand, offhand,
                         gripOffhand, gripMainHand,
-                        thirdPersonCamera
+                        firstPersonCamera, thirdPersonCamera
                 )
         );
         elements.addAll(trackers.getActiveTrackersPose());
@@ -172,6 +174,16 @@ public class LocalPlayerPose implements VRPlayerPoseClient {
                 hmdData.getEyePosition(EyeType.RIGHT).sub(headsetPos).add(headsetPos),
                 hmdData.getEyeRotation(EyeType.RIGHT),
                 hmdData.getVector(),
+                this.origin,
+                this.rotationY,
+                this.worldScale
+        );
+
+        FirstPersonCameraStabilizer stabilizer = vrPlayer.getCameraStabilizer();
+        this.firstPersonCamera.update(
+                new Vector3f(stabilizer.getPosition()),
+                new Matrix4f(stabilizer.getRotation()),
+                new Vector3f(stabilizer.getDirection()),
                 this.origin,
                 this.rotationY,
                 this.worldScale
@@ -309,6 +321,7 @@ public class LocalPlayerPose implements VRPlayerPoseClient {
         offhand.copyFrom(other.offhand);
         gripMainHand.copyFrom(other.gripMainHand);
         gripOffhand.copyFrom(other.gripOffhand);
+        firstPersonCamera.copyFrom(other.firstPersonCamera);
         thirdPersonCamera.copyFrom(other.thirdPersonCamera);
 
         trackers.copyFrom(other.trackers);
@@ -394,7 +407,7 @@ public class LocalPlayerPose implements VRPlayerPoseClient {
             return hmd;
         }
         return switch (renderPass) {
-            case CENTER -> this.hmd;
+            case CENTER -> this.firstPersonCamera;
             case THIRD_PERSON -> this.thirdPersonCamera;
             case EYE_LEFT -> this.eyeLeft;
             case EYE_RIGHT -> this.eyeRight;
@@ -484,6 +497,7 @@ public class LocalPlayerPose implements VRPlayerPoseClient {
                         "  Offhand            : %s%n" +
                         "  Main hand grip     : %s%n" +
                         "  Offhand grip       : %s%n" +
+                        "  First Person Camera: %s%n" +
                         "  Third Person Camera: %s",
                 type,
                 origin,
@@ -498,6 +512,7 @@ public class LocalPlayerPose implements VRPlayerPoseClient {
                 offhand,
                 gripMainHand,
                 gripOffhand,
+                firstPersonCamera,
                 thirdPersonCamera
         );
     }

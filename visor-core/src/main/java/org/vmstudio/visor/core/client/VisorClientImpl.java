@@ -8,6 +8,7 @@ import me.phoenixra.atumvr.api.AtumVRProvider;
 import me.phoenixra.atumvr.api.AtumVRState;
 import me.phoenixra.atumvr.api.utils.GLUtils;
 import me.phoenixra.atumvr.core.enums.XRSessionState;
+import org.vmstudio.visor.api.ModLoader;
 import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.VisorClient;
 import org.vmstudio.visor.api.client.ClientFeature;
@@ -19,6 +20,8 @@ import org.vmstudio.visor.api.client.input.VRInputManager;
 import org.vmstudio.visor.api.client.player.body.VRBodyType;
 import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.player.VRPose;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
 import org.vmstudio.visor.compatibility.flashback.FlashbackCompatHelper;
 import org.vmstudio.visor.compatibility.immediatelyfast.ImmediatelyFastCompatHelper;
 import org.vmstudio.visor.compatibility.immportals.ImmPortalsCompatHelper;
@@ -41,22 +44,14 @@ import org.vmstudio.visor.core.client.render.decoration.DecorationRendererImpl;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.vmstudio.visor.core.client.settings.VRClientSettingsManager;
 import org.vmstudio.visor.core.client.tasks.VisorTaskRegistry;
-import org.vmstudio.visor.core.common.addon.AddonManagerImpl;
-import org.vmstudio.visor.core.common.addon.CoreAddonClient;
-
 import org.vmstudio.visor.api.common.utils.LoggerUtils;
 import net.minecraft.client.Minecraft;
-//? if >=1.21 {
 import net.minecraft.client.gui.screens.options.OptionsScreen;
-//?} else {
-/*import net.minecraft.client.gui.screens.OptionsScreen;
-*///?}
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.vmstudio.visor.core.common.player.VRPoseImpl;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
 
 import java.util.ArrayList;
 import java.util.UUID;
@@ -96,6 +91,9 @@ public class VisorClientImpl implements VisorClient {
         featuresToggle = new ClientFeaturesToggle();
 
         VRPose.Instance.supplier = VRPoseImpl::new;
+        //? if >=1.21.5 {
+        McRenderTarget.setGpuUnwrapper(ModLoader.get()::unwrapDevice, ModLoader.get()::unwrapTexture);
+        //?}
 
         //-------Configuration-------
         configManager = new AtumConfigManager(
@@ -227,7 +225,7 @@ public class VisorClientImpl implements VisorClient {
             ClientContext.inputManager.update();
             VRClientPlayers.onGameLoopStart();
 
-            if (!(McVersionClientUtils.screen() instanceof OptionsScreen)
+            if (!(McMinecraftClient.screen() instanceof OptionsScreen)
                     && VRClientSettings.getEyeFovScaleCurrent() != VRClientSettings.getEyesFovScale()) {
                 VRClientSettings.setEyeFovScaleCurrent(
                         VRClientSettings.getEyesFovScale()

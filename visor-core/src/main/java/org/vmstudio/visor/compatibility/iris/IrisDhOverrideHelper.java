@@ -63,6 +63,12 @@ public final class IrisDhOverrideHelper {
             return false;
         }
         try {
+            Class.forName("net.irisshaders.iris.compat.dh.IrisDhRenderDefinition", false,
+                    IrisDhOverrideHelper.class.getClassLoader());
+            return false;
+        } catch (ClassNotFoundException ignored) {
+        }
+        try {
             Class<?> injectorClass = Class.forName(
                     "com.seibel.distanthorizons.coreapi.DependencyInjection.OverrideInjector");
             overrideInjector = injectorClass.getDeclaredField("INSTANCE").get(null);

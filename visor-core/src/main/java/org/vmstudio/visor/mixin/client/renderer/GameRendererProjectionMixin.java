@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 26.1.2+
+//? if >=26.1.2 {
 package org.vmstudio.visor.mixin.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -6,9 +6,9 @@ import me.phoenixra.atumvr.api.enums.EyeType;
 import org.vmstudio.visor.api.client.render.VRRenderPass;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.vmstudio.visor.api.client.settings.enums.MirrorMode;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McModelViewStack;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McProjection;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McModelViewStack;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McProjection;
+import org.vmstudio.visor.api.compatibility.multiversion.render.vertex.McPoseStack;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.render.VRRenderState;
@@ -26,7 +26,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 // projection per render pass
 @Mixin(GameRenderer.class)
@@ -63,20 +62,20 @@ public abstract class GameRendererProjectionMixin implements GameRendererExtensi
 
         VRRenderPass renderPass = VRRenderState.getRenderPass();
         if(renderPass == VRRenderPass.EYE_LEFT){
-            McRenderUtils.mulPose(posestack,
+            McPoseStack.mulPose(posestack,
                     ClientContext.renderer.getEyeProjection(EyeType.LEFT)
             );
             return posestack.last().pose();
         }
         if (renderPass == VRRenderPass.EYE_RIGHT) {
-            McRenderUtils.mulPose(posestack,
+            McPoseStack.mulPose(posestack,
                     ClientContext.renderer.getEyeProjection(EyeType.RIGHT)
             );
             return posestack.last().pose();
         }
         if (renderPass == VRRenderPass.THIRD_PERSON) {
             if (VRClientSettings.getMirrorMode() == MirrorMode.MIXED_REALITY) {
-                McRenderUtils.mulPose(posestack,
+                McPoseStack.mulPose(posestack,
                         new Matrix4f().setPerspective(
                                 VRClientSettings.getMixedRealityFov() * Mth.DEG_TO_RAD,
                                 VRClientSettings.getMixedRealityAspectRatio(), this.visor$nearClipPlane,
@@ -84,7 +83,7 @@ public abstract class GameRendererProjectionMixin implements GameRendererExtensi
                         )
                 );
             }else {
-                McRenderUtils.mulPose(posestack,
+                McPoseStack.mulPose(posestack,
                         new Matrix4f().setPerspective(
                                 VRClientSettings.getThirdPersonFov() * Mth.DEG_TO_RAD,
                                 (float) this.minecraft.getWindow().getScreenWidth()
@@ -97,7 +96,7 @@ public abstract class GameRendererProjectionMixin implements GameRendererExtensi
             return posestack.last().pose();
         }
 
-        McRenderUtils.mulPose(posestack,
+        McPoseStack.mulPose(posestack,
                 new Matrix4f()
                         .setPerspective(
                                 fov * Mth.DEG_TO_RAD,
@@ -172,3 +171,4 @@ public abstract class GameRendererProjectionMixin implements GameRendererExtensi
         return visor$thirdPersonProjection;
     }
 }
+//?}

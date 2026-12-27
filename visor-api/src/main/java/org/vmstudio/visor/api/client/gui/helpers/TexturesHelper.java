@@ -2,10 +2,12 @@ package org.vmstudio.visor.api.client.gui.helpers;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import me.phoenixra.atumvr.api.misc.color.AtumColor;
+import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.client.gui.GuiTexture;
 import org.vmstudio.visor.api.common.utils.LoggerUtils;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
-import net.minecraft.client.Minecraft;
+import org.vmstudio.visor.api.compatibility.multiversion.render.texture.McDynamicTexture;
+import org.vmstudio.visor.api.compatibility.multiversion.render.texture.McNativeImage;
+import org.vmstudio.visor.api.compatibility.multiversion.render.texture.McTextureManager;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
@@ -74,16 +76,16 @@ public class TexturesHelper {
 
         NativeImage img = new NativeImage(NativeImage.Format.RGBA, 1, 1, true);
 
-        McRenderUtils.setPixelArgb(img, 0, 0,
+        McNativeImage.setPixelArgb(img, 0, 0,
                 (alpha << 24) | (red << 16) | (green << 8) | blue
         );
 
         String name = String.format("visor_%02x%02x%02x%02x",
                 red, green, blue, alpha);
 
-        DynamicTexture tex = McRenderUtils.newDynamicTexture(name, img);
+        DynamicTexture tex = McDynamicTexture.create(name, img);
 
-        return McRenderUtils.registerDynamicTexture(name, tex);
+        return McTextureManager.register(VisorAPI.MOD_ID, name, tex);
     }
 
     private static void warnIfCacheTooLarge() {

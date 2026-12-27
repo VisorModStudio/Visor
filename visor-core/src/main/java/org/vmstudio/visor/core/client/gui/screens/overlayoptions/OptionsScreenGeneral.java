@@ -41,8 +41,8 @@ public class OptionsScreenGeneral extends OptionsScreen<OverlayOptionsGeneral> {
     }
 
     @Override
-    protected void renderContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.renderContents(guiGraphics, mouseX, mouseY, partialTick);
+    protected void mcRenderContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+        super.mcRenderContents(guiGraphics, mouseX, mouseY, partialTick);
         widgetsList.onPostRender(guiGraphics, mouseX, mouseY, partialTick);
     }
 
@@ -58,8 +58,8 @@ public class OptionsScreenGeneral extends OptionsScreen<OverlayOptionsGeneral> {
     }
 
     @Override
-    protected boolean onMouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mcMouseScrolled(double mouseX, double mouseY, double delta) {
         widgetsList.mouseScrolled(mouseX, mouseY, delta);
-        return super.onMouseScrolled(mouseX, mouseY, delta);
+        return super.mcMouseScrolled(mouseX, mouseY, delta);
     }
 }

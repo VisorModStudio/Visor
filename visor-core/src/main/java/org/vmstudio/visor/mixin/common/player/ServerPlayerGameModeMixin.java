@@ -6,7 +6,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.world.InteractionHand;
 import org.objectweb.asm.Opcodes;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionUtils;
 
 import me.phoenixra.atumconfig.api.tuples.PairRecord;
 import net.minecraft.core.BlockPos;
@@ -16,13 +15,11 @@ import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerPlayerGameMode;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -34,6 +31,7 @@ import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.network.toclient.BlockDamagePayloadToClient;
 import org.vmstudio.visor.api.common.player.VRPlayer;
+import org.vmstudio.visor.api.compatibility.multiversion.world.entity.McPlayer;
 import org.vmstudio.visor.api.server.VRServerSettings;
 import org.vmstudio.visor.api.server.player.VRServerPlayer;
 import org.vmstudio.visor.core.common.CommonUtils;
@@ -214,7 +212,7 @@ public abstract class ServerPlayerGameModeMixin implements ServerPlayerGameModeE
         VRServerPlayer vrPlayer = VisorAPI.server().getVRPlayer(player);
         if (vrPlayer == null) return;
 
-        if (!McVersionUtils.canInteractWithBlock(this.player, blockPos)) {
+        if (!McPlayer.canInteractWithBlock(this.player, blockPos)) {
             this.debugLogging(blockPos, false, j, "too far");
             return;
         } else if (blockPos.getY() >= i) {

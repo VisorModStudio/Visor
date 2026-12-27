@@ -1,4 +1,4 @@
-// #!MC-VERSION:: 1.21.3+
+//? if >=1.21.3 {
 package org.vmstudio.visor.mixin.common.player;
 
 import net.minecraft.world.entity.player.Inventory;
@@ -36,3 +36,4 @@ public class InventoryMenuMixin {
         );
     }
 }
+//?}

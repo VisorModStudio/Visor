@@ -2,7 +2,6 @@ package org.vmstudio.visor.loader.fabric.mixin;
 
 import net.minecraft.client.renderer.LevelRenderer;
 import org.spongepowered.asm.mixin.Mixin;
-//? if >=1.21.9 {
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -10,11 +9,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.vmstudio.visor.api.ModLoader;
 import org.vmstudio.visor.api.client.render.RenderPipelineStage;
 import org.vmstudio.visor.loader.fabric.FabricModLoader;
-//?}
 //? if >=1.21.9 && <26.3 {
-/*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayerGroup;
+/*import net.minecraft.client.renderer.chunk.ChunkSectionLayerGroup;
 import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
 *///?}
 //? if >=1.21.11 && <26.3 {
@@ -42,10 +38,10 @@ public class FabricLevelRendererStageMixin {
     *///?}
 
     //? if >=26.2 && <26.3 {
-    /*@WrapOperation(method = "lambda$addMainPass$0", require = 1, at = @At(value = "INVOKE",
+    /*@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "lambda$addMainPass$0", require = 1, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;renderGroup(Lnet/minecraft/client/renderer/chunk/ChunkSectionLayerGroup;Lcom/mojang/blaze3d/textures/GpuSampler;)V"))
     private void visor$afterChunkGroup(ChunkSectionsToRender sections, ChunkSectionLayerGroup group,
-                                       GpuSampler sampler, Operation<Void> original) {
+                                       GpuSampler sampler, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
         original.call(sections, group, sampler);
         if (group == ChunkSectionLayerGroup.OPAQUE) {
             visor$fire(RenderPipelineStage.AFTER_SOLID);
@@ -54,30 +50,30 @@ public class FabricLevelRendererStageMixin {
         }
     }
     *///?} elif >=26.1 && <26.2 {
-    /*@WrapOperation(method = "lambda$addMainPass$0", at = @At(value = "INVOKE",
+    /*@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "lambda$addMainPass$0", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;renderGroup(Lnet/minecraft/client/renderer/chunk/ChunkSectionLayerGroup;Lcom/mojang/blaze3d/textures/GpuSampler;)V"))
     private void visor$afterChunkGroup(ChunkSectionsToRender sections, ChunkSectionLayerGroup group,
-                                       GpuSampler sampler, Operation<Void> original) {
+                                       GpuSampler sampler, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
         original.call(sections, group, sampler);
         if (group == ChunkSectionLayerGroup.TRANSLUCENT) {
             visor$fire(RenderPipelineStage.AFTER_TRANSLUCENT);
         }
     }
     *///?} elif >=1.21.11 && <26.1 {
-    /*@WrapOperation(method = "method_62214", at = @At(value = "INVOKE",
+    /*@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "method_62214", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;renderGroup(Lnet/minecraft/client/renderer/chunk/ChunkSectionLayerGroup;Lcom/mojang/blaze3d/textures/GpuSampler;)V"))
     private void visor$afterChunkGroup(ChunkSectionsToRender sections, ChunkSectionLayerGroup group,
-                                       GpuSampler sampler, Operation<Void> original) {
+                                       GpuSampler sampler, com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
         original.call(sections, group, sampler);
         if (group == ChunkSectionLayerGroup.TRANSLUCENT) {
             visor$fire(RenderPipelineStage.AFTER_TRANSLUCENT);
         }
     }
     *///?} elif >=1.21.9 && <1.21.11 {
-    /*@WrapOperation(method = "method_62214", at = @At(value = "INVOKE",
+    /*@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "method_62214", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;renderGroup(Lnet/minecraft/client/renderer/chunk/ChunkSectionLayerGroup;)V"))
     private void visor$afterChunkGroup(ChunkSectionsToRender sections, ChunkSectionLayerGroup group,
-                                       Operation<Void> original) {
+                                       com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
         original.call(sections, group);
         if (group == ChunkSectionLayerGroup.TRANSLUCENT) {
             visor$fire(RenderPipelineStage.AFTER_TRANSLUCENT);

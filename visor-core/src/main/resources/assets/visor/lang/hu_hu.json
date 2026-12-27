@@ -7,8 +7,8 @@
 
   "visor.options.main": "VR beállítások",
   "visor.options.main.button": "VR beállítások...",
-  "visor.options.main.overlay_settings": "Overlayek beállítása (VR)",
-  "visor.options.main.addons": "Kiegészítők beállítása",
+  "visor.options.main.overlay_settings": "Overlay beállítások (VR)",
+  "visor.options.main.addons": "Kiegészítők",
   "visor.options.main.join_community": "Csatlakozz a közösségünkhöz",
 
   "_comment.presets": "----Előbeállítások----",
@@ -90,6 +90,10 @@
   "visor.options.rendering.mirror_mode.tooltip": "§bAsztali tükrözés§r\n\n§e•§r §eKI§r - nincs tükrözés §7(a leggyorsabb)§r\n§e•§r §eGUI§r - csak a felület\n§e•§r §eVágott / Egy szem§r - az egyik szem képe\n§e•§r §eKét szem§r - mindkét szem egymás mellett\n§e•§r §eBelső nézet§r - torzításmentes belső nézet\n§e•§r §eKülső nézet§r - külső kamera\n§e•§r §eKevert valóság§r - összefűzött kép",
   "visor.options.rendering.mirror_eye": "Tükrözött szem",
   "visor.options.rendering.mirror_eye.tooltip": "§bTükrözött szem§r\n\nVálaszd ki, melyik szem képe jelenjen meg az asztali tükrözés ablakában.\n\n§e•§r §eBal§r vagy §eJobb§r szem",
+  "visor.options.rendering.mirror_smooth": "Tükrözés simítása",
+  "visor.options.rendering.mirror_smooth.tooltip": "§bTükrözés simítása§r\n\nSimítja a belső nézetes tükrözés kameráját, hogy a\nfelvételek ne remegjenek a fejeddel együtt.\n\n§e•§r §eKI§r - pontosan követi a headsetet\n§e•§r §e0,3 mp§r - stabil kép §7(felvételhez ajánlott)§r\n§e•§r §eNagyobb§r - lassabb, filmszerűbb kamera§r",
+  "visor.options.rendering.mirror_level_horizon": "Vízszintes horizont",
+  "visor.options.rendering.mirror_level_horizon.tooltip": "§bVízszintes horizont§r\n\nVízszintesen tartja a belső nézetes tükrözés kameráját,\namikor oldalra billented a fejed.§r",
   "visor.options.rendering.dh_mirror_passes": "LOD-ok a tükrözésben",
   "visor.options.rendering.dh_mirror_passes.tooltip": "§bDistant Horizons / Voxy a tükrözésben§r\n\nA Distant Horizons és a Voxy LOD-jait az asztali tükrözés\nkamerájában is kirajzolja (belső/külső nézet).\n\n§e•§r §eKI§r - LOD-ok csak a VR szemekben §7(ajánlott)§r\n§e•§r §eBE§r - LOD-ok a tükrözésben is, de a LOD mod minden\nképkockán újra létrehozza a textúráit §7(erős akadozás)§r\n\n§7Shader csomaggal a Voxy mindig megjelenik a tükrözésben.§r",
   "visor.options.rendering.graphics_api": "Grafikus API",
@@ -147,9 +151,8 @@
 
   "_comment.controls": "----Irányítás beállításai----",
   "visor.options.controls.button": "Irányítás",
-  "visor.options.controls.left_handed": "Balkezes",
-  "visor.options.controls.right_handed": "Jobbkezes",
-  "visor.options.controls.left_handed.tooltip": "Legyen-e a bal kéz a domináns",
+  "visor.options.controls.left_handed": "[Balkezes]",
+  "visor.options.controls.right_handed": "[Jobbkezes]",
   "visor.options.controls.action_sets": "Műveletkészlet kiválasztása",
   "visor.options.controls.action_sets.button": "Gombkiosztások...",
   "visor.options.controls.keyboard_layouts.button": "Billentyűzetkiosztások...",
@@ -257,7 +260,7 @@
   "visor.action.jump": "Ugrás",
   "visor.action.sprint": "Futás",
   "visor.action.rotate": "Forgatás",
-  "visor.action.shift": "Shift",
+  "visor.action.shift": "Shift (Sneak)",
   "visor.action.hotbar_main": "Gyorssáv (fő kéz)",
   "visor.action.hotbar_offhand": "Gyorssáv (másodkéz)",
   "visor.action.screenshot": "Képernyőkép",
@@ -314,22 +317,22 @@
 
   "visor.action.options.key_modifier_tooltip": "§bMódosító billentyű§r\n\nMódosító billentyű engedélyezése ehhez a profilhoz.\n\nHa be van kapcsolva, mindkét kontroller triggere\nmódosítóként működik §7(mint a Shift vagy a Ctrl a billentyűzeten)§f, és többé nem lesz\nközvetlenül kioszthatóként elérhető.",
 
-  "visor.action.options.add_key_action_tooltip": "§bBillentyűművelet hozzáadása§r\n\nHozz létre új műveletet, amely billentyűleütést emulál VR-ben.",
+  "visor.action.options.add_custom_action_tooltip": "§bEgyéni művelet hozzáadása§r\n\nHozz létre új műveletet, amely billentyűleütést emulál VR-ben.",
 
   "visor.action.options.hand.left_handed": "B",
   "visor.action.options.hand.right_handed": "J",
   "visor.action.options.hand.tooltip": "§bKézhasználat§r\n\nVálts a §eBalkezes§r és a\n§eJobbkezes§r kiosztás között.",
 
-  "visor.action.options.add_key_action": "Billentyűművelet hozzáadása",
-  "visor.action.options.add_key_action.id": "Azonosító: %s",
+  "visor.action.options.add_custom_action": "Egyéni művelet hozzáadása",
+  "visor.action.options.add_custom_action.id": "Azonosító: %s",
 
-  "visor.action.options.add_key_action.type_name": "Művelet neve...",
-  "visor.action.options.add_key_action.type_name.tooltip": "§bMűvelet neve§r\n\nA billentyűművelet megjelenő neve.\n\n§7Követelmények:§r\n§e•§r Legalább §e3§r karakter\n\n§aTipp:§r Írd bele a billentyűt is a névbe a könnyebb azonosításhoz.\n§7Például: \"ModMenu megnyitása (H billentyű)\"§r",
+  "visor.action.options.add_custom_action.type_name": "Művelet neve...",
+  "visor.action.options.add_custom_action.type_name.tooltip": "§bMűvelet neve§r\n\nAz egyéni művelet megjelenő neve.\n\n§7Követelmények:§r\n§e•§r Legalább §e3§r karakter\n\n§aTipp:§r Írd bele a billentyűt is a névbe a könnyebb azonosításhoz.\n§7Például: \"ModMenu megnyitása (H billentyű)\"§r",
 
-  "visor.action.options.add_key_action.type_key": "Billentyű...",
-  "visor.action.options.add_key_action.type_key.tooltip": "§bMűvelet billentyűje§r\n\nAz a billentyű, amelyet a művelet aktiválásakor emulál.\n\n§7Követelmények:§r\n§e•§r Adj meg §eegyetlen karaktert§r\n\n§aMegjegyzés:§r A nagybetű azt jelenti, hogy a Shift vagy a Caps Lock nyomva van; erre a legtöbb esetben nincs szükség, használj inkább kisbetűt",
+  "visor.action.options.add_custom_action.type_key": "Billentyű...",
+  "visor.action.options.add_custom_action.type_key.tooltip": "§bMűvelet billentyűje§r\n\nAz a billentyű, amelyet a művelet aktiválásakor emulál.\n\n§7Követelmények:§r\n§e•§r Adj meg §eegyetlen karaktert§r\n\n§aMegjegyzés:§r A nagybetű azt jelenti, hogy a Shift vagy a Caps Lock nyomva van; erre a legtöbb esetben nincs szükség, használj inkább kisbetűt",
 
-  "visor.action.options.add_key_action.create": "Létrehozás",
+  "visor.action.options.add_custom_action.create": "Létrehozás",
 
   "visor.action.options.bindings.cross.title": "Szinkronizálás más műveletkészletekkel",
   "visor.action.options.bindings.cross.counter": "%s / %s",

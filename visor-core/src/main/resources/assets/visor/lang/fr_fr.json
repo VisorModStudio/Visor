@@ -7,8 +7,8 @@
 
   "visor.options.main": "Paramètres RV",
   "visor.options.main.button": "Paramètres RV...",
-  "visor.options.main.overlay_settings": "Configurer Les Overlays (RV)",
-  "visor.options.main.addons": "Configurer les extensions",
+  "visor.options.main.overlay_settings": "Paramètres des superpositions (RV)",
+  "visor.options.main.addons": "Extensions",
   "visor.options.main.join_community": "Rejoignez notre communauté",
 
   "_comment.presets": "----Paramètres préréglés----",
@@ -77,6 +77,10 @@
   "visor.options.rendering.mirror_mode.tooltip": "§bMise En Miroir D'écran§r\n\n§e•§r §eDÉSACTIVÉ§r — Miroir désactivé §7(performance meilleure)§r\n§e•§r §eIU§r — Interface utilisateur uniquement\n§e•§r §eUnique§r — Miroir a un œil\n§e•§r §eDouble§r — Miroir a deux yeux côte à côte\n§e•§r §e1re Personne§r — Vue à la première personne\n§e•§r §e3e Personne§r — Vue à la troisième personne\n§e•§r §eRéalité mixte§r — Vue composite",
   "visor.options.rendering.mirror_eye": "Miroir a un œil",
   "visor.options.rendering.mirror_eye.tooltip": "§bMiroir a un œil§r\n\nChoisissez quel œil afficher dans la mise en miroir d'écran.\n\n§e•§r Œil §eGauche§r ou §eDroit§r",
+  "visor.options.rendering.mirror_smooth": "Lissage du miroir",
+  "visor.options.rendering.mirror_smooth.tooltip": "§bLissage du miroir§r\n\nLisse la caméra du miroir en vue 1re personne,\npour que les enregistrements ne tremblent pas avec votre tête.\n\n§e•§r §eDÉSACTIVÉ§r — suit exactement le casque\n§e•§r §e0,3 s§r — image stable §7(idéal pour enregistrer)§r\n§e•§r §ePlus haut§r — caméra plus lente, plus cinématographique§r",
+  "visor.options.rendering.mirror_level_horizon": "Horizon nivelé",
+  "visor.options.rendering.mirror_level_horizon.tooltip": "§bHorizon nivelé§r\n\nGarde la caméra du miroir en vue 1re personne à niveau\nquand vous penchez la tête sur le côté.§r",
   "visor.options.rendering.dh_mirror_passes": "LOD dans le miroir",
   "visor.options.rendering.dh_mirror_passes.tooltip": "§bDistant Horizons / Voxy dans la mise en miroir§r\n\nAffiche également les LOD de Distant Horizons et de Voxy\ndans la mise en miroir de l'écran (vue 1re et 3e personne).\n\n§e•§r §eDÉSACTIVÉ§r — Afficher les LOD uniquement dans le casque RV §7(recommandé)§r\n§e•§r §eACTIVÉ§r — Afficher les LOD également dans la\nmise en miroir de l'écran, mais le mod de LOD recrée ses\ntextures de rendu à chaque trame §7(fortes saccades)§r\n\n§7Avec un pack de shaders, Voxy est toujours affiché dans le miroir.§r",
   "visor.options.rendering.render_scale": "Échelle de rendu",
@@ -125,9 +129,8 @@
 
   "_comment.controls": "----Paramètres des commandes----",
   "visor.options.controls.button": "Commandes",
-  "visor.options.controls.left_handed": "Gaucher",
-  "visor.options.controls.right_handed": "Droitier",
-  "visor.options.controls.left_handed.tooltip": "Si la main gauche doit être dominante",
+  "visor.options.controls.left_handed": "[Gaucher]",
+  "visor.options.controls.right_handed": "[Droitier]",
   "visor.options.controls.action_sets": "Sélectionner un ensemble d'actions",
   "visor.options.controls.action_sets.button": "Touche assignée au action...",
   "visor.options.controls.keyboard_layouts.button": "Dispositions du clavier...",
@@ -210,7 +213,7 @@
   "visor.action.jump": "Sauter",
   "visor.action.sprint": "Sprinter",
   "visor.action.rotate": "Rotation",
-  "visor.action.shift": "Accroupissement",
+  "visor.action.shift": "Shift (Sneak)",
   "visor.action.hotbar_main": "Barre de raccourcis (Principale)",
   "visor.action.hotbar_offhand": "Barre de raccourcis (Secondaire)",
 
@@ -266,22 +269,22 @@
 
   "visor.action.options.key_modifier_tooltip": "§bModificateur de touche§r\n\nActive un modificateur de touche pour ce profil.\n\nLorsqu'il est activé, la gâchette de chaque contrôleur\nagit comme une touche modificatrice §7(comme Maj ou Ctrl sur un clavier)§f et ne peut plus être\nattribuée directement.",
 
-  "visor.action.options.add_key_action_tooltip": "§bAjouter une action clavier§r\n\nCréer une nouvelle action qui simule l'appui sur une touche du clavier en RV.",
+  "visor.action.options.add_custom_action_tooltip": "§bAjouter une action personnalisée§r\n\nCréer une nouvelle action qui simule l'appui sur une touche du clavier en RV.",
 
   "visor.action.options.hand.left_handed": "G",
   "visor.action.options.hand.right_handed": "D",
   "visor.action.options.hand.tooltip": "§bPréférence de main§r\n\nBasculez entre les dispositions\n§epour gaucher§r et §epour droitier§r.",
 
-  "visor.action.options.add_key_action": "Ajouter une action de touche",
-  "visor.action.options.add_key_action.id": "Id: %s",
+  "visor.action.options.add_custom_action": "Ajouter une action personnalisée",
+  "visor.action.options.add_custom_action.id": "Id: %s",
 
-  "visor.action.options.add_key_action.type_name": "Nom de l'action...",
-  "visor.action.options.add_key_action.type_name.tooltip": "§bNom de l'action§r\n\nNom affiché pour cette action de touche.\n\n§7Exigences:§r\n§e•§r Minimum §e3§r caractères\n\n§aConseil:§r Incluez la touche dans le nom pour la retrouver facilement.\n§7Exemple: \"Ouvrir ModMenu (touche H)\"§r",
+  "visor.action.options.add_custom_action.type_name": "Nom de l'action...",
+  "visor.action.options.add_custom_action.type_name.tooltip": "§bNom de l'action§r\n\nNom affiché pour cette action personnalisée.\n\n§7Exigences:§r\n§e•§r Minimum §e3§r caractères\n\n§aConseil:§r Incluez la touche dans le nom pour la retrouver facilement.\n§7Exemple: \"Ouvrir ModMenu (touche H)\"§r",
 
-  "visor.action.options.add_key_action.type_key": "Touche...",
-  "visor.action.options.add_key_action.type_key.tooltip": "§bTouche de l'action§r\n\nLa touche du clavier à émuler lorsque cette action est déclenchée.\n\n§7Exigences:§r\n§e•§r Saisissez un §eseul caractère§r\n\n§aRemarque:§r Une lettre majuscule indique que la touche Maj ou Verr Maj est enfoncée; vous n'en aurez généralement pas besoin, utilisez plutôt une lettre minuscule.",
+  "visor.action.options.add_custom_action.type_key": "Touche...",
+  "visor.action.options.add_custom_action.type_key.tooltip": "§bTouche de l'action§r\n\nLa touche du clavier à émuler lorsque cette action est déclenchée.\n\n§7Exigences:§r\n§e•§r Saisissez un §eseul caractère§r\n\n§aRemarque:§r Une lettre majuscule indique que la touche Maj ou Verr Maj est enfoncée; vous n'en aurez généralement pas besoin, utilisez plutôt une lettre minuscule.",
 
-  "visor.action.options.add_key_action.create": "Créer",
+  "visor.action.options.add_custom_action.create": "Créer",
 
   "visor.action.options.bindings.cross.title": "Synchroniser avec les autres ensembles d'actions",
   "visor.action.options.bindings.cross.counter": "%s / %s",

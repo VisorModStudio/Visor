@@ -18,7 +18,8 @@ import net.neoforged.neoforge.network.event.EventNetworkChannel;
 import org.vmstudio.visor.api.ModLoader;
 import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.client.render.RenderPipelineCallback;
-import org.vmstudio.visor.api.compatibility.mcversion.render.McRenderUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.McDeltaTracker;
 import org.vmstudio.visor.api.client.render.RenderPipelineStage;
 import org.vmstudio.visor.api.common.VRException;
 import org.vmstudio.visor.api.common.network.VisorChannel;
@@ -69,6 +70,7 @@ import net.neoforged.neoforge.network.handling.PlayPayloadContext;
 import net.neoforged.neoforge.network.PlayNetworkDirection;
 *///?}
 import org.jetbrains.annotations.NotNull;
+import org.vmstudio.visor.api.compatibility.multiversion.render.McFeatureRenderDispatcher;
 
 import java.io.File;
 import java.lang.annotation.Annotation;
@@ -387,7 +389,7 @@ public class NeoForgeModLoader implements ModLoader {
             //?} elif >=26.2 {
             /*return ClientHooks.renderWaterOverlay(player, mat,
                     Minecraft.getInstance().getAtlasManager(),
-                    org.vmstudio.visor.api.compatibility.mcversion.render.McFeatureRenderer.collector());
+                    McFeatureRenderDispatcher.collector());
             *///?} else {
             /*return ClientHooks.renderWaterOverlay(player, mat,
                     Minecraft.getInstance().getAtlasManager(),
@@ -402,7 +404,7 @@ public class NeoForgeModLoader implements ModLoader {
             //?} elif >=26.2 {
             /*return ClientHooks.renderFireOverlay(player, mat,
                     Minecraft.getInstance().getAtlasManager(),
-                    org.vmstudio.visor.api.compatibility.mcversion.render.McFeatureRenderer.collector());
+                    McFeatureRenderDispatcher.collector());
             *///?} else {
             /*return ClientHooks.renderFireOverlay(player, mat,
                     Minecraft.getInstance().getAtlasManager(),
@@ -420,9 +422,9 @@ public class NeoForgeModLoader implements ModLoader {
             net.minecraft.client.renderer.state.level.LevelRenderState level =
                     minecraft.gameRenderer.gameRenderState().levelRenderState;
             return renderer.submit(level.playerRenderState, level.cameraRenderState,
-                    org.vmstudio.visor.api.compatibility.mcversion.render.McFeatureRenderer.collector(), mat,
+                    McFeatureRenderDispatcher.collector(), mat,
                     minecraft.getAtlasManager(), minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false),
-                    org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils.isHudHidden());
+                    McMinecraftClient.isHudHidden());
         }
         //?}
     }
@@ -468,10 +470,17 @@ public class NeoForgeModLoader implements ModLoader {
     private record RawPayload(CustomPacketPayload.Type<RawPayload> type, FriendlyByteBuf buffer)
             implements CustomPacketPayload {
 
+        // fix for flashback 1.20.5+ (except 26.3 latest builds, those work).
+        // Without that on newer versions other VR players won't be visible
+        @Override
+        public FriendlyByteBuf buffer() {
+            return new FriendlyByteBuf(buffer.slice());
+        }
+
         private static StreamCodec<FriendlyByteBuf, RawPayload> codec(
                 CustomPacketPayload.Type<RawPayload> type) {
             return CustomPacketPayload.codec(
-                    (payload, target) -> target.writeBytes(payload.buffer().slice()),
+                    (payload, target) -> target.writeBytes(payload.buffer()),
                     source -> {
                         FriendlyByteBuf copy = new FriendlyByteBuf(Unpooled.buffer());
                         copy.writeBytes(source, source.readableBytes());
@@ -524,6 +533,12 @@ public class NeoForgeModLoader implements ModLoader {
     private record RawPayload(ResourceLocation id, FriendlyByteBuf buffer)
             implements CustomPacketPayload {
 
+        // a view of its own for every reader: a LAN host handles the same packet that goes out to its guests
+        @Override
+        public FriendlyByteBuf buffer() {
+            return new FriendlyByteBuf(buffer.slice());
+        }
+
         private static RawPayload read(ResourceLocation id, FriendlyByteBuf source) {
             FriendlyByteBuf copy = new FriendlyByteBuf(Unpooled.buffer());
             copy.writeBytes(source, source.readableBytes());
@@ -538,7 +553,7 @@ public class NeoForgeModLoader implements ModLoader {
 
         @Override
         public void write(@NotNull FriendlyByteBuf target) {
-            target.writeBytes(buffer.slice());
+            target.writeBytes(buffer());
         }
     }
     *///?}
@@ -559,7 +574,7 @@ public class NeoForgeModLoader implements ModLoader {
         if (callbacks == null || callbacks.isEmpty()) return;
 
         PoseStack poseStack = new PoseStack();
-        float partialTicks = McRenderUtils.partialTick();
+        float partialTicks = McDeltaTracker.partialTick();
         for (RenderPipelineCallback callback : callbacks) {
             callback.render(poseStack, partialTicks);
         }
@@ -573,7 +588,7 @@ public class NeoForgeModLoader implements ModLoader {
         PoseStack poseStack = event.getPoseStack();
         //? if >=1.21.9 {
         // 1.21.9 dropped the DeltaTracker from the event
-        float partialTicks = McRenderUtils.partialTick();
+        float partialTicks = McDeltaTracker.partialTick();
         //?} else {
         /*float partialTicks = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         *///?}

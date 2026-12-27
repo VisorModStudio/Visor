@@ -13,7 +13,8 @@ import org.joml.Vector3f;
 import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
 import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.player.VRPose;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.util.McClientUtils;
 import org.vmstudio.visor.api.server.VRServerSettings;
 import org.vmstudio.visor.compatibility.immportals.ImmPortalsCompatHelper;
 import org.vmstudio.visor.compatibility.sable.SableCompatHelper;
@@ -40,7 +41,7 @@ public class VRAimPicker {
             vanillaPick.run();
             return;
         }
-        if (McVersionClientUtils.screen() != null && MC.hitResult != null) {
+        if (McMinecraftClient.screen() != null && MC.hitResult != null) {
             return;
         }
         if (MC.getCameraEntity() == null) {
@@ -82,13 +83,13 @@ public class VRAimPicker {
 
         HitResult hitResult = pickBlock(
                 renderPose.getHand(hand),
-                McVersionClientUtils.blockPickRange(MC.gameMode, MC.player),
+                McClientUtils.blockPickRange(MC.gameMode, MC.player),
                 false
         );
         MC.hitResult = hitResult;
         Vec3 fallbackAimHitPos = pointAlongAim(
                 renderPose.getHand(hand),
-                McVersionClientUtils.blockPickRange(MC.gameMode, MC.player)
+                McClientUtils.blockPickRange(MC.gameMode, MC.player)
         );
         aimHitPos = hitResult != null && hitResult.getType() != HitResult.Type.MISS
                 ? SableCompatHelper.isLoaded() ? SableCompatHelper.toWorldPos(MC.level, hitResult, hitResult.getLocation()) : hitResult.getLocation()
@@ -165,21 +166,24 @@ public class VRAimPicker {
         Entity cameraEntity = MC.getCameraEntity();
         AABB originalBB = cameraEntity.getBoundingBox();
         VRCameraEntitySwap.cacheCameraEntity(cameraEntity);
-        VRCameraEntitySwap.setupCameraEntity(
-                ClientContext.localPlayer
-                        .getPoseData(PlayerPoseType.RENDER)
-                        .getHand(hand)
-        );
-        VRCameraEntityCache cameraEntityCache = VRCameraEntitySwap.getCameraEntityCache();
-        double shiftX = cameraEntity.getX() - cameraEntityCache.getX();
-        double shiftY = cameraEntity.getY() - cameraEntityCache.getY();
-        double shiftZ = cameraEntity.getZ() - cameraEntityCache.getZ();
-        cameraEntity.setBoundingBox(originalBB.move(shiftX, shiftY, shiftZ));
+        try {
+            VRCameraEntitySwap.setupCameraEntity(
+                    ClientContext.localPlayer
+                            .getPoseData(PlayerPoseType.RENDER)
+                            .getHand(hand)
+            );
+            VRCameraEntityCache cameraEntityCache = VRCameraEntitySwap.getCameraEntityCache();
+            double shiftX = cameraEntity.getX() - cameraEntityCache.getX();
+            double shiftY = cameraEntity.getY() - cameraEntityCache.getY();
+            double shiftZ = cameraEntity.getZ() - cameraEntityCache.getZ();
+            cameraEntity.setBoundingBox(originalBB.move(shiftX, shiftY, shiftZ));
 
-        vanillaPick.run();
-
-        VRCameraEntitySwap.restoreCameraEntity(cameraEntity);
-        cameraEntity.setBoundingBox(originalBB);
+            vanillaPick.run();
+        } finally {
+            VRCameraEntitySwap.restoreCameraEntity();
+            cameraEntity.setBoundingBox(originalBB);
+            pickingHand = null;
+        }
 
         HitResult hitResult = MC.hitResult;
         if (hitResult != null && hitResult.getType() != HitResult.Type.MISS) {
@@ -197,7 +201,6 @@ public class VRAimPicker {
         handHitResult[hand.ordinal()] = hitResult;
         handAimHitPos[hand.ordinal()] = aimHitPos;
         handPickEntity[hand.ordinal()] = MC.crosshairPickEntity;
-        pickingHand = null;
     }
 
     private static Vec3 pointAlongAim(VRPose vrPose,

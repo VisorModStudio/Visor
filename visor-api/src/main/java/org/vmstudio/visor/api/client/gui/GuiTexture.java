@@ -4,7 +4,7 @@ import lombok.Getter;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
-import org.vmstudio.visor.api.compatibility.mcversion.gui.McGuiUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiGraphics;
 
 @Getter
 public class GuiTexture {
@@ -96,7 +96,7 @@ public class GuiTexture {
                      int targetWidth, int targetHeight) {
 
         if (drawMode == DrawMode.STRETCH) {
-            McGuiUtils.blit(
+            McGuiGraphics.blit(
                     gui,
                     resourceLocation,
                     xPos, yPos,
@@ -106,7 +106,7 @@ public class GuiTexture {
                     textureWidth, textureHeight
             );
         } else {
-            McGuiUtils.blit(
+            McGuiGraphics.blit(
                     gui,
                     resourceLocation,
                     xPos, yPos,
@@ -127,6 +127,26 @@ public class GuiTexture {
     public void blit(@NotNull GuiGraphicsExtractor gui,
                      int xPos, int yPos) {
         blit(gui, xPos, yPos, textureWidth, textureHeight);
+    }
+
+    /**
+     * Same as {@link #blit}, but flipped horizontally
+     */
+    public void blitFlipped(@NotNull GuiGraphicsExtractor gui,
+                            int xPos, int yPos,
+                            int targetWidth, int targetHeight) {
+        boolean tile = drawMode == DrawMode.TILE;
+        int regionWidth = tile ? targetWidth : width;
+        int regionHeight = tile ? targetHeight : height;
+        McGuiGraphics.blit(
+                gui,
+                resourceLocation,
+                xPos, yPos,
+                targetWidth, targetHeight,
+                x + regionWidth, y,
+                -regionWidth, regionHeight,
+                textureWidth, textureHeight
+        );
     }
 
     /**

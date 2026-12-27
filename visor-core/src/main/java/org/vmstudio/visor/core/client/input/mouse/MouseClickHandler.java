@@ -8,9 +8,10 @@ import org.vmstudio.visor.api.client.gui.overlays.framework.VROverlayScreen;
 import org.vmstudio.visor.api.client.input.InputHelper;
 import org.vmstudio.visor.api.client.input.MouseButtonType;
 import org.vmstudio.visor.api.common.HandType;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiInput;
 import org.vmstudio.visor.api.server.VRServerSettings;
 import org.vmstudio.visor.core.client.ClientContext;
-import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
 import org.jetbrains.annotations.NotNull;
 
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
@@ -33,6 +34,7 @@ public class MouseClickHandler {
 
     private VROverlay previousFocus;
     private VROverlay pressedOverlay;
+    private HandType pressedHand;
     private boolean wasPressedOverlay;
     private boolean ignoreSingleClick;
 
@@ -78,28 +80,14 @@ public class MouseClickHandler {
         } else if (focusedOverlay == null
                 && pressedOverlay != null
                 && wasPressedOverlay) {
-            pressedOverlay.mouseReleased(
-                    pressedOverlay.getMouseX(),
-                    pressedOverlay.getMouseY(),
-                    buttonType.getId()
-            );
-            if (pressedOverlay instanceof VROverlayScreen overlayScreen) {
-                overlayScreen.finishDragMouse(buttonType.getId());
-            }
+            releaseOverlay(pressedOverlay);
             wasPressedOverlay = false;
             pressedOverlay = null;
         } else if (focusedOverlay != null
                 && pressedOverlay != null
                 && focusedOverlay != pressedOverlay
                 && wasPressedOverlay) {
-            pressedOverlay.mouseReleased(
-                    pressedOverlay.getMouseX(),
-                    pressedOverlay.getMouseY(),
-                    buttonType.getId()
-            );
-            if (pressedOverlay instanceof VROverlayScreen overlayScreen) {
-                overlayScreen.finishDragMouse(buttonType.getId());
-            }
+            releaseOverlay(pressedOverlay);
             wasPressedOverlay = false;
             pressedOverlay = null;
         }
@@ -163,10 +151,10 @@ public class MouseClickHandler {
         }
 
         if (ClientContext.cursorHandler.isCursorHandFocused()
-                || McVersionClientUtils.screen() != null
+                || McMinecraftClient.screen() != null
                 || MC.player == null) {
             var activeHand = ClientContext.cursorHandler.getCursorHand();
-            if (handType != activeHand) {
+            if (handType != activeHand && !takeOverCursor(handType)) {
                 return;
             }
         }
@@ -178,6 +166,25 @@ public class MouseClickHandler {
         process(handType);
     }
 
+
+    private boolean takeOverCursor(@NotNull HandType handType) {
+        var cursorHandler = ClientContext.cursorHandler;
+        if (!isLeftClick
+                || !cursorHandler.isTwoHandedCursor()
+                || !cursorHandler.isHandFocused(handType)) {
+            return false;
+        }
+        if (wasPressedOverlay) {
+            if (pressedOverlay.isBeingDragged() || pressedOverlay.isBeingResized()) {
+                return false;
+            }
+            releaseOverlay(pressedOverlay);
+        }
+        cursorHandler.setCursorHand(handType);
+        cursorHandler.process();
+        return true;
+    }
+
     public void onRelease(@NotNull HandType handType) {
         if (isLeftClick && ignoreSingleClick) {
             ignoreSingleClick = false;
@@ -186,20 +193,13 @@ public class MouseClickHandler {
             }
         }
 
-        if (wasPressedOverlay) {
+        if (wasPressedOverlay && handType == pressedHand) {
             VROverlay target = pressedOverlay;
             if (target == null) {
                 target = ClientContext.cursorHandler.getFocusedOverlay();
             }
             if (target != null) {
-                target.mouseReleased(
-                        target.getMouseX(),
-                        target.getMouseY(),
-                        buttonType.getId()
-                );
-                if (target instanceof VROverlayScreen overlayScreen) {
-                    overlayScreen.finishDragMouse(buttonType.getId());
-                }
+                releaseOverlay(target);
             }
             wasPressedOverlay = false;
             pressedOverlay = null;
@@ -214,14 +214,7 @@ public class MouseClickHandler {
     public void onClear() {
         InputHelper.releaseMouse(buttonType);
         if (pressedOverlay != null && wasPressedOverlay) {
-            pressedOverlay.mouseReleased(
-                    pressedOverlay.getMouseX(),
-                    pressedOverlay.getMouseY(),
-                    buttonType.getId()
-            );
-            if (pressedOverlay instanceof VROverlayScreen overlayScreen) {
-                overlayScreen.finishDragMouse(buttonType.getId());
-            }
+            releaseOverlay(pressedOverlay);
         }
         previousFocus = null;
         pressedOverlay = null;
@@ -234,10 +227,10 @@ public class MouseClickHandler {
         VROverlay focusedOverlay = ClientContext.cursorHandler.getFocusedOverlay();
 
         if (focusedOverlay != null) {
-            processOverlay(focusedOverlay);
+            processOverlay(handType, focusedOverlay);
             return;
         }
-        if (McVersionClientUtils.screen() != null) {
+        if (McMinecraftClient.screen() != null) {
             processScreen();
             return;
         }
@@ -246,16 +239,28 @@ public class MouseClickHandler {
         }
     }
 
-    private void processOverlay(VROverlay overlay) {
-        overlay.mouseClicked(
+    private void processOverlay(HandType handType, VROverlay overlay) {
+        int button = buttonType.getId();
+        McGuiInput.trackDoubleClick(overlay, button, doubleClick -> overlay.mcMouseClicked(
                 overlay.getMouseX(), overlay.getMouseY(),
-                buttonType.getId()
-        );
+                button, McGuiInput.currentModifiers(), doubleClick
+        ));
         if (overlay instanceof VROverlayScreen overlayScreen) {
-            overlayScreen.startDragMouse(buttonType.getId());
+            overlayScreen.startDragMouse(button);
         }
         wasPressedOverlay = true;
         pressedOverlay = overlay;
+        pressedHand = handType;
+    }
+
+    private void releaseOverlay(@NotNull VROverlay overlay) {
+        overlay.mcMouseReleased(
+                overlay.getMouseX(), overlay.getMouseY(),
+                buttonType.getId(), McGuiInput.currentModifiers()
+        );
+        if (overlay instanceof VROverlayScreen overlayScreen) {
+            overlayScreen.finishDragMouse(buttonType.getId());
+        }
     }
 
     private void processScreen() {
@@ -271,19 +276,15 @@ public class MouseClickHandler {
 
     private void processGame(@NotNull HandType handType) {
         // switch active hand if only one hand is pressed
-        var localPlayer = ClientContext.localPlayer;
-        if (localPlayer.getActiveHand() != handType) {
-            if ((mainHandPressed && !offhandPressed)
-                    || (!mainHandPressed && offhandPressed)) {
-                boolean forced = (forcedMain && mainHandPressed)
-                        || (forcedOffhand && offhandPressed);
-                if (VRServerSettings.isTwoHandedVR()) {
-                    localPlayer.setActiveHand(handType);
-                } else if (handType == HandType.OFFHAND && !forced) {
-                    //two-handed mode disabled, offhand cannot be active
-                    // (except rare cases outside mouse clicks)
-                    return;
-                }
+        if (mainHandPressed != offhandPressed) {
+            boolean forced = (forcedMain && mainHandPressed)
+                    || (forcedOffhand && offhandPressed);
+            if (VRServerSettings.isTwoHandedVR()) {
+                ClientContext.localPlayer.setActiveHand(handType);
+            } else if (handType == HandType.OFFHAND && !forced) {
+                //two-handed mode disabled, offhand clicks do nothing
+                // (even while the offhand is active when its item is in use)
+                return;
             }
         }
         InputHelper.pressMouse(buttonType);
