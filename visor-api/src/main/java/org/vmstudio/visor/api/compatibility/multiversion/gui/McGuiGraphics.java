@@ -12,6 +12,9 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.vmstudio.visor.api.compatibility.multiversion.framework.Facade;
+
+import java.util.List;
+import java.util.Optional;
 //? if >=1.21.6 {
 import net.minecraft.client.renderer.RenderPipelines;
 //?} else {
@@ -128,6 +131,11 @@ public final class McGuiGraphics {
         *///?}
     }
 
+    public static void nextStratum(GuiGraphicsExtractor guiGraphics) {
+        //? if >=1.21.6 {
+        guiGraphics.nextStratum();
+        //?}
+    }
 
     // ------- POSE -------
 
@@ -292,6 +300,15 @@ public final class McGuiGraphics {
         guiGraphics.centeredText(font, text, centerX, y, color);
         //?} else {
         /*guiGraphics.drawCenteredString(font, text, centerX, y, color);
+        *///?}
+    }
+
+    public static void renderTooltip(GuiGraphicsExtractor guiGraphics, Font font,
+                                     List<Component> lines, int x, int y) {
+        //? if >=1.21.6 {
+        guiGraphics.setTooltipForNextFrame(font, lines, Optional.empty(), x, y);
+        //?} else {
+        /*guiGraphics.renderTooltip(font, lines, Optional.empty(), x, y);
         *///?}
     }
 
