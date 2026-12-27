@@ -15,10 +15,10 @@ public class LinkedControllerClientHandlerMixin {
 
     @Inject(
             method = "tick",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lcom/simibubi/create/foundation/utility/ControlsUtil;getControls()Ljava/util/List;"
-            )
+            at = {
+                    @At(value = "INVOKE", target = "Lcom/simibubi/create/foundation/utility/ControlsUtil;getControls()Ljava/util/List;"),
+                    @At(value = "INVOKE", target = "Lcom/simibubi/create/foundation/utility/ControlsUtil;getControls()Ljava/util/Vector;")
+            }
     )
     private static void visor$onControlsTick(CallbackInfo ci) {
         CreateControlsState.setLinkedControllerActive(true);

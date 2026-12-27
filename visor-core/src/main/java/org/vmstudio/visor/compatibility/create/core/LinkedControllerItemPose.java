@@ -1,9 +1,12 @@
 package org.vmstudio.visor.compatibility.create.core;
 
+import org.vmstudio.visor.api.compatibility.multiversion.McIdentifier;
 import org.vmstudio.visor.api.compatibility.multiversion.render.vertex.McPoseStack;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -17,6 +20,7 @@ import org.vmstudio.visor.api.common.addon.component.ComponentPriority;
 
 public class LinkedControllerItemPose extends VRHandItemPose {
     public static final String ID = "create_linked_controller";
+    private static final Identifier LINKED_CONTROLLER = McIdentifier.create("create", "linked_controller");
 
     public LinkedControllerItemPose(@NotNull VisorAddon owner) {
         super(owner);
@@ -57,7 +61,7 @@ public class LinkedControllerItemPose extends VRHandItemPose {
     public boolean canApplyPose(@NotNull AbstractClientPlayer player,
                                 @NotNull HandType hand,
                                 @NotNull ItemStack itemStack) {
-        return itemStack.getItem().toString().equals("create:linked_controller");
+        return LINKED_CONTROLLER.equals(BuiltInRegistries.ITEM.getKey(itemStack.getItem()));
     }
 
     @Override

@@ -75,6 +75,7 @@ public class MouseClickHandler {
         // --- Cleanup Clicks ---
         if (focusedOverlay != null
                 && previousFocus == null
+                && McMinecraftClient.screen() == null
                 && InputHelper.isMousePressed(buttonType)) {
             InputHelper.releaseMouse(buttonType);
         } else if (focusedOverlay == null

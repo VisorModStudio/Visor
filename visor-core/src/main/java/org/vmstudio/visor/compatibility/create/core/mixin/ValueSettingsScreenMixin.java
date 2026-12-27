@@ -22,20 +22,24 @@ public abstract class ValueSettingsScreenMixin {
     protected abstract void saveAndClose(double pMouseX, double pMouseY);
 
     @Inject(
-            method = "mouseReleased",
+            method = {"mouseReleased", "method_25406", "m_6348_"},
             at = @At("HEAD"),
             cancellable = true
     )
     private void visor$onMouseReleased(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-        if (VisorState.get().isActive()) {
-            if (ticksOpen <= 2) {
-                cir.setReturnValue(false);
-            }
+        if (VisorState.get().isNotActive()) {
+            return;
+        }
+        if (ticksOpen <= 2) {
+            cir.setReturnValue(false);
+        } else if (button == InputConstants.MOUSE_BUTTON_LEFT) {
+            saveAndClose(mouseX, mouseY);
+            cir.setReturnValue(true);
         }
     }
 
     @Inject(
-            method = "keyReleased",
+            method = {"keyReleased", "method_16803", "m_7920_"},
             at = @At("HEAD"),
             cancellable = true
     )
@@ -43,20 +47,6 @@ public abstract class ValueSettingsScreenMixin {
         if (VisorState.get().isActive()) {
             if (ticksOpen <= 2) {
                 cir.setReturnValue(false);
-            }
-        }
-    }
-
-    @Inject(
-            method = "mouseClicked",
-            at = @At("HEAD"),
-            cancellable = true
-    )
-    private void visor$onMouseClicked(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-        if (VisorState.get().isActive()) {
-            if (button == InputConstants.MOUSE_BUTTON_LEFT) {
-                saveAndClose(mouseX, mouseY);
-                cir.setReturnValue(true);
             }
         }
     }
