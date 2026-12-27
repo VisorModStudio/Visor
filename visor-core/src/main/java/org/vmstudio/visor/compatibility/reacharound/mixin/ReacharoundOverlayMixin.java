@@ -15,48 +15,23 @@ import org.vmstudio.visor.compatibility.reacharound.ReacharoundRenderCompat;
 @MixinGate(classes = "com.spanser.reacharound.client.gui.Overlay")
 public class ReacharoundOverlayMixin {
     @Unique
-    private boolean visor$previewSubmitted;
-
-    @Inject(method = "render", at = @At("HEAD"), require = 0, remap = false)
-    private void visor$beginRender(CallbackInfo ci) {
-        visor$previewSubmitted = false;
-    }
+    private boolean visor$previewDrawn;
 
     @Inject(
             method = "render",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitCustomGeometry(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;Lnet/minecraft/client/renderer/SubmitNodeCollector$CustomGeometryRenderer;)V",
-                    shift = At.Shift.AFTER,
-                    remap = false
-            ),
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/MultiBufferSource;getBuffer(Lnet/minecraft/client/renderer/rendertype/RenderType;)Lcom/mojang/blaze3d/vertex/VertexConsumer;"),
             require = 0,
             remap = false
     )
-    private void visor$afterFilledPreviewSubmit(CallbackInfo ci) {
-        visor$previewSubmitted = true;
-    }
-
-    @Inject(
-            method = "render",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitShapeOutline(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/phys/shapes/VoxelShape;Lnet/minecraft/client/renderer/rendertype/RenderType;IFZ)V",
-                    shift = At.Shift.AFTER,
-                    remap = false
-            ),
-            require = 0,
-            remap = false
-    )
-    private void visor$afterOutlinePreviewSubmit(CallbackInfo ci) {
-        visor$previewSubmitted = true;
+    private void visor$onPreviewDrawn(CallbackInfo ci) {
+        visor$previewDrawn = true;
     }
 
     @Inject(method = "render", at = @At("RETURN"), require = 0, remap = false)
     private void visor$flushPreview(@Coerce Object context, CallbackInfo ci) {
-        if (visor$previewSubmitted) {
+        if (visor$previewDrawn) {
+            visor$previewDrawn = false;
             ReacharoundRenderCompat.flushPreviewBuffer(context);
-            visor$previewSubmitted = false;
         }
     }
 }

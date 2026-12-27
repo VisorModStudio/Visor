@@ -5,8 +5,6 @@ import org.vmstudio.visor.api.client.render.RenderPhase;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.render.VRRenderState;
 
-import java.lang.reflect.Method;
-
 public final class ReacharoundRenderCompat {
     private static final String IRIS_BUFFER_SOURCE =
             "net.irisshaders.batchedentityrendering.impl.FullyBufferedMultiBufferSource";
@@ -21,7 +19,7 @@ public final class ReacharoundRenderCompat {
         }
 
         try {
-            Object buffers = invoke(context, "submitNodeCollector", "consumers");
+            Object buffers = invoke(context, "consumers");
             if (!IRIS_BUFFER_SOURCE.equals(buffers.getClass().getName())) {
                 return;
             }
@@ -37,16 +35,7 @@ public final class ReacharoundRenderCompat {
         }
     }
 
-    private static Object invoke(Object target, String... methodNames) throws ReflectiveOperationException {
-        for (String methodName : methodNames) {
-            Method method;
-            try {
-                method = target.getClass().getMethod(methodName);
-            } catch (NoSuchMethodException ignored) {
-                continue;
-            }
-            return method.invoke(target);
-        }
-        throw new NoSuchMethodException(String.join("/", methodNames));
+    private static Object invoke(Object target, String methodName) throws ReflectiveOperationException {
+        return target.getClass().getMethod(methodName).invoke(target);
     }
 }
