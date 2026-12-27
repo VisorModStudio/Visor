@@ -401,11 +401,9 @@ public abstract class ServerPlayerMixin
             return;
         }
         ci.cancel();
-        //? if >=26.1 {
         if (itemStack.isEmpty()) {
             return;
         }
-        //?}
 
         VRServerPlayer vrPlayer = VisorAPI.server().getVRPlayer(player);
         for (int i = 0; i < count; ++i) {
