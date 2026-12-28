@@ -186,6 +186,10 @@ public class VRRenderState {
         return VRClientPlayers.isTracked(entity);
     }
 
+    public static boolean isViewFromEyesOf(Entity entity) {
+        return isSelfModelRender(entity) || isSpectatedVRView(entity);
+    }
+
     private static boolean canRenderSelfModel(Entity entity) {
         if(VisorState.get().isNotActive()){
             return false;

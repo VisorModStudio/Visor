@@ -59,7 +59,7 @@ public abstract class GuiMixin implements GuiExtension {
         ci.cancel();
     }
     @WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/contextualbar/ContextualBarRenderer;renderBackground(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V"),
-            method = {"renderHotbarAndDecorations", "renderContextualInfoBarBackground"})
+            method = {"renderHotbarAndDecorations", "renderContextualInfoBarBackground", "updateContextualInfo"})
     private void visor$noVanillaContextualBarBackground(ContextualBarRenderer instance, GuiGraphics guiGraphics,
                                                         DeltaTracker deltaTracker, Operation<Void> original) {
         if (visor$hudBarsVisible()) {
@@ -68,7 +68,7 @@ public abstract class GuiMixin implements GuiExtension {
     }
 
     @WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/contextualbar/ContextualBarRenderer;render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V"),
-            method = {"renderHotbarAndDecorations", "renderContextualInfoBar"})
+            method = {"renderHotbarAndDecorations", "renderContextualInfoBar", "extractContextualInfoState"})
     private void visor$noVanillaContextualBar(ContextualBarRenderer instance, GuiGraphics guiGraphics,
                                               DeltaTracker deltaTracker, Operation<Void> original) {
         if (visor$hudBarsVisible()) {
