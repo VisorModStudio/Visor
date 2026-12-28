@@ -9,7 +9,7 @@ mod_license = "MPL-2.0"
 
 # ---- Common dependencies ----------------------------------------------------------------------
 fabric_loader_version = "0.16.14"
-fabric_loader_version_range = ">=0.14.14"
+fabric_loader_version_range = ">=0.16.2"
 atumvr_source         = "local"   # "local" = <root>/libs, "maven" = external repository
 atumvr_version        = "1.14.0beta-snapshot#28"
 atumconfig_version    = "1.2.0pre3"
