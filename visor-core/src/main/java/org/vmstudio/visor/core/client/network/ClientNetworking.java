@@ -89,7 +89,7 @@ public class ClientNetworking {
 
     public static void sendHandShake(HandshakePayloadToServer payload) {
         if (MC.getConnection() == null) return;
-        MC.getConnection().send(createVRPacket(payload));
+        CHANNEL.sendToServer(payload);
         if(!Minecraft.getInstance().isLocalServer()) {
             VRServerSettings.joinedDedicatedServer();
         }

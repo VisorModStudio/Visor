@@ -360,6 +360,13 @@ public class NeoForgeModLoader implements ModLoader {
         *///?}
     }
 
+    //? if >=1.20.5 {
+    @Override
+    public boolean canSendToServer(@NotNull Identifier channelId) {
+        return Minecraft.getInstance().getConnection().hasChannel(channelId);
+    }
+    //?}
+
     @Override
     public boolean renderWaterOverlay(Player player, PoseStack mat) {
         //? if >=1.21.9 {

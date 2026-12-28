@@ -84,6 +84,11 @@ public interface ModLoader {
     Packet<?> createPacketToServer(@NotNull Identifier channelId,
                                    @NotNull VisorPayloadToServer payload);
 
+    @ApiStatus.Internal
+    default boolean canSendToServer(@NotNull Identifier channelId) {
+        return true;
+    }
+
     /**
      * Create Server-To-Client packet from payload
      *
