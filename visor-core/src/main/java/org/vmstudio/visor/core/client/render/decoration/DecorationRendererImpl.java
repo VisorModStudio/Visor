@@ -176,6 +176,9 @@ public class DecorationRendererImpl implements VRDecorationRenderer {
                 poseStack,
                 partialTicks
         ));
+        if (VRRenderState.getPhase().isNotVanilla()) {
+            ClientContext.renderer.onStageRendered(stage);
+        }
     }
 
     @Override

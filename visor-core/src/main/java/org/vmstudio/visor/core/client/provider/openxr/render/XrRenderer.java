@@ -10,6 +10,7 @@ import me.phoenixra.atumvr.core.enums.XRGraphicsApi;
 import me.phoenixra.atumvr.core.session.opengl.XRGLFrameGuard;
 import me.phoenixra.atumvr.core.session.vulkan.XRVulkanBridge;
 import me.phoenixra.atumvr.core.input.device.XRDeviceHMD;
+import org.vmstudio.visor.api.client.render.RenderPipelineStage;
 import org.vmstudio.visor.core.client.provider.VisorScene;
 import org.vmstudio.visor.core.client.provider.openxr.XrProvider;
 import org.vmstudio.visor.core.client.render.VRRendererBase;
@@ -81,6 +82,10 @@ public class XrRenderer extends VRRendererBase {
     @Override
     public void prepareFrame() {
         if(frameStarted) return;
+
+        //? if >=26.2 {
+        frameGuard.awaitPreviousFrame();
+        //?}
 
         try (MemoryStack stack = MemoryStack.stackPush()) {
             XrFrameState frameState = XrFrameState.calloc(stack).type(XR10.XR_TYPE_FRAME_STATE);
@@ -176,6 +181,16 @@ public class XrRenderer extends VRRendererBase {
     public void onEyeRendered() {
         frameGuard.afterEyeRendered();
     }
+
+    @Override
+    public void onStageRendered(RenderPipelineStage stage) {
+        //? if >=26.2 {
+        if (stage == RenderPipelineStage.AFTER_TRANSLUCENT) {
+            frameGuard.fenceFrame();
+        }
+        //?}
+    }
+
     private void prepareSwapChains(){
         this.projectionLayerViews = XrCompositionLayerProjectionView.calloc(2);
         try (MemoryStack stack = MemoryStack.stackPush()) {

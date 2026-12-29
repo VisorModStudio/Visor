@@ -6,6 +6,7 @@ import lombok.Setter;
 import me.phoenixra.atumvr.api.enums.EyeType;
 import me.phoenixra.atumvr.api.utils.GLUtils;
 import org.vmstudio.visor.api.client.gui.overlays.framework.VROverlayScreen;
+import org.vmstudio.visor.api.client.render.RenderPipelineStage;
 import org.vmstudio.visor.api.client.render.VRRenderPass;
 import org.vmstudio.visor.api.client.render.VRRenderer;
 import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
@@ -101,6 +102,7 @@ public abstract class VRRendererBase implements VRRenderer {
     protected abstract boolean shouldRenderFrame();
     protected abstract void endFrame();
     public void onEyeRendered() {}
+    public void onStageRendered(RenderPipelineStage stage) {}
     public abstract Matrix4f getProjectionMatrix(EyeType eyeType, float nearClip, float farClip);
     @Override
     public abstract VisorScene getCurrentScene();
