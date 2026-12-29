@@ -15,6 +15,7 @@
     "IrisProgramUniformsMixin",
     "IrisRenderingPipelineVRMixin",
     "IrisShadowMatricesMixin",
+    "IrisShadowRendererMixin",
     "IrisFrameCounterMixin",
     "IrisTimerMixin",
     "JcppProcessorVRMixin",

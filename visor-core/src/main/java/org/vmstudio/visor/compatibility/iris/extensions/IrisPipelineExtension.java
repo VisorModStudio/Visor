@@ -4,5 +4,5 @@ public interface IrisPipelineExtension {
 
     Object visor$getSsboHolder();
 
-    boolean visor$isShadowSharer();
+    Object visor$getShadowTargets();
 }

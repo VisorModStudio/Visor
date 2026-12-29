@@ -113,7 +113,6 @@ public class PipelineManagerMixin implements IrisPipelineManagerExtension {
             IrisCompatHelper.latchPerEyeOff(t);
             this.pipeline = pipelinesPerDimension.get(dimension);
             visor$destroyPassPipelines();
-            IrisCompatHelper.sharedShadowTargets = null;
             IrisCompatHelper.clearIrisFallback();
         }
     }

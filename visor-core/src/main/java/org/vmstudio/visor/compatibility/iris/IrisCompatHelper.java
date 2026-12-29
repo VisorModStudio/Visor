@@ -4,6 +4,8 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import me.phoenixra.atumvr.api.enums.EyeType;
 import net.irisshaders.iris.api.v0.IrisApi;
 import org.jetbrains.annotations.NotNull;
+import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.vmstudio.visor.api.ModLoader;
 import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderPipeline;
 import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
@@ -12,8 +14,12 @@ import org.vmstudio.visor.api.client.render.VRRenderPass;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.vmstudio.visor.api.common.utils.LoggerUtils;
 import org.vmstudio.visor.compatibility.ShaderCompatHelper;
+import org.vmstudio.visor.compatibility.immportals.ImmPortalsCompatHelper;
+import org.vmstudio.visor.compatibility.iris.extensions.IrisPipelineExtension;
+import org.vmstudio.visor.compatibility.iris.extensions.IrisPipelineManagerExtension;
 import org.vmstudio.visor.compatibility.shaders.IrisVRBridge;
 import org.vmstudio.visor.core.client.render.VRRenderState;
+import org.vmstudio.visor.core.client.render.helpers.CullFrustumHelper;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
 
 import java.lang.reflect.Field;
@@ -27,15 +33,30 @@ public final class IrisCompatHelper {
 
     public static volatile VRRenderPass buildingPass = null;
 
-    public static volatile Object sharedShadowTargets = null;
-
-    public static boolean sharedShadowActive() {
-        return sharedShadowTargets != null;
-    }
-
     public static boolean shareShadows() {
-        return VRClientSettings.isShaderSharedShadows();
+        return VRClientSettings.isShaderSharedShadows()
+                && perEyePipelines()
+                && !slowMode
+                && !ImmPortalsCompatHelper.isLoaded();
     }
+
+    public static Object findShadowOwner(Object pipelineManager) {
+        if (buildingPass != VRRenderPass.EYE_RIGHT || !shareShadows()) {
+            return null;
+        }
+        Object leftEye = ((IrisPipelineManagerExtension) pipelineManager).visor$getPassPipeline(VRRenderPass.EYE_LEFT);
+        return leftEye instanceof IrisPipelineExtension extension
+                && extension.visor$getShadowTargets() != null
+                && extension.visor$getSsboHolder() == null
+                ? leftEye : null;
+    }
+
+    public static Matrix4f shadowCullProjection(Matrix4fc projection) {
+        return shareShadows() && VRRenderState.getRenderPass() == VRRenderPass.EYE_LEFT
+                ? CullFrustumHelper.widenToBothEyes(projection)
+                : new Matrix4f(projection);
+    }
+
     public static boolean shareSsbo() {
         return VRClientSettings.isShaderSharedSsbo();
     }
@@ -133,7 +154,6 @@ public final class IrisCompatHelper {
 
     public static void resetPackState() {
         slowMode = false;
-        sharedShadowTargets = null;
     }
 
     public static volatile boolean slowMode = false;
@@ -159,13 +179,7 @@ public final class IrisCompatHelper {
     }
 
     public static boolean syncShadowGrid() {
-        if (!perEyePipelines()) {
-            return false;
-        }
-        if (sharedShadowActive()) {
-            return true;
-        }
-        return !slowMode;
+        return perEyePipelines() && !slowMode;
     }
 
     public static boolean syncFrameCounter() {

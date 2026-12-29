@@ -215,7 +215,7 @@ public enum VROptionWidgetType {
     ),
     SHADER_SHARED_SHADOWS(
             VROptionCategory.RENDERING_SHADERS,
-            "shared_shadows",
+            "shared_shadow_map",
             (it) ->
                     OptionBehaviourFactory
                             .simple(it)

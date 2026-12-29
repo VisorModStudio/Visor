@@ -141,8 +141,8 @@ public class VRClientSettings {
     protected static boolean shaderPerEyePipelines = true;
 
     @Getter
-    @VROptionField(key = "shared_shadows", category = VROptionCategory.RENDERING_SHADERS)
-    protected static boolean shaderSharedShadows = false;
+    @VROptionField(key = "shared_shadow_map", category = VROptionCategory.RENDERING_SHADERS)
+    protected static boolean shaderSharedShadows = true;
 
     @Getter
     @VROptionField(key = "shared_ssbo", category = VROptionCategory.RENDERING_SHADERS)

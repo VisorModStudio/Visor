@@ -10,4 +10,8 @@ public class NewWorldRenderingPipeline {
 
     @SuppressWarnings("unused")
     private final Supplier<ShadowRenderTargets> shadowTargetsSupplier = null;
+
+    public boolean shouldDisableVanillaEntityShadows() {
+        throw new AssertionError("compile-only stub");
+    }
 }

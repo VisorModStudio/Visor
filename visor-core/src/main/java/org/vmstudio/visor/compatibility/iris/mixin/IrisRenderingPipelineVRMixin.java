@@ -21,7 +21,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.vmstudio.visor.api.client.render.VRRenderPass;
 import org.vmstudio.visor.compatibility.MixinGate;
 import org.vmstudio.visor.compatibility.iris.IrisCompatHelper;
 import org.vmstudio.visor.compatibility.iris.extensions.IrisPipelineExtension;
@@ -51,7 +50,7 @@ public class IrisRenderingPipelineVRMixin implements IrisPipelineExtension {
     private Supplier<ShadowRenderTargets> shadowTargetsSupplier;
 
     @Unique
-    private boolean visor$shadowSharer;
+    private IrisRenderingPipeline visor$shadowOwner;
 
     @Unique
     private boolean visor$sharedSsbo;
@@ -88,19 +87,9 @@ public class IrisRenderingPipelineVRMixin implements IrisPipelineExtension {
             ordinal = 0))
     private void visor$shareShadowTargets(IrisRenderingPipeline instance, Supplier<ShadowRenderTargets> value,
                                           Operation<Void> original) {
-        visor$shadowSharer = IrisCompatHelper.shareShadows()
-                && IrisCompatHelper.perEyePipelines()
-                && !IrisCompatHelper.slowMode
-                && IrisCompatHelper.buildingPass != null
-                && IrisCompatHelper.buildingPass != VRRenderPass.EYE_LEFT;
-        Supplier<ShadowRenderTargets> wrapped = () -> {
-            Object shared = IrisCompatHelper.sharedShadowTargets;
-            if (visor$shadowSharer && this.shadowRenderTargets == null && shared != null) {
-                return (ShadowRenderTargets) shared;
-            }
-            return value.get();
-        };
-        original.call(instance, wrapped);
+        visor$shadowOwner = (IrisRenderingPipeline) IrisCompatHelper.findShadowOwner(Iris.getPipelineManager());
+        original.call(instance, visor$shadowOwner == null ? value
+                : (Supplier<ShadowRenderTargets>) this::visor$sharedShadowTargets);
     }
 
     @Inject(method = "<init>", at = @At("TAIL"))
@@ -116,31 +105,24 @@ public class IrisRenderingPipelineVRMixin implements IrisPipelineExtension {
                     this.shaderStorageBufferHolder != null,
                     IrisCompatHelper.shareSsbo());
         }
-
-        if (IrisCompatHelper.shareShadows()
-                && IrisCompatHelper.perEyePipelines()
-                && !IrisCompatHelper.slowMode
-                && IrisCompatHelper.buildingPass == VRRenderPass.EYE_LEFT
-                && IrisCompatHelper.sharedShadowTargets == null) {
-            IrisCompatHelper.sharedShadowTargets = this.shadowRenderTargets;
-        }
     }
 
-    @ModifyArg(method = "lambda$new$*",
+    @ModifyArg(method = "name=/^lambda\\$new\\$/ desc=/Program(Samplers|Images);$/",
             at = @At(value = "INVOKE",
                     target = "Ljava/util/Objects;requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;"),
             expect = 0, require = 0)
     private Object visor$rerouteSharedShadowTargets(Object obj) {
-        if (!visor$shadowSharer || (obj != null && !(obj instanceof ShadowRenderTargets))) {
-            return obj;
-        }
-        Object shared = IrisCompatHelper.sharedShadowTargets;
-        return shared != null ? shared : obj;
+        return obj == null && visor$shadowOwner != null ? visor$sharedShadowTargets() : obj;
     }
 
     @ModifyReturnValue(method = "shouldDisableVanillaEntityShadows", at = @At("RETURN"))
     private boolean visor$matchOwnerEntityShadows(boolean original) {
-        return original || (visor$shadowSharer && IrisCompatHelper.sharedShadowActive());
+        return visor$shadowOwner == null ? original : visor$shadowOwner.shouldDisableVanillaEntityShadows();
+    }
+
+    @Unique
+    private ShadowRenderTargets visor$sharedShadowTargets() {
+        return (ShadowRenderTargets) ((IrisPipelineExtension) visor$shadowOwner).visor$getShadowTargets();
     }
 
     @Override
@@ -151,7 +133,7 @@ public class IrisRenderingPipelineVRMixin implements IrisPipelineExtension {
 
     @Override
     @Unique
-    public boolean visor$isShadowSharer() {
-        return visor$shadowSharer;
+    public Object visor$getShadowTargets() {
+        return this.shadowRenderTargets;
     }
 }

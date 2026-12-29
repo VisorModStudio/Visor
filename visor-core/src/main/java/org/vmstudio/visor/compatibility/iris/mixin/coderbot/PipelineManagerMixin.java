@@ -104,7 +104,6 @@ public class PipelineManagerMixin implements IrisPipelineManagerExtension {
             IrisCompatHelper.latchPerEyeOff(t);
             this.pipeline = visor$basePipeline;
             visor$destroyPassPipelines();
-            IrisCompatHelper.sharedShadowTargets = null;
             IrisCompatHelper.clearIrisFallback();
         }
     }

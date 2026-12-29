@@ -40,9 +40,6 @@ public class IrisShadowMatricesMixin {
         if (pass == null || !pass.isWorld()) {
             return;
         }
-        if (Math.abs(shadowIntervalSize) == 0.0F) {
-            return;
-        }
 
         if (visor$anchorFrame != VisorState.FRAME_COUNT) {
             visor$anchorFrame = VisorState.FRAME_COUNT;
@@ -52,12 +49,16 @@ public class IrisShadowMatricesMixin {
             return;
         }
 
-        float half = shadowIntervalSize / 2.0F;
-        float offsetX = (float) visor$anchorX % shadowIntervalSize - half + (float) (cameraX - visor$anchorX);
-        float offsetY = (float) visor$anchorY % shadowIntervalSize - half + (float) (cameraY - visor$anchorY);
-        float offsetZ = (float) visor$anchorZ % shadowIntervalSize - half + (float) (cameraZ - visor$anchorZ);
+        float offsetX = visor$snap(visor$anchorX, shadowIntervalSize) + (float) (cameraX - visor$anchorX);
+        float offsetY = visor$snap(visor$anchorY, shadowIntervalSize) + (float) (cameraY - visor$anchorY);
+        float offsetZ = visor$snap(visor$anchorZ, shadowIntervalSize) + (float) (cameraZ - visor$anchorZ);
 
         target.last().pose().translate(offsetX, offsetY, offsetZ);
         ci.cancel();
+    }
+
+    @Unique
+    private static float visor$snap(double anchor, float interval) {
+        return interval == 0.0F ? 0.0F : (float) anchor % interval - interval / 2.0F;
     }
 }
