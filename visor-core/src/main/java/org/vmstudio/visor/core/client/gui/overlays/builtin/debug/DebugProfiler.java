@@ -46,6 +46,16 @@ public class DebugProfiler extends WidgetSetList {
         );
     }
 
+    @Override
+    public void mcRender(@NotNull GuiGraphicsExtractor guiGraphics,
+                         int mouseX, int mouseY,
+                         float partialTicks) {
+        McGuiGraphics.drawManaged(
+                guiGraphics,
+                () -> super.mcRender(guiGraphics, mouseX, mouseY, partialTicks)
+        );
+    }
+
     public void refresh() {
         double scroll = getScrollAmount();
         clearEntries();

@@ -137,6 +137,14 @@ public final class McGuiGraphics {
         //?}
     }
 
+    public static void drawManaged(GuiGraphicsExtractor guiGraphics, Runnable draw) {
+        //? if >=1.21.2 {
+        draw.run();
+        //?} else {
+        /*guiGraphics.drawManaged(draw);
+        *///?}
+    }
+
     // ------- POSE -------
 
     public static void pushPose(GuiGraphicsExtractor guiGraphics) {

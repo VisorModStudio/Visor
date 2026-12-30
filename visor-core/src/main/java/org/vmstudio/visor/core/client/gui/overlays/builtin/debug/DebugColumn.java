@@ -47,6 +47,16 @@ public class DebugColumn extends WidgetSetList {
         return !getEntries().isEmpty() && super.isMouseOver(mouseX, mouseY);
     }
 
+    @Override
+    public void mcRender(@NotNull GuiGraphicsExtractor guiGraphics,
+                         int mouseX, int mouseY,
+                         float partialTicks) {
+        McGuiGraphics.drawManaged(
+                guiGraphics,
+                () -> super.mcRender(guiGraphics, mouseX, mouseY, partialTicks)
+        );
+    }
+
     void addSection(@NotNull DebugRows.Section section) {
         split(section.title(), VROverlayDebugPanel.ACCENT_COLOR)
                 .forEach(line -> addLine(line, FormattedCharSequence.EMPTY));
