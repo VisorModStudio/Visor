@@ -9,6 +9,7 @@ import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRende
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import me.phoenixra.atumvr.api.enums.EyeType;
 import org.vmstudio.visor.extensions.client.WindowExtension;
+import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.core.client.render.VRShaders;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.vmstudio.visor.core.client.utils.ClientUtils;
@@ -29,6 +30,9 @@ public class MirrorHelper {
 
 
     public static void drawMirror(boolean vrFrameRendered) {
+        if (!VRRenderState.canDrawToWindow()) {
+            return;
+        }
         if (!vrFrameRendered) {
             drawGuiMirror();
             return;

@@ -147,9 +147,8 @@ public abstract class VRRendererBase implements VRRenderer {
     }
 
     private RenderTarget screenshotSource(boolean frameRendered) {
-        var window = (WindowExtension) (Object) MC.getWindow();
         boolean mirrorShown = VRClientSettings.getMirrorMode() != MirrorMode.OFF
-                && window.visor$mcScreenWidth() > 0 && window.visor$mcScreenHeight() > 0;
+                && VRRenderState.canDrawToWindow();
         if (mirrorShown || !frameRendered) {
             return McRenderTarget.mainTarget();
         }
@@ -193,6 +192,7 @@ public abstract class VRRendererBase implements VRRenderer {
 
         if (!this.reinitTargets) {
             checkRenderScale();
+            reinitIfTargetMissing();
         }
 
         //-----------------
@@ -381,6 +381,14 @@ public abstract class VRRendererBase implements VRRenderer {
             this.pendingRenderScaleSince = now;
         } else if (now - this.pendingRenderScaleSince >= RENDER_SCALE_SETTLE_MS) {
             prepareReinit("render scale changed");
+        }
+    }
+
+    private void reinitIfTargetMissing() {
+        for (VRRenderPass renderPass : VRRenderState.getActivePasses()) {
+            if (VRRenderState.getTargetForPass(renderPass) == null) {
+                prepareReinit("no target for pass " + renderPass);
+            }
         }
     }
 

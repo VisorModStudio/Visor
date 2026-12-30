@@ -129,13 +129,6 @@ public class VisorScene implements AtumVRScene {
     ) {
         VRRenderState.startVRWorldPhase(renderPass);
 
-        if (McRenderTarget.mainTarget() == null) {
-            LOGGER.warn("Visor: no render target for pass {}; requesting renderer reinit.", renderPass);
-            VRRenderState.startVanillaPhase();
-            ClientContext.renderer.prepareReinit("Missing target for pass " + renderPass);
-            return;
-        }
-
         McRenderTarget.bindWrite(McRenderTarget.mainTarget());
         McGlState.clearColor(0.0F, 0.0F, 0.0F, 1.0F);
         McGlState.clear(16384);

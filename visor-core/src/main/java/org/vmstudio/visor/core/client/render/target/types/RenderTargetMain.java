@@ -36,8 +36,8 @@ public class RenderTargetMain implements RenderTargetHolder {
         var mcWindow = (WindowExtension) (Object) MC.getWindow();
         this.mirrorTarget = new VRRenderTarget(
                 "Mirror",
-                mcWindow.visor$mcScreenWidth(),
-                mcWindow.visor$mcScreenHeight(),
+                Math.max(1, mcWindow.visor$mcScreenWidth()),
+                Math.max(1, mcWindow.visor$mcScreenHeight()),
                 true, () -> -1,
                 false, false
         );

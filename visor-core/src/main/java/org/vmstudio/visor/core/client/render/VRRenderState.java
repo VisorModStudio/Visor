@@ -20,7 +20,6 @@ import org.vmstudio.visor.api.client.render.VRRenderPass;
 import org.vmstudio.visor.extensions.client.WindowExtension;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.vmstudio.visor.api.client.settings.enums.MirrorMode;
-import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -225,6 +224,11 @@ public class VRRenderState {
     }
 
 
+    public static boolean canDrawToWindow() {
+        var window = (WindowExtension) (Object) MC.getWindow();
+        return window.visor$mcScreenWidth() > 0 && window.visor$mcScreenHeight() > 0;
+    }
+
     public static List<VRRenderPass> getActivePasses() {
 
 
@@ -232,11 +236,7 @@ public class VRRenderState {
         list.add(VRRenderPass.EYE_LEFT);
         list.add(VRRenderPass.EYE_RIGHT);
 
-        var windowModif =  ((WindowExtension) (Object)
-                Minecraft.getInstance().getWindow());
-
-        if (windowModif.visor$mcScreenWidth() > 0
-                && windowModif.visor$mcScreenHeight() > 0) {
+        if (canDrawToWindow()) {
             MirrorMode mirrorMode = VRClientSettings.getMirrorMode();
             if (mirrorMode == MirrorMode.FIRST_PERSON) {
                 list.add(VRRenderPass.CENTER);
