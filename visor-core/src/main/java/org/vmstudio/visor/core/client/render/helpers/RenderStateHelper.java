@@ -2,6 +2,7 @@ package org.vmstudio.visor.core.client.render.helpers;
 
 import me.phoenixra.atumvr.api.utils.GLUtils;
 import org.lwjgl.opengl.GL11C;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.api.compatibility.multiversion.render.device.McCommandEncoder;
 import org.vmstudio.visor.api.compatibility.multiversion.render.McFeatureRenderDispatcher;
 import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlState;
@@ -21,7 +22,9 @@ public class RenderStateHelper {
     }
 
     public static void drainExternalGLErrors(String site) {
+        McMinecraftClient.profiler().push("check GL errors");
         int error = GLUtils.drainGLErrors();
+        McMinecraftClient.profiler().pop();
         if (error != 0 && reportedExternalGLErrors.add(site + '#' + error)) {
             VisorClientImpl.LOGGER.warn("OpenGL error {} left pending by earlier GL calls, cleared at {}", error, site);
         }

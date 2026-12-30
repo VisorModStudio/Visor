@@ -52,7 +52,7 @@ public class DebugInfoSystem implements DebugInfo {
         rows.row("Runtime", provider.describeRuntime());
         if (VisorState.get().isInitialized()) {
             rows.row("Headset", provider.queryHeadsetName());
-            rows.row("Drawn through", provider.getSession().getGraphicsApi());
+            rows.row("Graphics API used", provider.getSession().getGraphicsApi());
         }
     }
 

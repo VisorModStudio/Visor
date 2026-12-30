@@ -33,6 +33,7 @@ import org.vmstudio.visor.api.client.events.provider.RegisterBodyTrackersVREvent
 import org.vmstudio.visor.api.client.events.provider.RegisterHandTrackersVREvent;
 import org.vmstudio.visor.api.client.events.provider.RegisterTreadmillsVREvent;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -54,6 +55,13 @@ public class XrInputHandler extends XRInputHandler {
     public void init() {
         VRClientSettings.applySettingsToVR();
         super.init();
+    }
+
+    @Override
+    public void update() {
+        McMinecraftClient.profiler().push("VR input");
+        super.update();
+        McMinecraftClient.profiler().pop();
     }
 
     @Override

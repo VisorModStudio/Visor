@@ -121,7 +121,9 @@ public abstract class VRRendererBase implements VRRenderer {
             renderFrame(context);
             renderMirror(context);
         } finally {
+            context.profiler().push("send to headset");
             endFrame();
+            context.profiler().pop();
             frameTimings.partEnded(DebugFramePart.HANDOVER);
         }
     }

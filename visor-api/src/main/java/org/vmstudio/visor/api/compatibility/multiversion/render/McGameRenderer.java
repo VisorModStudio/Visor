@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.GameRenderer;
 //? if >=1.21 && <1.21.6 {
 /*import net.minecraft.client.gui.GuiGraphics;
 *///?}
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.api.compatibility.multiversion.framework.Facade;
 
 /**
@@ -32,9 +33,13 @@ public final class McGameRenderer {
         //? if >=26.2 {
         Minecraft minecraft = Minecraft.getInstance();
         var deltaTracker = minecraft.getDeltaTracker();
+        var profiler = McMinecraftClient.profiler();
         try (var mainThreadGizmos = minecraft.levelExtractor.collectPerFrameMainThreadGizmos()) {
+            profiler.push("update");
             self.update(deltaTracker);
+            profiler.popPush("extract");
             self.extract(deltaTracker, renderLevel);
+            profiler.pop();
         }
         try (var renderThreadGizmos = minecraft.levelRenderer.collectPerFrameRenderThreadGizmos()) {
             //? if >=26.3 {
@@ -45,8 +50,12 @@ public final class McGameRenderer {
         }
         //?} elif >=26.1 {
         /*var deltaTracker = Minecraft.getInstance().getDeltaTracker();
+        var profiler = McMinecraftClient.profiler();
+        profiler.push("update");
         self.update(deltaTracker, renderLevel);
+        profiler.popPush("extract");
         self.extract(deltaTracker, renderLevel);
+        profiler.pop();
         self.render(deltaTracker, renderLevel);
         *///?} elif >=1.21.2 {
         /*self.render(Minecraft.getInstance().getDeltaTracker(), renderLevel);

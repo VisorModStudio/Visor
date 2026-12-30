@@ -89,7 +89,9 @@ public class XrRenderer extends VRRendererBase {
         DebugFrameTimings timings = getFrameTimings();
         timings.partEnded(DebugFramePart.REST);
         //? if >=26.2 {
+        McMinecraftClient.profiler().push("wait for GPU");
         frameGuard.awaitPreviousFrame();
+        McMinecraftClient.profiler().pop();
         //?}
 
         try (MemoryStack stack = MemoryStack.stackPush()) {
@@ -107,7 +109,7 @@ public class XrRenderer extends VRRendererBase {
                     ),
                     "xrWaitFrame", ""
             );
-            McMinecraftClient.profiler().pop();
+            McMinecraftClient.profiler().popPush("begin headset frame");
 
             vrProvider.setXrDisplayTime(frameState.predictedDisplayTime());
             timings.waitEnded(frameState.predictedDisplayTime(), frameState.predictedDisplayPeriod());
@@ -159,6 +161,7 @@ public class XrRenderer extends VRRendererBase {
                 GLUtils.drainGLErrors();
             }
         }
+        McMinecraftClient.profiler().pop();
         frameStarted = true;
     }
 
@@ -166,11 +169,13 @@ public class XrRenderer extends VRRendererBase {
     public void renderFrame(@NotNull AtumVRRenderContext context) {
         if (!shouldRenderFrame()) return;
 
+        McMinecraftClient.profiler().push("wait for headset images");
         prepareSwapChains();
 
         if (isVulkanBridge()) {
             vrProvider.getSession().getVulkanBridge().beginFrameGL();
         }
+        McMinecraftClient.profiler().pop();
         getFrameTimings().partEnded(DebugFramePart.HANDOVER);
         getCurrentScene().render(context);
     }
@@ -196,7 +201,9 @@ public class XrRenderer extends VRRendererBase {
     public void onStageRendered(RenderPipelineStage stage) {
         //? if >=26.2 {
         if (stage == RenderPipelineStage.AFTER_TRANSLUCENT) {
+            McMinecraftClient.profiler().push("submit to GPU");
             frameGuard.fenceFrame();
+            McMinecraftClient.profiler().pop();
         }
         //?}
     }

@@ -86,10 +86,12 @@ public class VisorScene implements AtumVRScene {
             );
             GLUtils.checkGLError("post VR render pass: " + renderPass.name());
 
+            profiler.push("submit to GPU");
             RenderStateHelper.endRenderPass();
             if (renderPass.isEye()) {
                 ClientContext.renderer.onEyeRendered();
             }
+            profiler.pop();
             timings.partEnded(DebugFramePart.of(renderPass));
             profiler.pop();
         }
@@ -183,6 +185,7 @@ public class VisorScene implements AtumVRScene {
                     ? ClientContext.renderer.getTextureLeftEye().getRenderTarget()
                     : ClientContext.renderer.getTextureRightEye().getRenderTarget();
 
+            context.profiler().push("VR post processing");
             VRShaders.getPostProcess().finishEye(
                     renderPass == VRRenderPass.EYE_LEFT
                             ? EyeType.LEFT : EyeType.RIGHT,
@@ -191,6 +194,7 @@ public class VisorScene implements AtumVRScene {
                     ClientContext.renderer.mainTarget.getScalingTarget(),
                     context.partialTicks()
             );
+            context.profiler().pop();
         }
 
         renderOverlaysAfterPostProcessing(context);

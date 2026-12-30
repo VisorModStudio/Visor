@@ -118,7 +118,7 @@ public class DebugInfoTracking implements DebugInfo {
         rows.row("Head beside the player", DebugRows.format("%.2f m",
                 Math.hypot(head.x() - MC.player.getX(), head.z() - MC.player.getZ())
         ));
-        rows.row("Room turned", DebugRows.format("%.0f deg", Math.toDegrees(player.getRotationY())));
+        rows.row("Room Rotation", DebugRows.format("%.0f deg", Math.toDegrees(player.getRotationY())));
         rows.row("World scale", DebugRows.format("%.2f", player.getWorldScale()));
     }
 

@@ -126,6 +126,7 @@ public class VRHandRenderer {
                                       float partialTicks){
         VRRenderPass renderPass = VRRenderState.getRenderPass();
 
+        McMinecraftClient.profiler().push("VR hand effects");
         poseStack.pushPose();
 
         for(HandType hand : HandType.values()) {
@@ -156,6 +157,7 @@ public class VRHandRenderer {
             );
         }
         poseStack.popPose();
+        McMinecraftClient.profiler().pop();
     }
 
     /**
@@ -175,7 +177,9 @@ public class VRHandRenderer {
                                @NotNull HandRenderState handStateOffhand,
                                float partialTicks
     ) {
+        McMinecraftClient.profiler().push("VR hands");
         renderHands(poseStack, handStateMain, handStateOffhand, partialTicks,true);
+        McMinecraftClient.profiler().pop();
     }
 
 
@@ -279,6 +283,7 @@ public class VRHandRenderer {
             return;
         }
 
+        McMinecraftClient.profiler().push("VR cursor");
         VRCursorHandlerImpl cursorHandler = ClientContext.cursorHandler;
 
         McProjection.State savedProjection = McProjection.save();
@@ -304,6 +309,7 @@ public class VRHandRenderer {
         }
 
         McProjection.restore(savedProjection);
+        McMinecraftClient.profiler().pop();
     }
 
     // cursor ray and gui hands stay visible through the world
@@ -659,9 +665,11 @@ public class VRHandRenderer {
                                    float partialTicks) {
         if (effects == null || effects.isEmpty()) return;
 
-        effects.forEach(it->
-                it.render(hand, renderPass, poseStack, isGui, partialTicks)
-        );
+        effects.forEach(it-> {
+            McMinecraftClient.profiler().push(it.getId());
+            it.render(hand, renderPass, poseStack, isGui, partialTicks);
+            McMinecraftClient.profiler().pop();
+        });
     }
 
 

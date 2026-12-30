@@ -16,6 +16,7 @@ import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.vmstudio.visor.api.common.addon.component.ComponentPriority;
 import org.vmstudio.visor.api.common.player.VRPose;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.api.compatibility.multiversion.gui.McDebugScreen;
 import org.vmstudio.visor.api.compatibility.multiversion.gui.McScreen;
 import org.vmstudio.visor.core.client.ClientContext;
@@ -124,6 +125,7 @@ public class VROverlayDebugPanel extends VROverlayScreen {
     }
 
     private void refreshColumns() {
+        McMinecraftClient.profiler().push("refresh columns");
         double leftScroll = leftColumn.getScrollAmount();
         double rightScroll = rightColumn.getScrollAmount();
         leftColumn.clearEntries();
@@ -131,6 +133,7 @@ public class VROverlayDebugPanel extends VROverlayScreen {
         page.refresh(leftColumn, rightColumn);
         leftColumn.setScrollAmount(leftScroll);
         rightColumn.setScrollAmount(rightScroll);
+        McMinecraftClient.profiler().pop();
     }
 
 

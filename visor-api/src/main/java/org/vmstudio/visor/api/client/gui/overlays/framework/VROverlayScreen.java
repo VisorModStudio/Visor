@@ -32,6 +32,7 @@ import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 import org.vmstudio.visor.api.common.player.VRPose;
 import org.vmstudio.visor.api.common.utils.VRMathUtils;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.api.compatibility.multiversion.gui.McScreen;
 import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiGraphics;
 import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiInput;
@@ -330,6 +331,7 @@ public abstract class VROverlayScreen extends McScreen implements VROverlay {
         VROverlayScreen previousRendering = renderingOverlay;
         renderingOverlay = this;
         try {
+            McMinecraftClient.profiler().push("draw content");
             // takes the size of the rendering overlay
             GuiGraphicsExtractor guiGraphics = McGuiGraphics.begin(getMouseX(), getMouseY());
             McScreen.renderScreenWithTooltip(
@@ -337,7 +339,9 @@ public abstract class VROverlayScreen extends McScreen implements VROverlay {
                     getMouseX(), getMouseY(),
                     partialTicks
             );
+            McMinecraftClient.profiler().popPush("flush");
             McGuiGraphics.end(guiGraphics);
+            McMinecraftClient.profiler().pop();
         } finally {
             renderingOverlay = previousRendering;
         }

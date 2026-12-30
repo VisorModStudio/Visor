@@ -1,5 +1,6 @@
 package org.vmstudio.visor.core.client.gui;
 
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlState;
 import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McProjection;
 import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McModelViewStack;
@@ -128,9 +129,11 @@ public class VROverlayManagerImpl implements VROverlayManager {
 
                 if(overlay instanceof VROverlayScreen overlayScreen) {
                     //apply clean render target
+                    profiler.push("clear");
                     McRenderTarget.setMainTarget(target);
                     McRenderTarget.clear(target);
                     McRenderTarget.bindWrite(target);
+                    profiler.pop();
 
                     //setup projection if changed
                     if(prevOverlayWidth != overlayScreen.width
@@ -158,12 +161,14 @@ public class VROverlayManagerImpl implements VROverlayManager {
                     throw new RuntimeException("Tried to render overlay of unsupported abstract class: "+overlay.getId());
                 }
 
-                profiler.pop();
                 //overlays may render screens that are outside of VR scope
                 //therefore to not cause crash because of some silly UI mods,
                 //we should drain these GL errors instead
                 RenderStateHelper.drainExternalGLErrors("VROverlay texture " + overlay.getId());
+                profiler.push("submit to GPU");
                 RenderStateHelper.endRenderPass();
+                profiler.pop();
+                profiler.pop();
             }
 
         } finally {
@@ -208,6 +213,7 @@ public class VROverlayManagerImpl implements VROverlayManager {
         if (overlays.isEmpty()) {
             return;
         }
+        McMinecraftClient.profiler().push("VROverlay quads");
 
         poseStack.pushPose();
         poseStack.setIdentity();
@@ -247,6 +253,7 @@ public class VROverlayManagerImpl implements VROverlayManager {
         }
 
         poseStack.popPose();
+        McMinecraftClient.profiler().pop();
     }
 
 

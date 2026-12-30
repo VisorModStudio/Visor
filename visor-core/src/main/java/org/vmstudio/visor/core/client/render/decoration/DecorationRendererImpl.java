@@ -1,5 +1,6 @@
 package org.vmstudio.visor.core.client.render.decoration;
 
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McFog;
 import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlState;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -101,10 +102,19 @@ public class DecorationRendererImpl implements VRDecorationRenderer {
         // drain GL errors caused outside VR, probably mods
         RenderStateHelper.drainExternalGLErrors(stage.name());
         runLevelStage(() -> {
-            visorStage.render(poseStack, partialTicks);
-            callStageEvent(stage, poseStack, partialTicks);
+            renderStage(stage, visorStage, poseStack, partialTicks);
             GLUtils.checkGLError("post " + stage.name() + " events stage");
         });
+    }
+
+    private void renderStage(RenderPipelineStage stage,
+                             RenderPipelineCallback visorStage,
+                             PoseStack poseStack,
+                             float partialTicks) {
+        McMinecraftClient.profiler().push("VR stage: " + stage.name());
+        visorStage.render(poseStack, partialTicks);
+        callStageEvent(stage, poseStack, partialTicks);
+        McMinecraftClient.profiler().pop();
     }
 
     private void runStage(Runnable stage) {
@@ -113,11 +123,15 @@ public class DecorationRendererImpl implements VRDecorationRenderer {
             stage.run();
             return;
         }
+        //? if <26.2 {
+        /*McMinecraftClient.profiler().push("flush");
+        *///?}
         //? if >=1.21.9 && <26.1 {
         /*MC.gameRenderer.getFeatureRenderDispatcher().renderAllFeatures();
         *///?}
         //? if <26.2 {
         /*MC.renderBuffers().bufferSource().endBatch();
+        McMinecraftClient.profiler().pop();
         *///?}
         McModelViewStack.push();
         McModelViewStack.identity();
@@ -155,20 +169,16 @@ public class DecorationRendererImpl implements VRDecorationRenderer {
         // drain GL errors caused outside VR, probably mods
         RenderStateHelper.drainExternalGLErrors("VR main menu");
         runLevelStage(() -> {
-            renderAfterSolid(poseStack, partialTicks);
-            callStageEvent(RenderPipelineStage.AFTER_SOLID, poseStack, partialTicks);
-
-            renderAfterTranslucent(poseStack, partialTicks);
-            callStageEvent(RenderPipelineStage.AFTER_TRANSLUCENT, poseStack, partialTicks);
-
-            renderAfterWorld(poseStack, partialTicks);
-            callStageEvent(RenderPipelineStage.AFTER_WORLD, poseStack, partialTicks);
+            renderStage(RenderPipelineStage.AFTER_SOLID, this::renderAfterSolid, poseStack, partialTicks);
+            renderStage(RenderPipelineStage.AFTER_TRANSLUCENT, this::renderAfterTranslucent, poseStack, partialTicks);
+            renderStage(RenderPipelineStage.AFTER_WORLD, this::renderAfterWorld, poseStack, partialTicks);
         });
     }
 
     private void callStageEvent(RenderPipelineStage stage,
                                 PoseStack poseStack,
                                 float partialTicks) {
+        McMinecraftClient.profiler().push("RenderPipelineStageVREvent");
         VisorAPI.eventBus().callEvent(new RenderPipelineStageVREvent(
                 stage,
                 VRRenderState.getPhase(),
@@ -176,6 +186,7 @@ public class DecorationRendererImpl implements VRDecorationRenderer {
                 poseStack,
                 partialTicks
         ));
+        McMinecraftClient.profiler().pop();
         if (VRRenderState.getPhase().isNotVanilla()) {
             ClientContext.renderer.onStageRendered(stage);
         }
@@ -294,10 +305,12 @@ public class DecorationRendererImpl implements VRDecorationRenderer {
             ClientContext.guiManager.renderDepthOverlays(poseStack, partialTicks);
         }
         //VR BODY
+        McMinecraftClient.profiler().push("VR body");
         ClientContext.localPlayer
                 .getBodyType()
                 .getRenderer()
                 .renderDecoration(currentDecorator, poseStack, partialTicks);
+        McMinecraftClient.profiler().pop();
         if (shaderActive) {
             handEffectsShaderFix = true;
         } else {
@@ -357,6 +370,7 @@ public class DecorationRendererImpl implements VRDecorationRenderer {
     }
 
     private void renderWorldEffects(PoseStack poseStack, float partialTicks) {
+        McMinecraftClient.profiler().push("VR game effects");
         // In-block dimming
         if (MC.level != null) {
             if (VRRenderState.getRenderPass().isFirstPerson()) {
@@ -372,6 +386,7 @@ public class DecorationRendererImpl implements VRDecorationRenderer {
         }
 
         renderGameEffects(currentDecorator, poseStack, partialTicks);
+        McMinecraftClient.profiler().pop();
     }
 
     public void renderAfterPostProcessing(PoseStack poseStack, float partialTicks) {
@@ -437,11 +452,13 @@ public class DecorationRendererImpl implements VRDecorationRenderer {
             }
             if (!effect.isEnabledAndVisible(currentDecorator)) continue;
 
+            McMinecraftClient.profiler().push(effect.getId());
             effect.render(
                     VRRenderState.getRenderPass(),
                     poseStack,
                     partialTick
             );
+            McMinecraftClient.profiler().pop();
         }
     }
 

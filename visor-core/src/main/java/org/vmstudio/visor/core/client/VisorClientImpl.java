@@ -342,11 +342,13 @@ public class VisorClientImpl implements VisorClient {
             context.profiler().push("VR render");
             ClientContext.renderer.getFrameTimings().partEnded(DebugFramePart.GUI);
             partialTicks = context.partialTicks();
+            context.profiler().push("RenderFrameStartedVREvent");
             VisorAPI.eventBus().callEvent(
                     new RenderFrameStartedVREvent(
                             partialTicks
                     )
             );
+            context.profiler().pop();
             ClientContext.renderer.render(context);
             context.profiler().pop();
             GLUtils.checkGLError("post VR render");

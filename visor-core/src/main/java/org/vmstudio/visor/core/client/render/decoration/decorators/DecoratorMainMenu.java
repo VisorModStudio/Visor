@@ -1,5 +1,6 @@
 package org.vmstudio.visor.core.client.render.decoration.decorators;
 
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.api.compatibility.multiversion.render.vertex.McPoseStack;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -50,6 +51,7 @@ public class DecoratorMainMenu extends VRDecorator {
     }
 
     private static void renderScene(PoseStack poseStack){
+        McMinecraftClient.profiler().push("main menu scene");
         LocalPlayerPose renderPose = ClientContext.localPlayer
                 .getPoseData(PlayerPoseType.RENDER);
         poseStack.pushPose();
@@ -85,6 +87,7 @@ public class DecoratorMainMenu extends VRDecorator {
         }
 
         poseStack.popPose();
+        McMinecraftClient.profiler().pop();
     }
 
     @Override
