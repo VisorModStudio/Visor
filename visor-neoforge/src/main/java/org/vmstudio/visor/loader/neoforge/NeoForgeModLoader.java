@@ -16,7 +16,6 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.event.EventNetworkChannel;
 *///?}
 import org.vmstudio.visor.api.ModLoader;
-import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.client.render.RenderPipelineCallback;
 import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.api.compatibility.multiversion.McDeltaTracker;
@@ -107,7 +106,7 @@ public class NeoForgeModLoader implements ModLoader {
 
     @Override
     public @NotNull String getModVersion(@NotNull String id) {
-        if (isModLoaded(VisorAPI.MOD_ID)) {
+        if (isModLoaded(id)) {
             //? if >=1.21.9 {
             return FMLLoader.getCurrent().getLoadingModList()
                     .getModFileById(id).versionString();

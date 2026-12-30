@@ -1,11 +1,11 @@
 package org.vmstudio.visor;
 
-import com.google.common.collect.Sets;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+import org.vmstudio.visor.compatibility.CompatPatches;
 import org.vmstudio.visor.compatibility.MixinGates;
 
 import java.util.List;
@@ -14,7 +14,6 @@ import java.util.Set;
 public class MixinConfig implements IMixinConfigPlugin {
     private static final Logger LOGGER = LogManager.getLogger(MixinModLoader.MOD_NAME);
     private static final String COMPAT_PACKAGE = "org.vmstudio.visor.compatibility.";
-    private final Set<String> loggedCompatTargets = Sets.newConcurrentHashSet();
 
     @Override
     public String getRefMapperConfig() {
@@ -65,7 +64,7 @@ public class MixinConfig implements IMixinConfigPlugin {
         String tail = mixinClassName.substring(COMPAT_PACKAGE.length());
         int dot = tail.indexOf('.');
         String mod = dot < 0 ? tail : tail.substring(0, dot);
-        if (loggedCompatTargets.add(mod)) {
+        if (CompatPatches.addApplied(mod)) {
             LOGGER.info("Visor: applying '{}' compatibility patch", mod);
         }
     }

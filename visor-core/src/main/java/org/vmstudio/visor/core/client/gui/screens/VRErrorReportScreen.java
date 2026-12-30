@@ -2,6 +2,7 @@ package org.vmstudio.visor.core.client.gui.screens;
 
 import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.api.compatibility.multiversion.util.McClientUtils;
+import org.vmstudio.visor.core.client.debug.DebugReport;
 import org.vmstudio.visor.core.client.exceptions.VisorException;
 import org.vmstudio.visor.api.common.utils.LoggerUtils;
 import net.minecraft.client.Minecraft;
@@ -20,11 +21,15 @@ public class VRErrorReportScreen extends McScreen {
     private final String discordUrl;
     private final String logsFolderUrl;
 
+    private final Throwable error;
+    private Component saveResult = Component.empty();
+
     private final Component summary;
     private List<FormattedCharSequence> summaryLines;
 
     public VRErrorReportScreen(Component title, Throwable t) {
         super(title);
+        this.error = t;
         this.discordUrl = Component.translatable("visor.messages.discord_link").getString();
         this.logsFolderUrl = Minecraft.getInstance()
                 .gameDirectory
@@ -42,10 +47,10 @@ public class VRErrorReportScreen extends McScreen {
         int maxWidth = this.width - 40;
         this.summaryLines = this.font.split(this.summary, maxWidth);
 
-        final int btnW = 100;
         final int btnH = 20;
         final int gap = 10;
-        final int rowCnt = 3;
+        final int rowCnt = 4;
+        final int btnW = Math.min(100, (this.width - 40 - gap * (rowCnt - 1)) / rowCnt);
 
         int bottomY = this.height - 32;
 
@@ -78,6 +83,15 @@ public class VRErrorReportScreen extends McScreen {
                 .pos(startX + (btnW + gap) * 2, bottomY)
                 .build()
         );
+
+        // Report
+        addRenderableWidget(Button.builder(
+                        Component.translatable("visor.debug.report.save"),
+                        b -> saveResult = DebugReport.save(error))
+                .size(btnW, btnH)
+                .pos(startX + (btnW + gap) * 3, bottomY)
+                .build()
+        );
     }
 
     @Override
@@ -91,6 +105,7 @@ public class VRErrorReportScreen extends McScreen {
             McGuiGraphics.drawString(gfx, this.font, line, x, y, 0xFFFFFFFF, false);
             y += this.font.lineHeight;
         }
+        McGuiGraphics.drawCenteredString(gfx, this.font, saveResult, this.width / 2, this.height - 46, 0xFFFFFFFF);
 
         super.mcRenderContents(gfx, mx, my, pt);
     }

@@ -12,7 +12,7 @@ import java.lang.reflect.Method;
 
 public class FlashbackCompatHelper {
     private static final String MOD_ID = "flashback";
-    private static final OneShotSetup SETUP = new OneShotSetup(FlashbackCompatHelper::resolve);
+    private static final OneShotSetup SETUP = new OneShotSetup(MOD_ID, FlashbackCompatHelper::resolve);
     private static Field activeRecorder;
     private static Method writePacket;
     private static Method isInReplay;

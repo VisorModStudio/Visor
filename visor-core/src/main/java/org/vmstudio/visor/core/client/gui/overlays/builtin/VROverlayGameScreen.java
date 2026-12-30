@@ -314,7 +314,7 @@ public class VROverlayGameScreen extends VROverlayFrameBuffer {
     }
 
     @Override
-    public void onFinishedDragging() {
+    public void onStoppedDragging() {
         var relativePose = ClientContext.localPlayer.getPoseData(PlayerPoseType.ROOM);
         relativePosition = relativePose.convertPositionFrom(
                 PlayerPoseType.RENDER,
@@ -328,7 +328,7 @@ public class VROverlayGameScreen extends VROverlayFrameBuffer {
     }
 
     @Override
-    public void onFinishedResizing() {
+    public void onStoppedResizing() {
         overlayScale = getPose().getScale();
     }
 
@@ -380,6 +380,11 @@ public class VROverlayGameScreen extends VROverlayFrameBuffer {
     }
 
     @Override
+    public boolean isInViewDistance() {
+        return true;
+    }
+
+    @Override
     public boolean supportsCursor() {
         return true;
     }
@@ -397,7 +402,6 @@ public class VROverlayGameScreen extends VROverlayFrameBuffer {
     public boolean supportsLight() {
         return !willBeInMenuRoom(McMinecraftClient.screen());
     }
-
 
     @Override
     public @NotNull Component getName() {

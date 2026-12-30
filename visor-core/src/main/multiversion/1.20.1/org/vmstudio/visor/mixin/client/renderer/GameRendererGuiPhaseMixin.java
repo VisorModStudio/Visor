@@ -1,6 +1,7 @@
 //? if >=1.20.1 <=26.1.2 {
 /*package org.vmstudio.visor.mixin.client.renderer;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.render.VRRenderState;
@@ -44,7 +45,7 @@ public abstract class GameRendererGuiPhaseMixin implements GameRendererExtension
     //?} else {
     /^@Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;getWindow()Lcom/mojang/blaze3d/platform/Window;", ordinal = 6), method = "render", cancellable = true, require = 1)
     ^///?}
-    public void visor$onRenderGUI(CallbackInfo info) {
+    public void visor$onRenderGUI(CallbackInfo info, @Local(argsOnly = true) boolean renderLevel) {
 
         if (VRRenderState.getPhase().isNotVRWorld()) {
             // Proceed rendering GUI for Vanilla and VRGui stage
@@ -54,7 +55,11 @@ public abstract class GameRendererGuiPhaseMixin implements GameRendererExtension
         info.cancel();
         //? if >=26.1 {
         McMinecraftClient.profiler().pop();
-        //?}
+        //?} elif <1.21.9 {
+        /^if (renderLevel && MC.level != null) {
+            McMinecraftClient.profiler().pop();
+        }
+        ^///?}
 
         // the cancel lands before the tail of render(), where 1.21.9 ends the submit and feature frames
         //? if >=1.21.9 {
@@ -97,8 +102,14 @@ public abstract class GameRendererGuiPhaseMixin implements GameRendererExtension
         }
         //? if >=26.1 {
         return visor$isVRGuiVisible() && MC.isGameLoadFinished() && MC.level != null;
-        //?} else {
+        //?} elif >=1.21.9 {
         /^return visor$isVRGuiVisible();
+        ^///?} else {
+        /^if (visor$isVRGuiVisible() && MC.level != null) {
+            // vanilla ends the profiler section of the level when it starts the GUI
+            McMinecraftClient.profiler().push("level");
+        }
+        return visor$isVRGuiVisible();
         ^///?}
     }
 

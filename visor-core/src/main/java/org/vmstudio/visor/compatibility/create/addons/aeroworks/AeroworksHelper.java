@@ -6,6 +6,8 @@ import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 
 public class AeroworksHelper {
+    public static final String MOD_ID = "aeroworks";
+
     public static void registerComponents(@NotNull VisorAddon owner) {
         if (isLoaded()) {
             var registries = VisorAPI.addonManager().getRegistries();
@@ -14,6 +16,6 @@ public class AeroworksHelper {
     }
 
     public static boolean isLoaded() {
-        return ModLoader.get().isModLoaded("aeroworks");
+        return ModLoader.get().isModLoaded(MOD_ID);
     }
 }

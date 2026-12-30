@@ -149,6 +149,16 @@ public final class McMinecraftClient {
 
     // ------- HUD -------
 
+    //? if >=26.2 {
+    public static net.minecraft.client.gui.Hud hud() {
+        return Minecraft.getInstance().gui.hud;
+    }
+    //?} else {
+    /*public static net.minecraft.client.gui.Gui hud() {
+        return Minecraft.getInstance().gui;
+    }
+    *///?}
+
     public static ChatComponent chat() {
         //? if >=26.2 {
         return Minecraft.getInstance().gui.hud.getChat();

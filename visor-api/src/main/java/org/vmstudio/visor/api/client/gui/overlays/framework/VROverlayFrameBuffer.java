@@ -157,9 +157,9 @@ public abstract class VROverlayFrameBuffer implements VROverlay {
 
     protected void onVisibilityChanged(){}
 
-    protected void onFinishedDragging() {};
+    protected void onStoppedDragging() {};
 
-    protected void onFinishedResizing() {};
+    protected void onStoppedResizing() {};
 
     protected void onEnable() {}
 
@@ -294,7 +294,7 @@ public abstract class VROverlayFrameBuffer implements VROverlay {
             poseOptions.save();
         }
 
-        onFinishedDragging();
+        onStoppedDragging();
     }
 
     protected void applyForcedPose() {
@@ -354,7 +354,7 @@ public abstract class VROverlayFrameBuffer implements VROverlay {
             poseOptions.save();
         }
 
-        onFinishedResizing();
+        onStoppedResizing();
     }
 
     protected void applyResizePose() {

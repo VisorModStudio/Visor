@@ -11,7 +11,7 @@ import java.lang.reflect.Method;
 
 public class ReplayCompatHelper {
     private static final String MOD_ID = "replaymod";
-    private static final OneShotSetup SETUP = new OneShotSetup(ReplayCompatHelper::resolve);
+    private static final OneShotSetup SETUP = new OneShotSetup(MOD_ID, ReplayCompatHelper::resolve);
 
     private static HandlerLookup currentHandler;
     private static Method acceptPacket;

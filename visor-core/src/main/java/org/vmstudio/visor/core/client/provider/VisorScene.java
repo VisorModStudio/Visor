@@ -18,6 +18,8 @@ import org.vmstudio.visor.api.client.render.VRRenderPass;
 import org.vmstudio.visor.api.client.render.VRRenderer;
 import org.vmstudio.visor.core.client.render.context.RenderContext;
 import org.vmstudio.visor.core.client.ClientContext;
+import org.vmstudio.visor.core.client.debug.timings.DebugFramePart;
+import org.vmstudio.visor.core.client.debug.timings.DebugFrameTimings;
 import org.vmstudio.visor.core.client.render.VRShaders;
 import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.compatibility.ShaderCompatHelper;
@@ -50,6 +52,7 @@ public class VisorScene implements AtumVRScene {
 
         var renderContext = (RenderContext) context;
         var profiler =  renderContext.profiler();
+        DebugFrameTimings timings = ClientContext.renderer.getFrameTimings();
 
         McGlState.depthMask(true);
         McModelViewStack.apply();
@@ -67,6 +70,7 @@ public class VisorScene implements AtumVRScene {
                 renderContext.partialTicks()
         );
         profiler.pop();
+        timings.partEnded(DebugFramePart.GUI);
 
         ShaderCompatHelper.bridge().beginFrame(
                 renderContext.partialTicks(),
@@ -86,6 +90,7 @@ public class VisorScene implements AtumVRScene {
             if (renderPass.isEye()) {
                 ClientContext.renderer.onEyeRendered();
             }
+            timings.partEnded(DebugFramePart.of(renderPass));
             profiler.pop();
         }
 

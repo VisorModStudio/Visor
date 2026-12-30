@@ -11,8 +11,11 @@ import me.phoenixra.atumvr.core.session.opengl.XRGLFrameGuard;
 import me.phoenixra.atumvr.core.session.vulkan.XRVulkanBridge;
 import me.phoenixra.atumvr.core.input.device.XRDeviceHMD;
 import org.vmstudio.visor.api.client.render.RenderPipelineStage;
+import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.provider.VisorScene;
 import org.vmstudio.visor.core.client.provider.openxr.XrProvider;
+import org.vmstudio.visor.core.client.debug.timings.DebugFramePart;
+import org.vmstudio.visor.core.client.debug.timings.DebugFrameTimings;
 import org.vmstudio.visor.core.client.render.VRRendererBase;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
@@ -83,6 +86,8 @@ public class XrRenderer extends VRRendererBase {
     public void prepareFrame() {
         if(frameStarted) return;
 
+        DebugFrameTimings timings = getFrameTimings();
+        timings.partEnded(DebugFramePart.REST);
         //? if >=26.2 {
         frameGuard.awaitPreviousFrame();
         //?}
@@ -91,6 +96,8 @@ public class XrRenderer extends VRRendererBase {
             XrFrameState frameState = XrFrameState.calloc(stack).type(XR10.XR_TYPE_FRAME_STATE);
 
             frameGuard.beforeCall("xrWaitFrame");
+            timings.waitStarted();
+            McMinecraftClient.profiler().push("wait for headset");
             vrProvider.checkXRError(
                     XR10.xrWaitFrame(
                             vrProvider.getSession().getHandle(),
@@ -100,8 +107,10 @@ public class XrRenderer extends VRRendererBase {
                     ),
                     "xrWaitFrame", ""
             );
+            McMinecraftClient.profiler().pop();
 
             vrProvider.setXrDisplayTime(frameState.predictedDisplayTime());
+            timings.waitEnded(frameState.predictedDisplayTime(), frameState.predictedDisplayPeriod());
 
             frameGuard.beforeCall("xrBeginFrame");
             vrProvider.checkXRError(
@@ -162,6 +171,7 @@ public class XrRenderer extends VRRendererBase {
         if (isVulkanBridge()) {
             vrProvider.getSession().getVulkanBridge().beginFrameGL();
         }
+        getFrameTimings().partEnded(DebugFramePart.HANDOVER);
         getCurrentScene().render(context);
     }
 

@@ -326,11 +326,12 @@ public abstract class VROverlayScreen extends McScreen implements VROverlay {
      * Do not touch!
      */
     @ApiStatus.Internal
-    public final void renderToTarget(@NotNull GuiGraphicsExtractor guiGraphics,
-                                     float partialTicks) {
+    public final void renderToTarget(float partialTicks) {
         VROverlayScreen previousRendering = renderingOverlay;
         renderingOverlay = this;
         try {
+            // takes the size of the rendering overlay
+            GuiGraphicsExtractor guiGraphics = McGuiGraphics.begin(getMouseX(), getMouseY());
             McScreen.renderScreenWithTooltip(
                     this, guiGraphics,
                     getMouseX(), getMouseY(),

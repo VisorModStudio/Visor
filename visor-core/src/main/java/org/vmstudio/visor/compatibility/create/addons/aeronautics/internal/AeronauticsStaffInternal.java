@@ -3,6 +3,7 @@ package org.vmstudio.visor.compatibility.create.addons.aeronautics.internal;
 import org.joml.Quaterniond;
 import org.vmstudio.visor.api.common.utils.LoggerUtils;
 import org.vmstudio.visor.compatibility.OneShotSetup;
+import org.vmstudio.visor.compatibility.create.addons.aeronautics.AeronauticsHelper;
 
 import java.lang.reflect.Method;
 
@@ -14,7 +15,7 @@ public final class AeronauticsStaffInternal {
     private static final String DRAG_SESSION_CLASS =
             "dev.simulated_team.simulated.content.physics_staff.PhysicsStaffClientHandler$ClientDragSession";
 
-    private static final OneShotSetup SETUP = new OneShotSetup(AeronauticsStaffInternal::resolve);
+    private static final OneShotSetup SETUP = new OneShotSetup(AeronauticsHelper.MOD_ID, AeronauticsStaffInternal::resolve);
 
     private static Object staffHandler;
     private static Method getDragSessionMethod;

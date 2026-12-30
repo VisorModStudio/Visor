@@ -10,6 +10,7 @@ import org.vmstudio.visor.core.client.gui.overlays.builtin.VROverlayFullscreenWa
 import org.vmstudio.visor.core.client.gui.overlays.builtin.VROverlayGameScreen;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.VROverlayMovementState;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.VROverlayItemPoseTest;
+import org.vmstudio.visor.core.client.gui.overlays.builtin.debug.VROverlayDebugPanel;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.VROverlayThirdPersonCamera;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.hotbar.VROverlayHotBar;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.keyboard.VROverlayKeyboard;
@@ -86,6 +87,10 @@ public class CoreAddonClient implements VisorAddon {
                                 new VROverlayFullscreenWarning(
                                         this,
                                         VROverlayFullscreenWarning.ID
+                                ),
+                                new VROverlayDebugPanel(
+                                        this,
+                                        VROverlayDebugPanel.ID
                                 )
                         )
                 );

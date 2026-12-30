@@ -30,6 +30,7 @@ import org.vmstudio.visor.core.client.input.actions.*;
 import org.vmstudio.visor.core.client.network.ClientNetworking;
 import org.vmstudio.visor.core.client.player.VRClientPlayers;
 import org.vmstudio.visor.core.client.player.VRLocalPlayerImpl;
+import org.vmstudio.visor.core.client.debug.timings.DebugFramePart;
 import org.vmstudio.visor.core.client.render.VRRenderState;
 import org.vmstudio.visor.core.client.render.context.PreRenderContext;
 import org.vmstudio.visor.core.client.render.context.RenderContext;
@@ -312,6 +313,7 @@ public class VisorClientImpl implements VisorClient {
                 return;
             }
             //VR ONLY
+            ClientContext.renderer.getFrameTimings().partEnded(DebugFramePart.TICKS);
             partialTicks = context.partialTicks();
 
             featuresToggle.preRender();
@@ -338,6 +340,7 @@ public class VisorClientImpl implements VisorClient {
             }
             //VR ONLY
             context.profiler().push("VR render");
+            ClientContext.renderer.getFrameTimings().partEnded(DebugFramePart.GUI);
             partialTicks = context.partialTicks();
             VisorAPI.eventBus().callEvent(
                     new RenderFrameStartedVREvent(

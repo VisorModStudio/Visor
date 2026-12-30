@@ -102,7 +102,7 @@ public class ForgeModLoader implements ModLoader {
 
     @Override
     public @NotNull String getModVersion(@NotNull String id) {
-        if (isModLoaded(VisorAPI.MOD_ID)) {
+        if (isModLoaded(id)) {
             //? if >=26.1 {
             return net.minecraftforge.fml.loading.LoadingModList
                     .getModFileById(id).versionString();

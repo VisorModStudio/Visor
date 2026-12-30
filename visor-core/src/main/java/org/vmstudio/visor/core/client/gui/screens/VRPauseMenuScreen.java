@@ -3,10 +3,8 @@ package org.vmstudio.visor.core.client.gui.screens;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.*;
-//? if >=1.21.9 {
-import net.minecraft.client.gui.components.debug.DebugScreenEntries;
-//?}
 import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
+import org.vmstudio.visor.api.compatibility.multiversion.gui.McDebugScreen;
 import org.vmstudio.visor.api.compatibility.multiversion.gui.McScreen;
 import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -191,30 +189,22 @@ public class VRPauseMenuScreen extends McScreen {
             }
 
             case TOOLS -> {
-                //? if >=1.21.9 {
                 addRenderableWidget(makeHalfBtn(Component.translatable("visor.screen.pause_menu.button.hitboxes").getString(), left, y,
-                        b -> this.minecraft.debugEntries.toggleStatus(DebugScreenEntries.ENTITY_HITBOXES)));
+                        b -> McDebugScreen.toggleHitboxes()));
                 addRenderableWidget(makeHalfBtn(Component.translatable("visor.screen.pause_menu.button.chunk_borders").getString(), right, y,
-                        b -> this.minecraft.debugEntries.toggleStatus(DebugScreenEntries.CHUNK_BORDERS)));
-                //?} else {
-                /*addRenderableWidget(makeHalfBtn(Component.translatable("visor.screen.pause_menu.button.hitboxes").getString(), left, y, b -> {
-                    boolean cur = this.minecraft.getEntityRenderDispatcher().shouldRenderHitBoxes();
-                    this.minecraft.getEntityRenderDispatcher().setRenderHitBoxes(!cur);
-                }));
-                addRenderableWidget(makeHalfBtn(Component.translatable("visor.screen.pause_menu.button.chunk_borders").getString(), right, y,
-                        b -> this.minecraft.debugRenderer.switchRenderChunkborder()));
-                *///?}
+                        b -> McDebugScreen.toggleChunkBorders()));
                 y += BTN_H + GAP;
 
-                //? if >=26.2 {
                 addRenderableWidget(makeHalfBtn(Component.translatable("visor.screen.pause_menu.button.reload_chunks").getString(), left, y,
-                        b -> this.minecraft.levelExtractor.allChanged()));
-                //?} else {
-                /*addRenderableWidget(makeHalfBtn(Component.translatable("visor.screen.pause_menu.button.reload_chunks").getString(), left, y,
-                        b -> this.minecraft.levelRenderer.allChanged()));
-                *///?}
+                        b -> McDebugScreen.reloadChunks()));
                 addRenderableWidget(makeHalfBtn(Component.translatable("visor.screen.pause_menu.button.clear_chat").getString(), right, y,
                         b -> McMinecraftClient.chat().clearMessages(false)));
+                y += BTN_H + GAP;
+
+                addRenderableWidget(makeFullBtn(Component.translatable("visor.screen.pause_menu.button.debug_panel").getString(), left, y, b -> {
+                    McDebugScreen.toggle();
+                    McMinecraftClient.setScreen(null);
+                }));
                 y += BTN_H + GAP;
             }
         }
@@ -259,7 +249,7 @@ public class VRPauseMenuScreen extends McScreen {
     private int totalColumnHeight() {
         int contentH = switch (this.currentTab) {
             case MAIN -> 3 * (BTN_H + GAP);
-            case TOOLS -> 2 * (BTN_H + GAP);
+            case TOOLS -> 3 * (BTN_H + GAP);
             case COMMANDS -> 3 * LABEL_H + 4 * (BTN_H + GAP) + 2 * SECTION_GAP;
         };
         return 9 + 16 + BTN_H + 6 + contentH + 6 + BTN_H;

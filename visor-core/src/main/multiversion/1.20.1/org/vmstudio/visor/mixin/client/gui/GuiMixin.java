@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.client.gui.components.DebugScreenOverlay;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
@@ -30,6 +31,12 @@ public abstract class GuiMixin implements GuiExtension {
     @Final
     @Shadow
     private Minecraft minecraft;
+
+    //? if <1.20.2 {
+    /^@Final
+    @Shadow
+    private DebugScreenOverlay debugScreen;
+    ^///?}
 
     /^ ********************************** *\
   //--------DISABLE VANILLA OVERLAYS--------\\
@@ -163,6 +170,15 @@ public abstract class GuiMixin implements GuiExtension {
         return VisorState.get().isActive()
                 ? 0
                 : original.call(instance);
+    }
+
+    @Override
+    public void visor$renderDebugScreen(GuiGraphics guiGraphics) {
+        //? if >=1.20.2 {
+        this.minecraft.getDebugOverlay().render(guiGraphics);
+        //?} else {
+        /^this.debugScreen.render(guiGraphics);
+        ^///?}
     }
 
 }

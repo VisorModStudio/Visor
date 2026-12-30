@@ -2,6 +2,7 @@ package org.vmstudio.visor.compatibility.create.addons.aeronautics.internal;
 
 import org.vmstudio.visor.api.common.utils.LoggerUtils;
 import org.vmstudio.visor.compatibility.OneShotSetup;
+import org.vmstudio.visor.compatibility.create.addons.aeronautics.AeronauticsHelper;
 
 import java.lang.reflect.Method;
 
@@ -17,7 +18,7 @@ public final class AeronauticsInputInternal {
     private static final String TYPEWRITER_HANDLER_CLASS =
             "dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter.LinkedTypewriterInteractionHandler";
 
-    private static final OneShotSetup SETUP = new OneShotSetup(AeronauticsInputInternal::resolve);
+    private static final OneShotSetup SETUP = new OneShotSetup(AeronauticsHelper.MOD_ID, AeronauticsInputInternal::resolve);
 
     private static Method isHoldActiveMethod;
     private static Method onMouseMoveMethod;

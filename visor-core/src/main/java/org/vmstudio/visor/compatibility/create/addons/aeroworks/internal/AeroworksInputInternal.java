@@ -2,6 +2,7 @@ package org.vmstudio.visor.compatibility.create.addons.aeroworks.internal;
 
 import org.vmstudio.visor.api.common.utils.LoggerUtils;
 import org.vmstudio.visor.compatibility.OneShotSetup;
+import org.vmstudio.visor.compatibility.create.addons.aeroworks.AeroworksHelper;
 
 import java.lang.reflect.Method;
 
@@ -9,7 +10,7 @@ public final class AeroworksInputInternal {
     private static final String CONSOLE_CONTROL_CLIENT_CLASS =
             "com.mred231.aeroworks.content.controls.console.ConsoleControlClient";
 
-    private static final OneShotSetup SETUP = new OneShotSetup(AeroworksInputInternal::resolve);
+    private static final OneShotSetup SETUP = new OneShotSetup(AeroworksHelper.MOD_ID, AeroworksInputInternal::resolve);
 
     private static Method isActiveMethod;
     private static Method isMouseCapturedMethod;

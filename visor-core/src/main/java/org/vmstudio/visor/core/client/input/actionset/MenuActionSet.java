@@ -9,6 +9,7 @@ import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.jetbrains.annotations.NotNull;
 import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
+import org.vmstudio.visor.core.client.input.actions.ActionDebugPanel;
 
 import java.util.List;
 import java.util.Map;
@@ -37,7 +38,8 @@ public class MenuActionSet extends VRActionSet {
 
                 VRActions.createShift(this),
                 VRActions.createMenu(this),
-                VRActions.createScreenshot(this)
+                VRActions.createScreenshot(this),
+                new ActionDebugPanel(this)
 
         );
     }

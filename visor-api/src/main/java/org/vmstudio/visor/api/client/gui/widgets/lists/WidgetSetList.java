@@ -297,6 +297,8 @@ public class WidgetSetList implements McGuiEventListener, McRenderable, Narratab
             }
         }
 
+        // entries may have changed since the last frame
+        updateEntryPositions();
         for (Entry entry : entries) {
             if (getEntryVisibility(entry) == EntryVisibility.HIDDEN) {
                 continue;

@@ -31,6 +31,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.TreeMap;
 
 import org.vmstudio.visor.core.client.ClientContext;
 
@@ -123,6 +124,21 @@ public class VRClientSettingsManager {
                 .createConfig(ConfigType.YAML,null);
 
         applyOptionsTo(defaultSettings, false, true);
+    }
+
+    public Map<String, Object> getChangedOptions() {
+        Config current = ClientContext.visor.getConfigManager()
+                .createConfig(ConfigType.YAML, null);
+        applyOptionsTo(current);
+
+        Map<String, Object> changed = new TreeMap<>();
+        for (VROptionRecord option : allOptions.values()) {
+            Object value = current.get(option.key());
+            if (!option.serverOption() && !Objects.equals(value, defaultSettings.get(option.key()))) {
+                changed.put(option.key(), value);
+            }
+        }
+        return changed;
     }
 
     public Config createPresetSnapshot() {

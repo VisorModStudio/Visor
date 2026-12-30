@@ -152,5 +152,10 @@ public abstract class GuiMixin implements GuiExtension {
                 : original.call(instance);
     }
 
+    @Override
+    public void visor$renderDebugScreen(GuiGraphics guiGraphics) {
+        this.minecraft.getDebugOverlay().render(guiGraphics);
+    }
+
 }
 *///?}

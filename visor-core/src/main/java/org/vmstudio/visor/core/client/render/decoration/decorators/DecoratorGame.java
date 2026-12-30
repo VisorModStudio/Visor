@@ -9,7 +9,6 @@ import org.vmstudio.visor.core.client.render.decoration.effects.hand.HandEffectT
 import org.vmstudio.visor.core.client.render.decoration.effects.GameEffectOnFire;
 import org.vmstudio.visor.core.client.render.decoration.effects.GameEffectPumpkin;
 import org.vmstudio.visor.core.client.render.decoration.effects.GameEffectShadow;
-import org.vmstudio.visor.core.client.render.decoration.effects.GameEffectTrackerDebug;
 import org.vmstudio.visor.core.client.render.decoration.effects.GameEffectVanilla;
 import org.vmstudio.visor.core.client.render.decoration.effects.hand.HandEffectCrosshair;
 import org.jetbrains.annotations.NotNull;
@@ -48,8 +47,7 @@ public class DecoratorGame extends VRDecorator {
                 GameEffectOnFire.ID,
                 GameEffectPumpkin.ID,
                 GameEffectShadow.ID,
-                GameEffectVanilla.ID,
-                GameEffectTrackerDebug.ID
+                GameEffectVanilla.ID
         );
     }
 

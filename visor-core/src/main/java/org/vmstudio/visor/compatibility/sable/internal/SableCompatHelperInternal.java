@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Quaterniond;
 import org.vmstudio.visor.api.common.utils.LoggerUtils;
 import org.vmstudio.visor.compatibility.OneShotSetup;
+import org.vmstudio.visor.compatibility.sable.SableCompatHelper;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -21,7 +22,7 @@ import java.lang.reflect.Method;
  * @see org.vmstudio.visor.compatibility.sable.SableCompatHelper
  */
 public class SableCompatHelperInternal {
-    private static final OneShotSetup SETUP = new OneShotSetup(SableCompatHelperInternal::resolve);
+    private static final OneShotSetup SETUP = new OneShotSetup(SableCompatHelper.MOD_ID, SableCompatHelperInternal::resolve);
 
     private static Object helperInstance;
     private static Method projectOutOfSubLevelMethod;

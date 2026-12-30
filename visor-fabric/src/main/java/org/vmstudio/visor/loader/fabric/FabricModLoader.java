@@ -8,7 +8,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import io.netty.buffer.Unpooled;
 import net.minecraft.resources.Identifier;
 import org.vmstudio.visor.api.ModLoader;
-import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.client.render.RenderPipelineCallback;
 import org.vmstudio.visor.api.compatibility.multiversion.McDeltaTracker;
 import org.vmstudio.visor.api.client.render.RenderPipelineStage;
@@ -70,7 +69,7 @@ public class FabricModLoader implements ModLoader {
     }
     @Override
     public @NotNull String getModVersion(@NotNull String id) {
-        if (isModLoaded(VisorAPI.MOD_ID)) {
+        if (isModLoaded(id)) {
             return FabricLoader.getInstance()
                     .getModContainer(id)
                     .get().getMetadata().getVersion().getFriendlyString();

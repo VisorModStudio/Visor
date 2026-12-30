@@ -37,6 +37,16 @@ public final class McGpuDevice {
     }
     //?}
 
+    public static String name() {
+        //? if >=26.2 {
+        return RenderSystem.getDevice().getDeviceInfo().name();
+        //?} elif >=1.21.5 {
+        /*return RenderSystem.getDevice().getRenderer();
+        *///?} else {
+        /*return com.mojang.blaze3d.platform.GlUtil.getRenderer();
+        *///?}
+    }
+
     public static int maxSupportedTextureSize() {
         //? if >=26.2 {
         return RenderSystem.getDevice().getDeviceInfo().limits().maxTextureSize();

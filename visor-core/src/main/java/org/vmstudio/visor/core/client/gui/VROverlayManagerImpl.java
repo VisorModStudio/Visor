@@ -4,7 +4,6 @@ import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlSta
 import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McProjection;
 import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McModelViewStack;
 import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
-import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiGraphics;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -148,8 +147,7 @@ public class VROverlayManagerImpl implements VROverlayManager {
                     }
 
                     //render overlay texture, each overlay is its own GUI frame
-                    overlayScreen.renderToTarget(
-                            McGuiGraphics.begin(overlayScreen.getMouseX(), overlayScreen.getMouseY()), partialTicks);
+                    overlayScreen.renderToTarget(partialTicks);
 
                 }else if(overlay instanceof VROverlayFrameBuffer overlayFrameBuffer){
                     // rendering is fully handled by VROverlayFrameBuffer,

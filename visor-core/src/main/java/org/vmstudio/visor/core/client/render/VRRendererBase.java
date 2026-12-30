@@ -12,6 +12,8 @@ import org.vmstudio.visor.api.client.render.VRRenderer;
 import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McGlState;
 import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
+import org.vmstudio.visor.core.client.debug.timings.DebugFramePart;
+import org.vmstudio.visor.core.client.debug.timings.DebugFrameTimings;
 import org.vmstudio.visor.core.client.render.context.RenderContext;
 import org.vmstudio.visor.core.client.render.helpers.MirrorHelper;
 import org.vmstudio.visor.core.client.render.helpers.RenderStateHelper;
@@ -82,6 +84,9 @@ public abstract class VRRendererBase implements VRRenderer {
 
 
 
+    @Getter
+    private final DebugFrameTimings frameTimings = new DebugFrameTimings();
+
     protected boolean reinitTargets = true;
     protected boolean resizeTargets = false;
 
@@ -117,6 +122,7 @@ public abstract class VRRendererBase implements VRRenderer {
             renderMirror(context);
         } finally {
             endFrame();
+            frameTimings.partEnded(DebugFramePart.HANDOVER);
         }
     }
 
@@ -133,6 +139,7 @@ public abstract class VRRendererBase implements VRRenderer {
             askedForScreenShot = false;
             ClientUtils.takeScreenshot(screenshotSource(frameRendered));
         }
+        frameTimings.partEnded(DebugFramePart.MIRROR);
         context.profiler().pop();
         GLUtils.checkGLError("post mirror");
     }

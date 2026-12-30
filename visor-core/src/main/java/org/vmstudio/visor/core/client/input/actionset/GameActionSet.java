@@ -10,6 +10,7 @@ import org.vmstudio.visor.api.common.HandType;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.jetbrains.annotations.NotNull;
 import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
+import org.vmstudio.visor.core.client.input.actions.ActionDebugPanel;
 import org.vmstudio.visor.core.client.input.actions.game.*;
 
 import java.util.List;
@@ -42,6 +43,7 @@ public class GameActionSet extends VRActionSet {
                 VRActions.createShift(this),
                 VRActions.createMenu(this),
                 VRActions.createScreenshot(this),
+                new ActionDebugPanel(this),
 
                 new GameActionMovement(this),
                 new GameActionRotate(this),
