@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import org.vmstudio.visor.api.client.ClientFeature;
 import org.vmstudio.visor.api.client.render.VRRenderPass;
 import org.vmstudio.visor.api.compatibility.multiversion.render.McFeatureRenderDispatcher;
+import org.vmstudio.visor.api.compatibility.multiversion.render.pipeline.McRenderTarget;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.render.VRRenderState;
@@ -74,6 +75,15 @@ public abstract class GameRendererMixin {
     private void visor$noPostEffectOnThirdPerson(GameRenderer instance, Operation<Void> original) {
         if (VRRenderState.getRenderPass() != VRRenderPass.THIRD_PERSON) {
             original.call(instance);
+        }
+    }
+
+    @WrapOperation(at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/CommandEncoder;clearDepthTexture(Lcom/mojang/renderpearl/api/textures/GpuTexture;D)V", remap = false), method = "render3dHud")
+    private void visor$noDepthClearOnThirdPerson(CommandEncoder encoder, GpuTexture depth, double clearDepth,
+                                                 Operation<Void> original) {
+        boolean isLevelDepth = depth == McRenderTarget.mainTarget().getDepthTexture();
+        if (VRRenderState.getRenderPass() != VRRenderPass.THIRD_PERSON || !isLevelDepth) {
+            original.call(encoder, depth, clearDepth);
         }
     }
 

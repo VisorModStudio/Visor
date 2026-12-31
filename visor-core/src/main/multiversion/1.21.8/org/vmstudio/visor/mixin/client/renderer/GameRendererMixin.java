@@ -5,6 +5,8 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.gui.GuiGraphics;
@@ -110,6 +112,14 @@ public abstract class GameRendererMixin {
     @WrapOperation(at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/GameRenderer;effectActive:Z"), method = "render")
     public boolean visor$noPostEffectOnThirdPerson(GameRenderer instance, Operation<Boolean> original) {
         return original.call(instance) && VRRenderState.getRenderPass() != VRRenderPass.THIRD_PERSON;
+    }
+
+    @WrapOperation(at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/CommandEncoder;clearDepthTexture(Lcom/mojang/blaze3d/textures/GpuTexture;D)V", remap = false), method = "renderLevel")
+    private void visor$noDepthClearOnThirdPerson(CommandEncoder encoder, GpuTexture depth, double clearDepth,
+                                                 Operation<Void> original) {
+        if (VRRenderState.getRenderPass() != VRRenderPass.THIRD_PERSON) {
+            original.call(encoder, depth, clearDepth);
+        }
     }
 
     @WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;isWindowActive()Z"), method = "render")

@@ -80,6 +80,14 @@ public abstract class GameRendererMixin {
         return original.call(instance) && VRRenderState.getRenderPass() != VRRenderPass.THIRD_PERSON;
     }
 
+    @WrapOperation(at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/CommandEncoder;clearDepthTexture(Lcom/mojang/blaze3d/textures/GpuTexture;D)V", remap = false), method = "renderLevel")
+    private void visor$noDepthClearOnThirdPerson(CommandEncoder encoder, GpuTexture depth, double clearDepth,
+                                                 Operation<Void> original) {
+        if (VRRenderState.getRenderPass() != VRRenderPass.THIRD_PERSON) {
+            original.call(encoder, depth, clearDepth);
+        }
+    }
+
     @Inject(at = @At("TAIL"), method = "render")
     private void visor$endFrameInPCMode(CallbackInfo ci) {
         if (VisorState.get().isNotActive()) {
