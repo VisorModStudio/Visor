@@ -11,12 +11,6 @@ import com.mojang.math.Axis;
 import net.minecraft.util.Util;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
-//? if >=1.21.4 {
-import net.minecraft.client.renderer.item.ItemModelResolver;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
-//?} else {
-/*import net.minecraft.client.resources.model.BakedModel;
-*///?}
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -47,8 +41,6 @@ import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.VROverlayItemPoseTest;
 import org.vmstudio.visor.core.client.player.VRClientPlayers;
-
-import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
 
 /**
@@ -122,6 +114,7 @@ public class VRItemPoseDefault extends VRHandItemPose {
         float pitch = 0;
         float roll = 0;
 
+        boolean aimLocked = false;
 
         var transformType = getTransformType(itemStack, player);
         switch (transformType) {
@@ -207,12 +200,14 @@ public class VRItemPoseDefault extends VRHandItemPose {
                 yaw = -50;
             }
             case CROSSBOW -> {
+                aimLocked = true;
                 scale = 0.9f;
                 translateX = handDir * -0.065f;
                 yaw = 0;
                 pitch = handDir * 15;
             }
             case BOW -> {
+                aimLocked = true;
                 scale = 0.9f;
                 translateX = handDir * 0.075F;
                 translateY = 0.1f;
@@ -252,6 +247,7 @@ public class VRItemPoseDefault extends VRHandItemPose {
                 if (player.isUsingItem()
                         && player.getUseItemRemainingTicks() > 0
                         && player.getUsedItemHand() == mcHand) {
+                    aimLocked = true;
 
                     if (riptideLevel <= 0 || player.isInWaterOrRain()) {
                         progress =
@@ -280,6 +276,7 @@ public class VRItemPoseDefault extends VRHandItemPose {
 
 
                 } else if (player.isAutoSpinAttack() && riptideLevel > 0) {
+                    aimLocked = true;
                     preYaw = -90;
                     translateX = handDir * -0.02f;
                     translateY = 0.005f+0.75F;
@@ -293,6 +290,7 @@ public class VRItemPoseDefault extends VRHandItemPose {
                 }
             }
             case SPEAR-> {
+                aimLocked = true;
                 scale = 1.3f;
                 yaw = -90;
                 roll = -90;
@@ -309,9 +307,23 @@ public class VRItemPoseDefault extends VRHandItemPose {
                 translateY = -0.2743f + pivot.y;
                 translateZ = -0.0773f + pivot.z - motion.slide();
             }
+            case ALONG_AIM -> {
+                aimLocked = true;
+                scale = 1.0f;
+            }
+            case ALONG_HANDLE -> {
+                scale = 1.0f;
+                translateZ -= 0.08F;
+                translateY = 0.005f-0.04f;
+                yaw = -25;
+            }
+            case UPRIGHT -> {
+                scale = 1.0f;
+                translateY = -0.2f;
+                yaw = -90;
+            }
         }
 
-        boolean aimLocked = transformType == TransformType.SPEAR;
         if (!aimLocked) {
             yaw -= VRPlayer.DEFAULT_GUN_ANGLE;
         }
@@ -378,19 +390,16 @@ public class VRItemPoseDefault extends VRHandItemPose {
     public static boolean isSpearStab(AbstractClientPlayer player, InteractionHand hand) {
         return McLivingEntity.isStabSwing(player) && ItemClassifier.SPEAR.is(player.getItemInHand(hand));
     }
-    //? if >=1.21.4 {
-    private static final ItemStackRenderState ITEM_RENDER_STATE = new ItemStackRenderState();
-    //?}
 
     public static TransformType getTransformType(ItemStack itemStack,
                                                  AbstractClientPlayer player) {
-        TransformType transformType = TransformType.DEFAULT;
+        TransformType transformType;
         Item item = itemStack.getItem();
         var useAnim = itemStack.getUseAnimation();
 
         if (McItemUseAnim.fromVanilla(itemStack.getUseAnimation()) == McItemUseAnim.EAT
                 || McItemUseAnim.fromVanilla(useAnim) == McItemUseAnim.DRINK) {
-            return TransformType.CONSUMABLE;
+            return getTypeByModel(itemStack, player, TransformType.CONSUMABLE);
         }
 
         //tagged modded shields may also be tools or block items
@@ -409,31 +418,11 @@ public class VRItemPoseDefault extends VRHandItemPose {
         } else if (ItemClassifier.STICK.is(itemStack)) {
             transformType = TransformType.STICK;
         } else if (ItemClassifier.TORCH.is(itemStack)) {
-            transformType = TransformType.TORCH;
+            transformType = getTypeByModel(itemStack, player, TransformType.TORCH);
+        } else if (item instanceof BannerItem) {
+            transformType = TransformType.BLOCK_3D;
         } else if (item instanceof BlockItem) {
-            //? if >=1.21.5 {
-            // updateForTopItem clears the reused state before filling it
-            ItemModelResolver resolver = MC.getItemModelResolver();
-            resolver.updateForTopItem(ITEM_RENDER_STATE, itemStack, ItemDisplayContext.GROUND,
-                    MC.level, MC.player, 0);
-            boolean gui3d = ITEM_RENDER_STATE.usesBlockLight();
-            //?} elif >=1.21.4 {
-            /*ItemModelResolver resolver = MC.getItemModelResolver();
-            resolver.updateForTopItem(ITEM_RENDER_STATE, itemStack, ItemDisplayContext.GROUND,
-                    false, MC.level, MC.player, 0);
-            boolean gui3d = ITEM_RENDER_STATE.isGui3d();
-            *///?} else {
-            /*BakedModel model = MC.getItemRenderer().getModel(
-                    itemStack, MC.level, MC.player, 0
-            );
-            boolean gui3d = model.isGui3d();
-            *///?}
-
-            if (gui3d) {
-                transformType = TransformType.BLOCK_3D;
-            } else {
-                transformType = TransformType.BLOCK_ITEM;
-            }
+            transformType = getTypeByModel(itemStack, player, TransformType.BLOCK_ITEM);
         } else if (item instanceof MapItem) {
             transformType = TransformType.MAP;
         } else if (ItemClassifier.CROSSBOW.is(itemStack)) {
@@ -450,8 +439,27 @@ public class VRItemPoseDefault extends VRHandItemPose {
             transformType = TransformType.TRIDENT;
         } else if (item instanceof CompassItem || item == Items.CLOCK) {
             transformType = TransformType.COMPASS;
+        } else {
+            transformType = getTypeByModel(itemStack, player, TransformType.DEFAULT);
         }
         return transformType;
+    }
+
+    private static TransformType getTypeByModel(ItemStack itemStack,
+                                                AbstractClientPlayer player,
+                                                TransformType flatSpriteType) {
+        HeldItemModel model = HeldItemModelReader.read(itemStack, player);
+        if (model.isSpriteFacingAlongArm()) {
+            return flatSpriteType;
+        }
+
+        if (itemStack.getItem() instanceof BlockItem && model.tip().z() > 0.4f) {
+            return TransformType.BLOCK_3D;
+        }
+        if (model.tip().z() > 0.8f) {
+            return TransformType.UPRIGHT;
+        }
+        return model.isStandingInFist() ? TransformType.ALONG_HANDLE : TransformType.ALONG_AIM;
     }
 
     @Override
@@ -496,6 +504,9 @@ public class VRItemPoseDefault extends VRHandItemPose {
         COMPASS,
         HORN,
         STICK,
-        TORCH
+        TORCH,
+        ALONG_AIM,
+        ALONG_HANDLE,
+        UPRIGHT
     }
 }

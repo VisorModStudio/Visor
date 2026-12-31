@@ -154,6 +154,17 @@ public interface ModLoader {
         return texture;
     }
     //?}
+    //? if <1.21.5 {
+    /*// Forge and NeoForge models can hold another model for each display context
+    @ApiStatus.Internal
+    default @NotNull net.minecraft.client.resources.model.BakedModel applyItemTransform(
+            @NotNull net.minecraft.client.resources.model.BakedModel model,
+            @NotNull net.minecraft.world.item.ItemDisplayContext displayContext,
+            @NotNull PoseStack poseStack) {
+        model.getTransforms().getTransform(displayContext).apply(false, poseStack);
+        return model;
+    }
+    *///?}
     @ApiStatus.Internal
     double getItemEntityReach(double baseRange, ItemStack itemStack, EquipmentSlot slot);
     @ApiStatus.Internal

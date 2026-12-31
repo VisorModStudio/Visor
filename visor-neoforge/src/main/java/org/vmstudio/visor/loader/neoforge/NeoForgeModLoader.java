@@ -202,6 +202,16 @@ public class NeoForgeModLoader implements ModLoader {
     }
     *///?}
 
+    //? if <1.21.4 {
+    /*@Override
+    public @NotNull net.minecraft.client.resources.model.BakedModel applyItemTransform(
+            @NotNull net.minecraft.client.resources.model.BakedModel model,
+            @NotNull net.minecraft.world.item.ItemDisplayContext displayContext,
+            @NotNull PoseStack poseStack) {
+        return model.applyTransform(displayContext, poseStack, false);
+    }
+    *///?}
+
     @Override
     public double getItemEntityReach(double baseRange, ItemStack itemStack, EquipmentSlot slot) {
         //? if >=1.20.5 {
