@@ -27,6 +27,8 @@ config = "${mod_id}.dh.mixins.json"
 [[mixins]]
 config = "${mod_id}.dynamicfps.mixins.json"
 [[mixins]]
+config = "${mod_id}.betterf3.mixins.json"
+[[mixins]]
 config = "${mod_id}.iris.mixins.json"
 [[mixins]]
 config = "${mod_id}.blur.mixins.json"

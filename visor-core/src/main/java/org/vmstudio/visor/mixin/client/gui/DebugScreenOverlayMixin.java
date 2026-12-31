@@ -34,10 +34,11 @@ public class DebugScreenOverlayMixin {
         }
     }
 
+    // not reached if another mod draws these lines itself
     //? if >=26.1 {
-    @Inject(at = @At("HEAD"), method = "extractLines", cancellable = true)
+    @Inject(at = @At(value = "INVOKE", target = "Ljava/util/List;size()I", ordinal = 0), method = "extractLines", cancellable = true)
     //?} else {
-    /*@Inject(at = @At("HEAD"), method = "renderLines", cancellable = true)
+    /*@Inject(at = @At(value = "INVOKE", target = "Ljava/util/List;size()I", ordinal = 0), method = "renderLines", cancellable = true)
     *///?}
     private void visor$linesToDebugPanel(CallbackInfo ci,
                                          @Local(argsOnly = true) List<String> lines,

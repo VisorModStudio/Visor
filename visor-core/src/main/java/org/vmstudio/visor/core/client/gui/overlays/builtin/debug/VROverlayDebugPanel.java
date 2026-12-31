@@ -19,6 +19,7 @@ import org.vmstudio.visor.api.common.player.VRPose;
 import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.api.compatibility.multiversion.gui.McDebugScreen;
 import org.vmstudio.visor.api.compatibility.multiversion.gui.McScreen;
+import org.vmstudio.visor.compatibility.betterf3.BetterF3CompatHelper;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.debug.pages.DebugPageF3;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.debug.pages.DebugPageFrame;
@@ -122,6 +123,7 @@ public class VROverlayDebugPanel extends VROverlayScreen {
     @Override
     protected void onTick() {
         ticksToRefresh--;
+        BetterF3CompatHelper.finishClosing();
     }
 
     private void refreshColumns() {

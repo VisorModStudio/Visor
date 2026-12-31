@@ -1,6 +1,6 @@
 package org.vmstudio.visor.core.client.gui.overlays.builtin.debug.pages;
 
-import com.google.common.base.Strings;
+import com.google.common.collect.Lists;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
@@ -23,8 +23,8 @@ import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 public class DebugPageF3 extends DebugPage {
     private static final int BUTTON_WIDTH = 119;
 
-    private List<String> leftLines = List.of();
-    private List<String> rightLines = List.of();
+    private List<Component> leftLines = List.of();
+    private List<Component> rightLines = List.of();
 
     private DebugProfiler profiler;
 
@@ -36,13 +36,16 @@ public class DebugPageF3 extends DebugPage {
      * Takes the lines F3 is about to draw, if it draws on this page
      */
     public static boolean takeLines(@NotNull List<String> lines, boolean left) {
+        return takeComponents(Lists.transform(lines, Component::nullToEmpty), left);
+    }
+
+    public static boolean takeComponents(@NotNull List<Component> lines, boolean left) {
         if (VROverlayScreen.getRenderingOverlay() instanceof VROverlayDebugPanel panel
                 && panel.getPage() instanceof DebugPageF3 page) {
-            List<String> copy = lines.stream().map(Strings::nullToEmpty).toList();
             if (left) {
-                page.leftLines = copy;
+                page.leftLines = List.copyOf(lines);
             } else {
-                page.rightLines = copy;
+                page.rightLines = List.copyOf(lines);
             }
             return true;
         }
@@ -84,7 +87,7 @@ public class DebugPageF3 extends DebugPage {
         if (profiler.getEntries().isEmpty()) {
             rightLines.forEach(line -> right.addText(line, true));
         } else {
-            left.addText("", false);
+            left.addText(Component.empty(), false);
             rightLines.forEach(line -> left.addText(line, false));
         }
     }
@@ -103,6 +106,10 @@ public class DebugPageF3 extends DebugPage {
             );
             return;
         }
+        guiGraphics.enableScissor(
+                0, VROverlayDebugPanel.HEADER_HEIGHT,
+                panel.width, panel.height - VROverlayDebugPanel.FOOTER_HEIGHT
+        );
         // Make F3 see window size as size of debug panel
         int panelHeight = panel.height;
         panel.height = panelHeight - VROverlayDebugPanel.HEADER_HEIGHT - VROverlayDebugPanel.FOOTER_HEIGHT;
@@ -113,6 +120,7 @@ public class DebugPageF3 extends DebugPage {
         } finally {
             McGuiGraphics.popPose(guiGraphics);
             panel.height = panelHeight;
+            guiGraphics.disableScissor();
         }
     }
 }

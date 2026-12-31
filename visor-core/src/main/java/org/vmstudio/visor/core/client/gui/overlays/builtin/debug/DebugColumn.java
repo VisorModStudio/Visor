@@ -64,12 +64,12 @@ public class DebugColumn extends WidgetSetList {
         addLine(FormattedCharSequence.EMPTY, FormattedCharSequence.EMPTY);
     }
 
-    public void addText(@NotNull String text, boolean alignRight) {
-        if (text.isEmpty()) {
+    public void addText(@NotNull Component text, boolean alignRight) {
+        if (text.getString().isEmpty()) {
             addLine(FormattedCharSequence.EMPTY, FormattedCharSequence.EMPTY);
             return;
         }
-        for (FormattedCharSequence line : split(text, VALUE_COLOR)) {
+        for (FormattedCharSequence line : MC.font.split(text, textWidth)) {
             if (alignRight) {
                 addLine(FormattedCharSequence.EMPTY, line);
             } else {

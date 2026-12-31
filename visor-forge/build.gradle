@@ -120,6 +120,7 @@ loom {
         mixinConfig "${mod_id}.flashback.mixins.json"
         mixinConfig "${mod_id}.dh.mixins.json"
         mixinConfig "${mod_id}.dynamicfps.mixins.json"
+        mixinConfig "${mod_id}.betterf3.mixins.json"
         mixinConfig "${mod_id}.iris.mixins.json"
         mixinConfig "${mod_id}.blur.mixins.json"
         mixinConfig "${mod_id}.create.mixins.json"
