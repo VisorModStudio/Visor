@@ -353,8 +353,8 @@ public class DecorationRendererImpl implements VRDecorationRenderer {
             worldEffectsShaderFix = true;
         } else {
             renderWorldEffects(poseStack, partialTicks);
+            currentDecorator.renderAfterWorld(poseStack, partialTicks);
         }
-        currentDecorator.renderAfterWorld(poseStack, partialTicks);
 
         GLUtils.checkGLError("post AFTER_WORLD stage");
     }
@@ -434,6 +434,7 @@ public class DecorationRendererImpl implements VRDecorationRenderer {
                 }
                 if (worldEffects) {
                     renderWorldEffects(poseStack, partialTicks);
+                    currentDecorator.renderAfterWorld(poseStack, partialTicks);
                 }
             });
             McFog.restore(fog);

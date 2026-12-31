@@ -121,7 +121,9 @@ public abstract class VRDecorator implements VisorComponent, PrioritySupporter {
     /**
      * Called at {@code AFTER_WORLD} — the final 3D stage.
      *
-     * <p>Render elements that go on top of the entire 3D scene
+     * <p>Render elements that go on top of the entire 3D scene.
+     * With a shader pack it is called after the pack,
+     * unless the decorator has {@link #isFullControl() full control}</p>
      *
      *
      * @param poseStack    the current pose stack

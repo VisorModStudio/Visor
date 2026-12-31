@@ -1,4 +1,4 @@
-package org.vmstudio.visor.core.client.render.decoration.decorators.winscreen;
+package org.vmstudio.visor.core.client.render.decoration.decorators.endcredits;
 
 import org.vmstudio.visor.api.compatibility.multiversion.McIdentifier;
 import org.vmstudio.visor.api.compatibility.multiversion.render.vertex.McPoseStack;
