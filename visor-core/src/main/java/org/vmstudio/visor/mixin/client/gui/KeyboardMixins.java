@@ -108,7 +108,7 @@ public class KeyboardMixins {
 
         @Unique
         private @Nullable VROverlayScreen visor$attachedOverlay() {
-            if (VisorState.get().isNotActive()) {
+            if (VisorState.get().isNotActive() || InputHelper.getEmulatedKeyMapping() != null) {
                 return null;
             }
             var keyboardAccessor = ClientContext.overlayManager.getKeyboardAccessor();

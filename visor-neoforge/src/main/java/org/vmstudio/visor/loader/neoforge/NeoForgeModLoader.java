@@ -2,6 +2,7 @@ package org.vmstudio.visor.loader.neoforge;
 
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 //? if >=1.21.6 && <26.1 {
 /*import com.mojang.blaze3d.systems.GpuDevice;
@@ -28,6 +29,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -211,6 +213,20 @@ public class NeoForgeModLoader implements ModLoader {
         return model.applyTransform(displayContext, poseStack, false);
     }
     *///?}
+
+    @Override
+    public int getModifierKey(@NotNull KeyMapping key) {
+        return switch (key.getKeyModifier()) {
+            //? if >=1.21.11 {
+            case CONTROL, CONTROL_OR_COMMAND -> InputConstants.KEY_RCONTROL;
+            //?} else {
+            /*case CONTROL -> InputConstants.KEY_RCONTROL;
+            *///?}
+            case SHIFT -> InputConstants.KEY_RSHIFT;
+            case ALT -> InputConstants.KEY_RALT;
+            case NONE -> -1;
+        };
+    }
 
     @Override
     public double getItemEntityReach(double baseRange, ItemStack itemStack, EquipmentSlot slot) {

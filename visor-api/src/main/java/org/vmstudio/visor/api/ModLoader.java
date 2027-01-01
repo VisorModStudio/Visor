@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 //?}
+import net.minecraft.client.KeyMapping;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import org.vmstudio.visor.api.client.render.RenderPipelineCallback;
@@ -165,6 +166,10 @@ public interface ModLoader {
         return model;
     }
     *///?}
+    @ApiStatus.Internal
+    default int getModifierKey(@NotNull KeyMapping key) {
+        return -1;
+    }
     @ApiStatus.Internal
     double getItemEntityReach(double baseRange, ItemStack itemStack, EquipmentSlot slot);
     @ApiStatus.Internal

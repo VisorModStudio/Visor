@@ -3,6 +3,7 @@ package org.vmstudio.visor.api.client.input;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
+import org.vmstudio.visor.api.ModLoader;
 import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.client.gui.overlays.framework.VROverlayScreen;
 import net.minecraft.client.Minecraft;
@@ -25,7 +26,12 @@ public class InputHelper {
     public static final int CURSOR_NORMAL = 0x34001;
     public static final int CURSOR_DISABLED = 0x34003;
 
+    // F25 in GLFW, no key at all in SDL
+    private static final InputConstants.Key UNUSED_KEY = McInputConstants.KEYBOARD.getOrCreate(314);
+
     private static final BitSet heldKeys = new BitSet();
+
+    private static @Nullable KeyMapping emulatedKeyMapping;
 
     private static final HashMap<Character, Integer> keyCodes = new HashMap<>();
 
@@ -134,9 +140,52 @@ public class InputHelper {
             key.clickCount++;
         }
     }
-    public static void updateKeyMapping(@NotNull String keyId, boolean pressed){
+
+
+    public static void pressKeyMapping(@NotNull KeyMapping key){
+        pressKey(ModLoader.get().getModifierKey(key));
+        emulateKeyMapping(key, InputConstants.PRESS);
+    }
+    public static void pressKeyMapping(@NotNull String keyId){
         var key = getKeyMapping(keyId);
-        if(key != null) updateKeyMapping(key, pressed);
+        if(key != null) pressKeyMapping(key);
+    }
+
+    public static void releaseKeyMapping(@NotNull KeyMapping key){
+        emulateKeyMapping(key, InputConstants.RELEASE);
+        key.setDown(false);
+        releaseKey(ModLoader.get().getModifierKey(key));
+    }
+    public static void releaseKeyMapping(@NotNull String keyId){
+        var key = getKeyMapping(keyId);
+        if(key != null) releaseKeyMapping(key);
+    }
+
+    private static void emulateKeyMapping(@NotNull KeyMapping key, int action){
+        var mc = Minecraft.getInstance();
+        int modifiers = McGuiInput.currentModifiers();
+        var boundKey = InputConstants.getKey(key.saveString());
+        boolean isMouse = boundKey.getType() == InputConstants.Type.MOUSE;
+        boolean needsKey = key.isUnbound()
+                || !isMouse && boundKey.getType() != McInputConstants.KEYBOARD;
+
+        emulatedKeyMapping = key;
+        if(needsKey) key.setKey(UNUSED_KEY);
+        try {
+            if(isMouse){
+                McMouseHandler.onButton(mc.mouseHandler, boundKey.getValue(), action, modifiers);
+            } else {
+                int keyCode = needsKey ? UNUSED_KEY.getValue() : boundKey.getValue();
+                McKeyboardHandler.keyPress(mc.keyboardHandler, keyCode, action, modifiers);
+            }
+        } finally {
+            if(needsKey) key.setKey(boundKey);
+            emulatedKeyMapping = null;
+        }
+    }
+
+    public static @Nullable KeyMapping getEmulatedKeyMapping() {
+        return emulatedKeyMapping;
     }
 
 

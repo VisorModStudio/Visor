@@ -40,13 +40,13 @@ public class VRActionKey extends VRActionButton {
 
     @Override
     protected void onPress() {
-        if(isUsingMcKey()) InputHelper.updateKeyMapping(this.mcKey, true);
+        if(isUsingMcKey()) InputHelper.pressKeyMapping(this.mcKey);
         else InputHelper.pressChar(character);
     }
 
     @Override
     protected void onRelease() {
-        if(isUsingMcKey()) InputHelper.updateKeyMapping(this.mcKey, false);
+        if(isUsingMcKey()) InputHelper.releaseKeyMapping(this.mcKey);
         else InputHelper.releaseChar(character);
     }
 

@@ -2,8 +2,10 @@ package org.vmstudio.visor.loader.forge;
 
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.netty.buffer.Unpooled;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -152,6 +154,16 @@ public class ForgeModLoader implements ModLoader {
         return model.applyTransform(displayContext, poseStack, false);
     }
     *///?}
+
+    @Override
+    public int getModifierKey(@NotNull KeyMapping key) {
+        return switch (key.getKeyModifier()) {
+            case CONTROL -> InputConstants.KEY_RCONTROL;
+            case SHIFT -> InputConstants.KEY_RSHIFT;
+            case ALT -> InputConstants.KEY_RALT;
+            case NONE -> -1;
+        };
+    }
 
     @Override
     public double getItemEntityReach(double baseRange, ItemStack itemStack, EquipmentSlot slot) {

@@ -33,6 +33,8 @@
     "client.gui.screen.ReceivingLevelScreenMixin",
     "client.gui.screen.ScreenMixin",
     "client.gui.screen.TitleScreenMixin",
+    "client.input.EmulatedKeyMappingMixins$KeyboardHandlerMixin",
+    "client.input.EmulatedKeyMappingMixins$MouseHandlerMixin",
     "client.input.KeybindingsMixin",
     "client.input.MouseHandlerMixin",
     "client.input.MovementInputMixin",
