@@ -9,11 +9,11 @@ import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.VROverlayFullscreenWarning;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.VROverlayGameScreen;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.VROverlayMovementState;
-import org.vmstudio.visor.core.client.gui.overlays.builtin.VROverlayItemPoseTest;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.debug.VROverlayDebugPanel;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.VROverlayThirdPersonCamera;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.hotbar.VROverlayHotBar;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.keyboard.VROverlayKeyboard;
+import org.vmstudio.visor.core.client.gui.overlays.builtin.itempose.VROverlayItemPose;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.settings.VROverlayDemo;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.settings.VROverlayOptionsMenu;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.settings.VROverlaySettings;
@@ -80,10 +80,6 @@ public class CoreAddonClient implements VisorAddon {
                                         this,
                                         VROverlayMovementState.ID
                                 ),
-                                new VROverlayItemPoseTest(
-                                        this,
-                                        VROverlayItemPoseTest.ID
-                                ),
                                 new VROverlayFullscreenWarning(
                                         this,
                                         VROverlayFullscreenWarning.ID
@@ -91,6 +87,10 @@ public class CoreAddonClient implements VisorAddon {
                                 new VROverlayDebugPanel(
                                         this,
                                         VROverlayDebugPanel.ID
+                                ),
+                                new VROverlayItemPose(
+                                        this,
+                                        VROverlayItemPose.ID
                                 )
                         )
                 );

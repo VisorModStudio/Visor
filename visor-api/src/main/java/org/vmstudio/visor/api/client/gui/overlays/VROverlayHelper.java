@@ -38,8 +38,8 @@ public class VROverlayHelper {
                                  @NotNull Quaternionfc rotationOffset
     ) {
         if(isLeftHandMirrored(positionAnchor, rotationAnchor)){
-            positionOffset = leftHandMirror(positionOffset);
-            rotationOffset = leftHandMirror(rotationOffset);
+            positionOffset = VRMathUtils.mirrorHorizontally(positionOffset);
+            rotationOffset = VRMathUtils.mirrorHorizontally(rotationOffset);
         }
 
         VRPlayerPoseClient renderPose = VisorAPI.client().getVRLocalPlayer()
@@ -87,7 +87,7 @@ public class VROverlayHelper {
         Vector3f positionOffset = positionAnchor.inverseTransformDirection(
                 origin.getPosition().sub(positionAnchor.getPosition(), new Vector3f())
         ).div(renderPose.getWorldScale());
-        target.setPositionOffset(mirrored ? leftHandMirror(positionOffset) : positionOffset);
+        target.setPositionOffset(mirrored ? VRMathUtils.mirrorHorizontally(positionOffset) : positionOffset);
 
         if(target.isAimedRotation()) return;
 
@@ -95,7 +95,7 @@ public class VROverlayHelper {
         Quaternionf rotationOffset = rotationAnchor.getRotation().invert(new Matrix4f())
                 .mul(origin.getRotation())
                 .getNormalizedRotation(new Quaternionf());
-        target.setRotationOffset(mirrored ? leftHandMirror(rotationOffset) : rotationOffset);
+        target.setRotationOffset(mirrored ? VRMathUtils.mirrorHorizontally(rotationOffset) : rotationOffset);
     }
 
     /**
@@ -114,14 +114,6 @@ public class VROverlayHelper {
 
     private static boolean isHand(PoseAnchor anchor) {
         return anchor == PoseAnchor.MAIN_HAND || anchor == PoseAnchor.OFFHAND;
-    }
-
-    static Vector3f leftHandMirror(Vector3fc offset) {
-        return new Vector3f(-offset.x(), offset.y(), offset.z());
-    }
-
-    static Quaternionf leftHandMirror(Quaternionfc rotation) {
-        return new Quaternionf(rotation.x(), -rotation.y(), -rotation.z(), rotation.w());
     }
 
     /**
@@ -184,7 +176,7 @@ public class VROverlayHelper {
                                  @NotNull Vector3fc rotationOffset
     ) {
         if(isLeftHandMirrored(positionAnchor, rotationAnchor)){
-            positionOffset = leftHandMirror(positionOffset);
+            positionOffset = VRMathUtils.mirrorHorizontally(positionOffset);
             rotationOffset = new Vector3f(rotationOffset.x(), -rotationOffset.y(), -rotationOffset.z());
         }
 

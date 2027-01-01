@@ -37,20 +37,6 @@ overlays:
             w: 0.7071068
         scale: 0.05
       RESIZING: {}
-    item_pose_test:
-      GENERAL:
-        active: false
-        scale: 1.0
-        translate_x: 0.0
-        translate_y: 0.0
-        translate_z: 0.0
-        pre_yaw: 0.0
-        pre_pitch: 0.0
-        pre_roll: 0.0
-        yaw: 0.0
-        pitch: 0.0
-        roll: 0.0
-      RESIZING: {}
     dragged_item:
       RESIZING: {}
     container:

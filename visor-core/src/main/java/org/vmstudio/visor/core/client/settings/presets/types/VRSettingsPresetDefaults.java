@@ -39,6 +39,9 @@ public class VRSettingsPresetDefaults extends VRSettingsPreset {
             actionSet.loadDefaults();
         }
 
+        var itemPoseSettings = ClientContext.settingsManager.getItemPoseSettings();
+        itemPoseSettings.clear();
+        itemPoseSettings.save();
 
 
         var overlayRegistry = ClientContext.overlayManager

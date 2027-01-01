@@ -14,7 +14,8 @@ import java.util.function.Supplier;
 public enum VRPresetSettingsType {
     GENERAL("general"),
     ACTION_BINDINGS("action_bindings"),
-    OVERLAYS("overlays");
+    OVERLAYS("overlays"),
+    ITEM_POSES("item_poses");
 
     private final String key;
     private final Component name;
@@ -38,6 +39,9 @@ public enum VRPresetSettingsType {
         }
         if(VRPresetSettingsType.OVERLAYS.key.equals(id)){
             return OVERLAYS;
+        }
+        if(VRPresetSettingsType.ITEM_POSES.key.equals(id)){
+            return ITEM_POSES;
         }
         return GENERAL;
     }

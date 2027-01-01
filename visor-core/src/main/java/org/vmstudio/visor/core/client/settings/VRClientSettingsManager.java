@@ -16,6 +16,7 @@ import org.vmstudio.visor.api.server.VRServerOptionField;
 import org.vmstudio.visor.api.server.VRServerSettings;
 import org.vmstudio.visor.core.client.VisorClientImpl;
 import org.vmstudio.visor.api.common.utils.LoggerUtils;
+import org.vmstudio.visor.core.client.settings.itemposes.ItemPoseSettings;
 import org.vmstudio.visor.core.client.settings.options.VROptionRecord;
 import org.vmstudio.visor.core.client.settings.overlays.OverlayConfigsManager;
 import org.vmstudio.visor.core.client.settings.presets.PresetsCatalogListener;
@@ -48,6 +49,9 @@ public class VRClientSettingsManager {
 
     @Getter
     private final OverlayConfigsManager overlayConfigsAccessor;
+
+    @Getter
+    private final ItemPoseSettings itemPoseSettings;
 
 
     @Getter
@@ -85,6 +89,8 @@ public class VRClientSettingsManager {
         saveOptions();
 
         overlayConfigsAccessor = new OverlayConfigsManager();
+
+        itemPoseSettings = new ItemPoseSettings();
 
         presetsRegistry = new VRSettingsPresetRegistry();
 

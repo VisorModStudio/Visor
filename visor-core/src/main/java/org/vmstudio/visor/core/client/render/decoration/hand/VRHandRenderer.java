@@ -36,6 +36,8 @@ import org.vmstudio.visor.api.compatibility.multiversion.world.entity.McLivingEn
 import org.vmstudio.visor.compatibility.ShaderCompatHelper;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.vmstudio.visor.api.client.settings.enums.MirrorMode;
+import org.vmstudio.visor.core.client.VisorState;
+import org.vmstudio.visor.core.client.settings.itemposes.ItemPoseOffset;
 import org.vmstudio.visor.core.client.utils.PlayerModelUtils;
 import org.vmstudio.visor.extensions.client.render.GameRendererExtension;
 import org.vmstudio.visor.core.client.render.decoration.registry.VRHandEffectRegistry;
@@ -58,6 +60,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11C;
 
@@ -101,21 +105,68 @@ public class VRHandRenderer {
                                   float equippedProgress,
                                   float partialTicks
     ){
-        for(VRHandItemPose entry : itemPosesRegistry.getSortedComponents()){
-            if(!entry.isEnabledAndCanApplyPose(player, hand, itemStack)){
-                continue;
-            }
-            entry.applyPose(
-                    poseStack,
-                    player,
-                    hand,
-                    itemStack,
-                    equippedProgress,
-                    partialTicks
-            );
+        VRHandItemPose itemPose = findItemPose(player, hand, itemStack);
+        if(itemPose == null){
             return;
         }
+        applyItemPoseOffset(itemPose, player, hand, itemStack, poseStack);
+        itemPose.applyPose(
+                poseStack,
+                player,
+                hand,
+                itemStack,
+                equippedProgress,
+                partialTicks
+        );
+    }
 
+    public @Nullable VRHandItemPose findItemPose(@NotNull AbstractClientPlayer player,
+                                                 @NotNull HandType hand,
+                                                 @NotNull ItemStack itemStack){
+        for(VRHandItemPose entry : itemPosesRegistry.getSortedComponents()){
+            if(entry.isEnabledAndCanApplyPose(player, hand, itemStack)){
+                return entry;
+            }
+        }
+        return null;
+    }
+
+    private void applyItemPoseOffset(VRHandItemPose itemPose,
+                                     AbstractClientPlayer player,
+                                     HandType hand,
+                                     ItemStack itemStack,
+                                     PoseStack poseStack){
+        if(player != MC.player || VisorState.get().isNotActive()){
+            return;
+        }
+        ItemPoseOffset offset = ClientContext.settingsManager.getItemPoseSettings().get(itemStack.getItem());
+        if(offset == ItemPoseOffset.NONE || !itemPose.isAdjustable(player, hand, itemStack)){
+            return;
+        }
+        offset = offset.forArm(hand.asHumanoidArm(ClientContext.localPlayer.isLeftHanded()));
+
+        poseStack.translate(offset.position().x(), offset.position().y(), offset.position().z());
+        McPoseStack.rotate(poseStack, new Quaternionf(offset.rotation()));
+        poseStack.scale(offset.scale(), offset.scale(), offset.scale());
+    }
+
+
+    public void applyItemAnchor(@NotNull PoseStack poseStack){
+        float entityScale = 0.9375F;
+        float armsScale = VRClientSettings.getPlayerModelArmsScale();
+        poseStack.scale(entityScale, entityScale, entityScale);
+
+        PlayerModelUtils.controllerToModelOrientation(poseStack);
+
+        final float gripY = 0.65F;
+        poseStack.scale(armsScale, 1.0F, armsScale);
+        poseStack.translate(0.0F, gripY, 0.0F);
+        poseStack.scale(1.0F, armsScale, 1.0F);
+        poseStack.translate(0.0F, -gripY, 0.0F);
+
+        McPoseStack.rotate(poseStack, Axis.XP.rotationDegrees(-90.0F));
+        McPoseStack.rotate(poseStack, Axis.YP.rotationDegrees(180.0F));
+        poseStack.translate(0, 0.125F, 0.625F);
     }
 
     public void renderHandEffectsOnly(@NotNull VRDecorator decorator,
@@ -507,24 +558,9 @@ public class VRHandRenderer {
             applySwingPose(swingType, poseStack, arm, swingProgress);
         }
 
-        float entityScale = 0.9375F;
-        float armsScale = VRClientSettings.getPlayerModelArmsScale();
-        poseStack.scale(entityScale, entityScale, entityScale);
-
-        PlayerModelUtils.controllerToModelOrientation(poseStack);
-
-        // keep the item anchored the same way ItemInHandLayerMixin does
-        final float gripY = 0.65F;
-        poseStack.scale(armsScale, 1.0F, armsScale);
-        poseStack.translate(0.0F, gripY, 0.0F);
-        poseStack.scale(1.0F, armsScale, 1.0F);
-        poseStack.translate(0.0F, -gripY, 0.0F);
+        applyItemAnchor(poseStack);
 
         boolean isLeftHand = arm == HumanoidArm.LEFT;
-        McPoseStack.rotate(poseStack, Axis.XP.rotationDegrees(-90.0F));
-        McPoseStack.rotate(poseStack, Axis.YP.rotationDegrees(180.0F));
-        poseStack.translate(0, 0.125F, 0.625F);
-
         HandType handType = mainHand ? HandType.MAIN : HandType.OFFHAND;
         applyItemHandPose(player, handType, itemStack, poseStack, equipProgress, partialTicks);
 

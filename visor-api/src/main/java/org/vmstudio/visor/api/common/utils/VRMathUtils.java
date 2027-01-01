@@ -6,6 +6,8 @@ import me.phoenixra.atumconfig.core.AtumConfigManager;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
+import org.joml.Quaternionf;
+import org.joml.Quaternionfc;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import redempt.crunch.Crunch;
@@ -41,6 +43,14 @@ public class VRMathUtils {
     public static @NotNull Vector3f extractRightDir(@NotNull Matrix4fc rotation, boolean normalize) {
         Vector3f v = new Vector3f(rotation.m00(), rotation.m01(), rotation.m02());
         return normalize ? v.normalize() : v;
+    }
+
+    public static @NotNull Vector3f mirrorHorizontally(@NotNull Vector3fc position) {
+        return new Vector3f(-position.x(), position.y(), position.z());
+    }
+
+    public static @NotNull Quaternionf mirrorHorizontally(@NotNull Quaternionfc rotation) {
+        return new Quaternionf(rotation.x(), -rotation.y(), -rotation.z(), rotation.w());
     }
 
 

@@ -1,12 +1,18 @@
 package org.vmstudio.visor.core.client.debug.info;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.vmstudio.visor.api.client.gui.overlays.VROverlay;
 import org.vmstudio.visor.api.client.input.action.VRAction;
@@ -45,6 +51,7 @@ public class DebugInfoTracking implements DebugInfo {
         if (MC.player != null && MC.level != null) {
             collectAim(rows);
             collectPlayer(rows);
+            collectHeldItems(rows);
         }
         // last, its rows come and go
         collectButtons(rows);
@@ -120,6 +127,29 @@ public class DebugInfoTracking implements DebugInfo {
         ));
         rows.row("Room Rotation", DebugRows.format("%.0f deg", Math.toDegrees(player.getRotationY())));
         rows.row("World scale", DebugRows.format("%.2f", player.getWorldScale()));
+    }
+
+    private void collectHeldItems(DebugRows rows) {
+        rows.section("Held Items");
+        for (HandType hand : HandType.values()) {
+            ItemStack held = MC.player.getItemInHand(hand.asInteractionHand());
+            if (held.isEmpty()) {
+                rows.row(label(hand), "nothing");
+                continue;
+            }
+            PoseStack poseStack = new PoseStack();
+            ClientContext.handRenderer.applyItemHandPose(MC.player, hand, held, poseStack, 0, 1);
+            Matrix4f pose = poseStack.last().pose();
+            Vector3f translate = pose.getTranslation(new Vector3f());
+            Vector3f angles = pose.getUnnormalizedRotation(new Quaternionf())
+                    .getEulerAnglesZYX(new Vector3f())
+                    .mul(Mth.RAD_TO_DEG);
+
+            rows.row(label(hand), BuiltInRegistries.ITEM.getKey(held.getItem()));
+            rows.row("Translate", DebugRows.format("%.3f / %.3f / %.3f", translate.x, translate.y, translate.z));
+            rows.row("Yaw, pitch, roll", DebugRows.format("%.0f / %.0f / %.0f", angles.x, angles.y, angles.z));
+            rows.row("Scale", DebugRows.format("%.2f", pose.getScale(new Vector3f()).x));
+        }
     }
 
     private static void addDevice(DebugRows rows, String label, boolean tracking, VRPose pose) {

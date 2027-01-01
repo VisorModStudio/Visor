@@ -25,7 +25,8 @@ public final class VRPresetSettingsTypeImpl {
     public static void init() {
         registerGeneral();
         registerActionBindings();
-        registerObverlays();
+        registerOverlays();
+        registerItemPoses();
     }
 
     private static void registerGeneral() {
@@ -68,7 +69,7 @@ public final class VRPresetSettingsTypeImpl {
         );
     }
 
-    private static void registerObverlays() {
+    private static void registerOverlays() {
         VRPresetSettingsType.OVERLAYS.setSerializer(
                 () -> {
                     Config config = new AtumConfigSection(
@@ -167,6 +168,19 @@ public final class VRPresetSettingsTypeImpl {
                         }
                     }
                     addonsList.forEach(configsAccessor::reload);
+                }
+        );
+    }
+
+    private static void registerItemPoses() {
+        VRPresetSettingsType.ITEM_POSES.setSerializer(
+                () -> ClientContext.settingsManager.getItemPoseSettings().toConfig()
+        );
+        VRPresetSettingsType.ITEM_POSES.setLoader(
+                (config) -> {
+                    var itemPoseSettings = ClientContext.settingsManager.getItemPoseSettings();
+                    itemPoseSettings.loadFrom(config);
+                    itemPoseSettings.save();
                 }
         );
     }

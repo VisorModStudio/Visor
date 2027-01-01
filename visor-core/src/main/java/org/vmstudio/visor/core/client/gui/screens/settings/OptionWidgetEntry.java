@@ -1,6 +1,9 @@
 package org.vmstudio.visor.core.client.gui.screens.settings;
 
 import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import me.phoenixra.atumvr.api.misc.color.AtumColor;
 import org.vmstudio.visor.api.client.gui.overlays.options.OptionTextures;
 import org.vmstudio.visor.api.client.gui.widgets.ButtonImaged;
 import org.vmstudio.visor.api.client.gui.widgets.info.WidgetInfoButtonImaged;
@@ -10,6 +13,7 @@ import org.vmstudio.visor.api.common.utils.LoggerUtils;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
 import org.vmstudio.visor.core.client.settings.VROptionWidgetType;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
@@ -43,6 +47,15 @@ public class OptionWidgetEntry {
     private final int row;
 
     private final String buttonText;
+
+    @Setter
+    @Accessors(chain = true)
+    private boolean active = true;
+
+    @Setter
+    @Accessors(chain = true)
+    @Nullable
+    private Tooltip tooltip;
 
 
     public OptionWidgetEntry(@NotNull VROptionsSet owner,
@@ -162,11 +175,13 @@ public class OptionWidgetEntry {
             };
         }
 
-        return new ButtonImaged(
+        var button = new ButtonImaged(
                 new WidgetInfoButtonImaged()
                         .pos(getWidgetX(), getWidgetY())
                         .size(getWidgetWidth(), getWidgetHeight())
                         .setTexture(OptionTextures.GRAY_TEXTURE)
+                        .setTextColor(active ? AtumColor.WHITE : VRSettingsScreen.INACTIVE_COLOR)
+                        .setTooltip(tooltip)
                         .setTextScale(VRClientSettings.getSettingsTextScale())
                         .setHighlightEnabled(true)
                         .setHighlightHovered(OptionTextures.HOVERED_HIGHLIGHT)
@@ -174,6 +189,8 @@ public class OptionWidgetEntry {
                         .setText(Component.translatable(getButtonText())),
                 onPress
         );
+        button.active = active;
+        return button;
     }
 
 

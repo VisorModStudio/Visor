@@ -46,6 +46,16 @@ public abstract class VRHandItemPose implements VisorComponent, PrioritySupporte
 
 
 
+    /**
+     * If the player may move the item from this pose (with item pose settings)
+     */
+    public boolean isAdjustable(@NotNull AbstractClientPlayer player,
+                                @NotNull HandType hand,
+                                @NotNull ItemStack itemStack){
+        return true;
+    }
+
+
     public boolean isEnabledAndCanApplyPose(@NotNull AbstractClientPlayer player,
                                             @NotNull HandType hand,
                                             @NotNull ItemStack itemStack){

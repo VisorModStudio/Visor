@@ -39,15 +39,13 @@ import org.vmstudio.visor.api.compatibility.ItemClassifier;
 import org.vmstudio.visor.api.compatibility.multiversion.world.entity.McLivingEntity;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
-import org.vmstudio.visor.core.client.gui.overlays.builtin.VROverlayItemPoseTest;
 import org.vmstudio.visor.core.client.player.VRClientPlayers;
 
 
 /**
  * Default items positioning in VR.
  * <p>
- *     Made with {@link VROverlayItemPoseTest} tool,
- *     and based on Meta Quest 3s controllers. The values are authored
+ *     Based on Meta Quest 3s controllers. The values are authored
  *     in the aim frame, {@link VRHandItemPose#getAimToGripRotation}
  *     re-anchors them onto the grip frame so other controllers match.
  * </p>
@@ -244,9 +242,7 @@ public class VRItemPoseDefault extends VRHandItemPose {
                 float progress = 0.0F;
                 float riptideLevel = McEnchantmentHelper.riptideStrength(itemStack, player);
 
-                if (player.isUsingItem()
-                        && player.getUseItemRemainingTicks() > 0
-                        && player.getUsedItemHand() == mcHand) {
+                if (isThrown(player, mcHand)) {
                     aimLocked = true;
 
                     if (riptideLevel <= 0 || player.isInWaterOrRain()) {
@@ -338,6 +334,12 @@ public class VRItemPoseDefault extends VRHandItemPose {
             rotation.mul(aimToGrip);
         }
         return new PoseParams(preRotation, rotation, translateX, translateY, translateZ, scale);
+    }
+
+    private static boolean isThrown(AbstractClientPlayer player, InteractionHand mcHand) {
+        return player.isUsingItem()
+                && player.getUseItemRemainingTicks() > 0
+                && player.getUsedItemHand() == mcHand;
     }
 
     private static SpearMotion spearMotion(ItemStack itemStack,
@@ -467,6 +469,14 @@ public class VRItemPoseDefault extends VRHandItemPose {
                                 @NotNull HandType hand,
                                 @NotNull ItemStack itemStack) {
         return true;
+    }
+
+    @Override
+    public boolean isAdjustable(@NotNull AbstractClientPlayer player,
+                                @NotNull HandType hand,
+                                @NotNull ItemStack itemStack) {
+        return getTransformType(itemStack, player) != TransformType.TRIDENT
+                || !isThrown(player, hand.asInteractionHand()) && !player.isAutoSpinAttack();
     }
 
     @Override

@@ -4,23 +4,14 @@ import lombok.Getter;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
-import org.joml.Vector3fc;
-import org.vmstudio.visor.api.client.gui.overlays.VROverlayHelper;
-import org.vmstudio.visor.api.client.gui.overlays.framework.VROverlayScreen;
 import org.vmstudio.visor.api.client.gui.widgets.lists.WidgetSetList;
-import org.vmstudio.visor.api.client.player.pose.PlayerPoseType;
 import org.vmstudio.visor.api.common.addon.VisorAddon;
-import org.vmstudio.visor.api.common.addon.component.ComponentPriority;
-import org.vmstudio.visor.api.common.player.VRPose;
 import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.api.compatibility.multiversion.gui.McDebugScreen;
 import org.vmstudio.visor.api.compatibility.multiversion.gui.McScreen;
 import org.vmstudio.visor.compatibility.betterf3.BetterF3CompatHelper;
-import org.vmstudio.visor.core.client.ClientContext;
+import org.vmstudio.visor.api.client.gui.overlays.framework.screen.VROverlayRoomPanel;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.debug.pages.DebugPageF3;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.debug.pages.DebugPageFrame;
 import org.vmstudio.visor.core.client.gui.overlays.builtin.debug.pages.DebugPageSystem;
@@ -28,7 +19,7 @@ import org.vmstudio.visor.core.client.gui.overlays.builtin.debug.pages.DebugPage
 
 import java.util.List;
 
-public class VROverlayDebugPanel extends VROverlayScreen {
+public class VROverlayDebugPanel extends VROverlayRoomPanel {
     public static final String ID = "debug_panel";
 
     // Public Constants
@@ -55,15 +46,11 @@ public class VROverlayDebugPanel extends VROverlayScreen {
     private DebugColumn leftColumn;
     private DebugColumn rightColumn;
 
-    private Vector3fc relativePosition;
-    private Matrix4f relativeRotation;
-
-
     private int nextFooterX;
     private int ticksToRefresh;
 
     public VROverlayDebugPanel(@NotNull VisorAddon owner, @NotNull String id) {
-        super(owner, id, ComponentPriority.NORMAL, 1.1f);
+        super(owner, id, 1.1f);
         setEnabled(true);
     }
 
@@ -141,57 +128,13 @@ public class VROverlayDebugPanel extends VROverlayScreen {
 
     // POSE AND VISIBILITY
     @Override
-    protected void onUpdatePose(float partialTicks) {
-        if (relativePosition == null) {
-            orient();
-        }
-        VROverlayHelper.applyRelativePose(
-                this,
-                getPose().getScale(),
-                relativePosition, relativeRotation
-        );
-    }
-
-    @Override
-    protected void onStoppedDragging() {
-        var roomPose = ClientContext.localPlayer.getPoseData(PlayerPoseType.ROOM);
-        relativePosition = roomPose.convertPositionFrom(
-                PlayerPoseType.RENDER,
-                getPose().getPosition()
-        );
-        relativeRotation = roomPose.convertRotationFrom(
-                PlayerPoseType.RENDER,
-                getPose().getRotation()
-        );
+    protected void orient() {
+        positionAt(1f);
     }
 
     @Override
     protected boolean updateVisibility() {
         return McDebugScreen.isOpen();
-    }
-
-    @Override
-    protected void onVisibilityChanged() {
-        if (isVisible()) {
-            orient();
-        }
-    }
-
-
-
-    protected void orient() {
-        VRPose head = ClientContext.localPlayer.getPoseData(PlayerPoseType.ROOM).getHmd();
-        Vector3f ahead = new Vector3f(head.getDirection());
-        ahead.y = 0;
-        if (ahead.lengthSquared() < 1.0e-4f) {
-            ahead.set(0, 0, -1);
-        }
-        ahead.normalize(1f);
-
-        relativePosition = head.getPosition().add(ahead, new Vector3f());
-        relativeRotation = new Matrix4f().rotationY(
-                (float) (Math.PI + Mth.atan2(ahead.x, ahead.z))
-        );
     }
 
 
@@ -242,26 +185,6 @@ public class VROverlayDebugPanel extends VROverlayScreen {
 
 
     // OVERLAY SETUP
-    @Override
-    public boolean isInViewDistance() {
-        return true;
-    }
-
-    @Override
-    public boolean supportsLight() {
-        return false;
-    }
-
-    @Override
-    public boolean supportsDragging() {
-        return true;
-    }
-
-    @Override
-    public boolean supportsResizing() {
-        return true;
-    }
-
     @Override
     public @NotNull Component getName() {
         return Component.translatable("visor.overlay.%s.name".formatted(getId()));

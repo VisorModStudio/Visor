@@ -32,6 +32,7 @@
   "visor.options.presets.settings_type.general": "Général",
   "visor.options.presets.settings_type.action_bindings": "Assignation des touches",
   "visor.options.presets.settings_type.overlays": "Overlays",
+  "visor.options.presets.settings_type.item_poses": "Poses des objets",
 
   "visor.options.presets.types.defaults.name": "Préréglage par défaut",
   "visor.options.presets.types.defaults.description": "Le préréglage avec les paramètres par défaut",
@@ -123,6 +124,8 @@
 
   "_comment.vr_body": "----Paramètres du corps RV----",
   "visor.options.vr_body.button": "Corps RV",
+  "visor.options.vr_body.item_poses.button": "Poses des objets...",
+  "visor.options.vr_body.item_poses.tooltip": "§bPoses des objets§r\n\nDéplacez les objets dans vos mains et changez leur taille.\nVous devez être dans un monde pour l'utiliser.",
   "visor.options.vr_body.select": "Sélectionner le type de corps",
   "visor.vr_body_type.hands_only.name": "Mains uniquement",
   "visor.vr_body_type.full_body.name": "Corps entier",
@@ -327,6 +330,18 @@
   "visor.overlay.movement_state.description": "Affiche une image représentant votre état de déplacement.",
   "visor.overlay.debug_panel.name": "Panneau de débogage",
   "visor.overlay.debug_panel.description": "Affiche F3 et les détails de la RV dans la pièce. S'ouvre avec F3, depuis l'onglet Outils du menu ou avec sa propre action.",
+  "visor.overlay.item_pose.name": "Poses des objets",
+  "visor.overlay.item_pose.description": "Déplace les objets dans vos mains. S'ouvre depuis les paramètres Corps RV.",
+  "visor.overlay.item_pose.hint.hold": "Maintenez la gâchette avec un objet en main pour commencer",
+  "visor.overlay.item_pose.hand.right": "Main droite",
+  "visor.overlay.item_pose.hand.left": "Main gauche",
+  "visor.overlay.item_pose.state.modified": "modifié par vous",
+  "visor.overlay.item_pose.state.unmodified": "non modifié",
+  "visor.overlay.item_pose.state.fixed": "position fixe",
+  "visor.overlay.item_pose.state.empty": "rien à déplacer",
+  "visor.overlay.item_pose.count": "Objets modifiés : %s",
+  "visor.overlay.item_pose.reset": "Réinitialiser",
+  "visor.overlay.item_pose.reset_all": "Tout réinitialiser",
   "visor.overlay.template.key_button.name": "Bouton de touche",
   "visor.overlay.template.key_button.description": "Bouton unique qui émule un appui sur une touche",
   "visor.overlay.template.hud.name": "HUD",
@@ -426,8 +441,6 @@
   "visor.overlay.options.visibility": "Visibilité",
   "visor.overlay.options.visibility.tooltip": "Activer/désactiver la visibilité",
 
-
-  "visor.overlay.item_pose_test.active": "Actif",
 
   "_comment.game_menu": "----Écran du menu du jeu----",
   "visor.screen.pause_menu.title": "Menu du jeu",
