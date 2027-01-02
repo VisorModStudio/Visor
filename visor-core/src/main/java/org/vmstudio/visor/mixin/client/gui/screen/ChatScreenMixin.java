@@ -38,4 +38,17 @@ public abstract class ChatScreenMixin extends Screen {
 
         cir.setReturnValue(true);
     }
+
+    //? if <1.20.5 {
+    /*@Inject(method = "render", at = @At("HEAD"))
+    private void visor$renderHistory(net.minecraft.client.gui.GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick,
+                                     org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        if(VisorState.get().isNotActive()) return;
+        guiGraphics.pose().pushPose();
+        // behind the command suggestions
+        guiGraphics.pose().translate(0, 0, -200);
+        minecraft.gui.getChat().render(guiGraphics, minecraft.gui.getGuiTicks(), mouseX, mouseY);
+        guiGraphics.pose().popPose();
+    }
+    *///?}
 }

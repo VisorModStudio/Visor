@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 import me.phoenixra.atumvr.api.enums.EyeType;
 import me.phoenixra.atumvr.api.utils.GLUtils;
+import org.vmstudio.visor.api.client.ClientFeature;
 import org.vmstudio.visor.api.client.gui.overlays.framework.VROverlayScreen;
 import org.vmstudio.visor.api.client.render.RenderPipelineStage;
 import org.vmstudio.visor.api.client.render.VRRenderPass;
@@ -179,6 +180,7 @@ public abstract class VRRendererBase implements VRRenderer {
 
         ((GameRendererExtension)MC.gameRenderer).visor$setVRGuiVisible(
                 renderLevel && MC.getEntityRenderDispatcher().camera != null
+                        && ClientContext.visor.isFeatureDisabled(ClientFeature.GUI_DISABLE_HUD)
         );
     }
 

@@ -1,9 +1,6 @@
 //? if >=26.1.2 {
 package org.vmstudio.visor.mixin.client.gui;
 
-import org.vmstudio.visor.api.client.ClientFeature;
-import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
-import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.extensions.client.GuiExtension;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
@@ -25,10 +22,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.vmstudio.visor.core.client.render.VRRenderState;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.contextualbar.ContextualBar;
-import org.spongepowered.asm.mixin.Unique;
 
 
 //? if >=26.2 {
@@ -48,52 +41,8 @@ public abstract class GuiMixin implements GuiExtension {
     @Inject(at = @At("HEAD"), method = "extractItemHotbar", cancellable = true)
     public void visor$noVanillaHotbar(CallbackInfo ci) {
         if(VisorState.get().isNotActive()
-                || (McMinecraftClient.screen() == null
-                && !VRClientSettings.isHudDisableHotBar()
-                && ClientContext.visor.isFeatureDisabled(ClientFeature.GUI_DISABLE_HUD))) return;
+                || !VRClientSettings.isHudDisableHotBar()) return;
         ci.cancel();
-    }
-    @Inject(at = @At("HEAD"), method = "extractPlayerHealth", cancellable = true)
-    public void visor$noVanillaPlayerHealth(CallbackInfo ci) {
-        if(VisorState.get().isNotActive() || (McMinecraftClient.screen() == null
-                && ClientContext.visor.isFeatureDisabled(ClientFeature.GUI_DISABLE_HUD))) return;
-        ci.cancel();
-    }
-    @Inject(at = @At("HEAD"), method = "extractVehicleHealth", cancellable = true)
-    public void visor$noVanillaVehicleHealth(CallbackInfo ci) {
-        if(VisorState.get().isNotActive() || (McMinecraftClient.screen() == null
-                && ClientContext.visor.isFeatureDisabled(ClientFeature.GUI_DISABLE_HUD))) return;
-        ci.cancel();
-    }
-    @WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V"),
-            method = {"extractHotbarAndDecorations", "extractContextualInfoBarBackground", "updateContextualInfo"})
-    private void visor$noVanillaContextualBarBackground(ContextualBar instance, GuiGraphicsExtractor guiGraphics,
-                                                        DeltaTracker deltaTracker, Operation<Void> original) {
-        if (visor$hudBarsVisible()) {
-            original.call(instance, guiGraphics, deltaTracker);
-        }
-    }
-
-    @WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V"),
-            method = {"extractHotbarAndDecorations", "extractContextualInfoBar", "extractContextualInfoState"})
-    private void visor$noVanillaContextualBar(ContextualBar instance, GuiGraphicsExtractor guiGraphics,
-                                              DeltaTracker deltaTracker, Operation<Void> original) {
-        if (visor$hudBarsVisible()) {
-            original.call(instance, guiGraphics, deltaTracker);
-        }
-    }
-
-    @WrapOperation(at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractExperienceLevel(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;I)V"),
-            method = {"extractHotbarAndDecorations", "extractExperienceLevel"})
-    private void visor$noVanillaExperienceLevel(GuiGraphicsExtractor guiGraphics, Font font, int level, Operation<Void> original) {
-        if (visor$hudBarsVisible()) {
-            original.call(guiGraphics, font, level);
-        }
-    }
-    @Unique
-    private boolean visor$hudBarsVisible() {
-        return VisorState.get().isNotActive() || (McMinecraftClient.screen() == null
-                && ClientContext.visor.isFeatureDisabled(ClientFeature.GUI_DISABLE_HUD));
     }
     @Inject(at = @At("HEAD"), method = "extractChat", cancellable = true)
     public void visor$noVanillaGuiChat(CallbackInfo ci) {

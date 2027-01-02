@@ -1,8 +1,6 @@
 //? if >=1.20.1 <=1.21.5 {
 /*package org.vmstudio.visor.mixin.client.gui;
 
-import org.vmstudio.visor.api.client.ClientFeature;
-import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
 import org.vmstudio.visor.extensions.client.GuiExtension;
 import org.vmstudio.visor.api.client.settings.VRClientSettings;
@@ -11,7 +9,6 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
-import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Final;
@@ -22,7 +19,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.render.VRRenderState;
 
 @Mixin(Gui.class)
@@ -48,43 +44,9 @@ public abstract class GuiMixin implements GuiExtension {
     ^///?}
     public void visor$noVanillaHotbar(CallbackInfo ci) {
         if(VisorState.get().isNotActive()
-                || (McMinecraftClient.screen() == null
-                && !VRClientSettings.isHudDisableHotBar()
-                && ClientContext.visor.isFeatureDisabled(ClientFeature.GUI_DISABLE_HUD))) return;
+                || !VRClientSettings.isHudDisableHotBar()) return;
         ci.cancel();
     }
-    @Inject(at = @At("HEAD"), method = "renderPlayerHealth", cancellable = true)
-    public void visor$noVanillaPlayerHealth(CallbackInfo ci) {
-        if(VisorState.get().isNotActive() || (McMinecraftClient.screen() == null
-                && ClientContext.visor.isFeatureDisabled(ClientFeature.GUI_DISABLE_HUD))) return;
-        ci.cancel();
-    }
-    @Inject(at = @At("HEAD"), method = "renderVehicleHealth", cancellable = true)
-    public void visor$noVanillaVehicleHealth(CallbackInfo ci) {
-        if(VisorState.get().isNotActive() || (McMinecraftClient.screen() == null
-                && ClientContext.visor.isFeatureDisabled(ClientFeature.GUI_DISABLE_HUD))) return;
-        ci.cancel();
-    }
-    @Inject(at = @At("HEAD"), method = "renderJumpMeter", cancellable = true)
-    public void visor$noVanillaJumpMeter(CallbackInfo ci) {
-        if(VisorState.get().isNotActive() || (McMinecraftClient.screen() == null
-                && ClientContext.visor.isFeatureDisabled(ClientFeature.GUI_DISABLE_HUD))) return;
-        ci.cancel();
-    }
-    @Inject(at = @At("HEAD"), method = "renderExperienceBar", cancellable = true)
-    public void visor$noVanillaExperienceBar(CallbackInfo ci) {
-        if(VisorState.get().isNotActive() || (McMinecraftClient.screen() == null
-                && ClientContext.visor.isFeatureDisabled(ClientFeature.GUI_DISABLE_HUD))) return;
-        ci.cancel();
-    }
-    //? if >=1.20.5 {
-    @Inject(at = @At("HEAD"), method = "renderExperienceLevel", cancellable = true)
-    public void visor$noVanillaExperienceLevel(CallbackInfo ci) {
-        if(VisorState.get().isNotActive() || (McMinecraftClient.screen() == null
-                && ClientContext.visor.isFeatureDisabled(ClientFeature.GUI_DISABLE_HUD))) return;
-        ci.cancel();
-    }
-    //?}
     //? if >=1.20.5 {
     @Inject(at = @At("HEAD"), method = "renderChat", cancellable = true)
     public void visor$noVanillaGuiChat(CallbackInfo ci) {
@@ -99,10 +61,6 @@ public abstract class GuiMixin implements GuiExtension {
                                        GuiGraphics guiGraphics,
                                        int i, int j, int k, Operation<Void> original) {
         if(VisorState.get().isNotActive()) {
-            original.call(instance, guiGraphics, i, j, k);
-            return;
-        }
-        if(McMinecraftClient.screen() instanceof ChatScreen) {
             original.call(instance, guiGraphics, i, j, k);
         }
     }

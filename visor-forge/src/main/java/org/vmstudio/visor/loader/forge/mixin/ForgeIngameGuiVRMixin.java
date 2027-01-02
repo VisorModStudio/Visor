@@ -1,12 +1,8 @@
 package org.vmstudio.visor.loader.forge.mixin;
 
 import org.spongepowered.asm.mixin.Unique;
-import org.vmstudio.visor.api.client.ClientFeature;
-import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.VisorState;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.ChatScreen;
 //? if >=1.20.5 {
 import net.minecraft.client.gui.Gui;
 //?} else {
@@ -19,7 +15,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.api.compatibility.multiversion.gui.McDebugScreen;
 import org.vmstudio.visor.extensions.client.GuiExtension;
 
@@ -50,28 +45,10 @@ public abstract class ForgeIngameGuiVRMixin implements GuiExtension {
         if (VisorState.get().isNotActive()) {
             return;
         }
-        Minecraft mc = Minecraft.getInstance();
 
-        if (overlay == VanillaGuiOverlay.SLEEP_FADE.type()) {
-            info.setReturnValue(true);
-            return;
-        }
-
-        if (overlay == VanillaGuiOverlay.CHAT_PANEL.type()) {
-            if (!(McMinecraftClient.screen() instanceof ChatScreen)) {
-                info.setReturnValue(true);
-            }
-            return;
-        }
-
-        if (visor$isDebugScreen(overlay) && McDebugScreen.isOpen()) {
-            info.setReturnValue(true);
-            return;
-        }
-
-        if (visor$isForgeHud(overlay)
-                && (McMinecraftClient.screen() != null
-                || ClientContext.visor.isFeatureEnabled(ClientFeature.GUI_DISABLE_HUD))) {
+        if (overlay == VanillaGuiOverlay.SLEEP_FADE.type()
+                || overlay == VanillaGuiOverlay.CHAT_PANEL.type()
+                || visor$isDebugScreen(overlay) && McDebugScreen.isOpen()) {
             info.setReturnValue(true);
         }
 
@@ -109,18 +86,6 @@ public abstract class ForgeIngameGuiVRMixin implements GuiExtension {
         //?}
         return overlay == VanillaGuiOverlay.DEBUG_TEXT.type()
                 || overlay == VanillaGuiOverlay.FPS_GRAPH.type();
-    }
-
-    @Unique
-    private static boolean visor$isForgeHud(NamedGuiOverlay overlay) {
-        return overlay == VanillaGuiOverlay.PLAYER_HEALTH.type()
-                || overlay == VanillaGuiOverlay.ARMOR_LEVEL.type()
-                || overlay == VanillaGuiOverlay.FOOD_LEVEL.type()
-                || overlay == VanillaGuiOverlay.AIR_LEVEL.type()
-                || overlay == VanillaGuiOverlay.MOUNT_HEALTH.type()
-                || overlay == VanillaGuiOverlay.JUMP_BAR.type()
-                || overlay == VanillaGuiOverlay.EXPERIENCE_BAR.type()
-                || overlay == VanillaGuiOverlay.BOSS_EVENT_PROGRESS.type();
     }
 
 }

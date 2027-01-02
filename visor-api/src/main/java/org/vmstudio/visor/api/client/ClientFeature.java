@@ -23,9 +23,10 @@ public enum ClientFeature {
 
 
     /**
-     * If HUD should not be rendered
+     * If HUD should not be rendered, layers of other mods included.
+     * To request the HUD, cancel {@link org.vmstudio.visor.api.client.events.AllowClientFeatureVREvent}
      */
-    GUI_DISABLE_HUD(false),
+    GUI_DISABLE_HUD(true),
 
     /**
      * VR cursor processing and rendering

@@ -14,7 +14,6 @@
     "client.accessors.MinecraftAccessor",
     "client.accessors.RenderSystemAccessor",
     "client.audio.LibraryMixin",
-    "client.gui.BossBarMixins$BossBarHideMixin",
     "client.gui.DebugCrosshairMixin",
     "client.gui.DebugScreenOverlayMixin",
     "client.gui.GuiMixin",
