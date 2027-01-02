@@ -1,12 +1,17 @@
 package org.vmstudio.visor.api.compatibility.multiversion;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.TagParser;
+import org.jetbrains.annotations.Nullable;
 import org.vmstudio.visor.api.compatibility.multiversion.framework.Facade;
 //? if <1.21.5 {
 /*import net.minecraft.nbt.NumericTag;
 import net.minecraft.nbt.StringTag;
 *///?}
+
+import java.util.Set;
 
 /**
  * Cross-version facade over [CompoundTag]
@@ -14,6 +19,28 @@ import net.minecraft.nbt.StringTag;
 @Facade
 public final class McCompoundTag {
     private McCompoundTag() {
+    }
+
+
+    @Nullable
+    public static CompoundTag tryParse(String text) {
+        try {
+            //? if >=1.21.5 {
+            return TagParser.parseCompoundFully(text);
+            //?} else {
+            /*return TagParser.parseTag(text);
+            *///?}
+        } catch (CommandSyntaxException e) {
+            return null;
+        }
+    }
+
+    public static Set<String> getKeys(CompoundTag self) {
+        //? if >=1.21.5 {
+        return self.keySet();
+        //?} else {
+        /*return self.getAllKeys();
+        *///?}
     }
 
 

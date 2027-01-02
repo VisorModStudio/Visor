@@ -1,8 +1,13 @@
 package org.vmstudio.visor.core.client.gui.overlays.builtin.itempose;
 
+import me.phoenixra.atumvr.api.misc.color.AtumColor;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.HumanoidArm;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Vector2i;
 import org.vmstudio.visor.api.VisorAPI;
 import org.vmstudio.visor.api.client.gui.GuiTexture;
 import org.vmstudio.visor.api.client.gui.helpers.GuiHelper;
@@ -19,23 +24,32 @@ import org.vmstudio.visor.core.client.gui.overlays.builtin.settings.SettingsText
 import org.vmstudio.visor.core.client.gui.overlays.builtin.settings.VROverlaySettings;
 import org.vmstudio.visor.core.client.settings.itemposes.ItemPoseSettings;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
 
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
 public class VROverlayItemPose extends VROverlayRoomPanel {
     public static final String ID = "item_pose";
 
-    private static final GuiTexture BACKGROUND = OptionTextures.BACKGROUND_256x128;
-    private static final int GUI_SCALE = 3;
-    private static final int MARGIN = 14;
-    private static final int FOOTER_Y = 95;
+    static final int MARGIN = 14;
+    static final int CONTENT_Y = 39;
 
-    private final ItemRepositioner repositioner = new ItemRepositioner();
+    private static final GuiTexture BACKGROUND = OptionTextures.BACKGROUND_256x175;
+    private static final int GUI_SCALE = 3;
+    private static final int FOOTER_HEIGHT = 20;
+
+    private final Map<HandType, HeldItemIdentity> heldIdentities = new EnumMap<>(Map.of(
+            HandType.MAIN, new HeldItemIdentity(HandType.MAIN),
+            HandType.OFFHAND, new HeldItemIdentity(HandType.OFFHAND)
+    ));
+    private final ItemRepositioner repositioner = new ItemRepositioner(heldIdentities);
 
     private List<HeldItemWidgetSet> heldItems = List.of();
-    private ButtonImaged resetAllButton;
-    private boolean resetAllAsked;
+    private ButtonImaged modifiedItemsButton;
+    private @Nullable ModifiedItemsWidgetSet modifiedItems;
 
     public VROverlayItemPose(@NotNull VisorAddon owner, @NotNull String id) {
         super(owner, id, 0.43f);
@@ -46,29 +60,64 @@ public class VROverlayItemPose extends VROverlayRoomPanel {
         clearWidgets();
         addRenderableWidget(new ButtonImaged(
                 new WidgetInfoButtonImaged()
-                        .pos(width - MARGIN - 10, 12)
-                        .size(10, 10)
+                        .pos(width - MARGIN - 18, MARGIN)
+                        .size(18, 18)
                         .setTexture(SettingsTextures.BUTTON_CLOSE)
                         .setTextureHovered(SettingsTextures.BUTTON_CLOSE_HOVERED),
                 it -> setEnabled(false)
         ));
+        if (modifiedItems != null) {
+            modifiedItems.initWidgets().forEach(this::addRenderableWidget);
+            addFooterButton(
+                    MARGIN, width - 2 * MARGIN,
+                    Component.translatable("gui.back"),
+                    it -> openPage(null)
+            );
+            return;
+        }
 
         heldItems = List.of(
-                new HeldItemWidgetSet(HandType.MAIN, repositioner, MARGIN, 47),
-                new HeldItemWidgetSet(HandType.OFFHAND, repositioner, MARGIN, 71)
+                new HeldItemWidgetSet(
+                        HumanoidArm.LEFT, repositioner, heldIdentities,
+                        MARGIN, CONTENT_Y
+                ),
+                new HeldItemWidgetSet(
+                        HumanoidArm.RIGHT, repositioner, heldIdentities,
+                        width - MARGIN - HeldItemWidgetSet.WIDTH, CONTENT_Y
+                )
         );
         heldItems.forEach(it -> it.initWidgets().forEach(this::addRenderableWidget));
 
-        resetAllButton = addRenderableWidget(HeldItemWidgetSet.createButton(
-                width - MARGIN - 132, FOOTER_Y + 4, 76,
+        ButtonImaged triggerButton = addFooterButton(
+                MARGIN, HeldItemWidgetSet.WIDTH,
+                Component.translatable("visor.overlay.item_pose.trigger"),
+                it -> repositioner.setTriggerMovesItems(!repositioner.isTriggerMovesItems())
+        );
+        triggerButton.getWidgetInfo()
+                .setTextPosOffset(new Vector2i(20, 2))
+                .setTextSizeOffset(new Vector2i(-24, -4));
+        triggerButton.setTooltip(Tooltip.create(
+                Component.translatable("visor.overlay.item_pose.trigger.tooltip")
+        ));
+        modifiedItemsButton = addFooterButton(
+                width - MARGIN - HeldItemWidgetSet.WIDTH, HeldItemWidgetSet.WIDTH,
                 Component.empty(),
-                it -> resetAll()
+                it -> openPage(new ModifiedItemsWidgetSet())
+        );
+    }
+
+    private ButtonImaged addFooterButton(int x, int buttonWidth, Component text, Consumer<ButtonImaged> onPress) {
+        ButtonImaged button = addRenderableWidget(HeldItemWidgetSet.createButton(
+                x, height - MARGIN - FOOTER_HEIGHT, buttonWidth, FOOTER_HEIGHT,
+                text, onPress
         ));
-        addRenderableWidget(HeldItemWidgetSet.createButton(
-                width - MARGIN - 52, FOOTER_Y + 4, 48,
-                Component.translatable("gui.done"),
-                it -> setEnabled(false)
-        ));
+        button.getWidgetInfo().setTexture(OptionTextures.GRAY_TEXTURE);
+        return button;
+    }
+
+    private void openPage(@Nullable ModifiedItemsWidgetSet modifiedItems) {
+        this.modifiedItems = modifiedItems;
+        initAgain = true;
     }
 
     @Override
@@ -79,13 +128,37 @@ public class VROverlayItemPose extends VROverlayRoomPanel {
             return;
         }
         BACKGROUND.blit(guiGraphics, 0, 0, width, height);
-        drawText(guiGraphics, getName(), MARGIN, 12, 180, 10, false);
-        drawText(guiGraphics, Component.translatable("visor.overlay.item_pose.hint.hold"), MARGIN, 26, HeldItemWidgetSet.WIDTH, 8, true);
-
+        if (modifiedItems != null) {
+            drawText(
+                    guiGraphics, getModifiedItemsText(), VROverlaySettings.TEXT_COLOR,
+                    MARGIN, MARGIN + 5, 102, 9
+            );
+            return;
+        }
+        drawText(
+                guiGraphics, getName(), VROverlaySettings.TEXT_COLOR,
+                MARGIN, MARGIN + 2, 206, 9
+        );
+        if (repositioner.isTriggerMovesItems()) {
+            drawText(
+                    guiGraphics, Component.translatable("visor.overlay.item_pose.hint.hold"), VROverlaySettings.ID_TEXT_COLOR,
+                    MARGIN, MARGIN + 13, 206, 8
+            );
+        }
         heldItems.forEach(it -> it.onPreRender(guiGraphics, mouseX, mouseY, partialTicks));
+    }
 
-        OptionTextures.GRAY_TEXTURE.blit(guiGraphics, MARGIN, FOOTER_Y, HeldItemWidgetSet.WIDTH, HeldItemWidgetSet.HEIGHT);
-        drawText(guiGraphics, Component.translatable("visor.overlay.item_pose.count", getItemPoseSettings().modifiedItemsCount()), MARGIN + 4, FOOTER_Y + 7, 88, 8, false);
+    @Override
+    protected void onRender(GuiGraphicsExtractor guiGraphics,
+                            int mouseX, int mouseY,
+                            float partialTicks) {
+        if (MC.player == null || modifiedItems != null) {
+            return;
+        }
+        GuiTexture checkbox = repositioner.isTriggerMovesItems()
+                ? SettingsTextures.CHECKBOX_BUTTON_SELECTED
+                : SettingsTextures.CHECKBOX_BUTTON;
+        checkbox.blit(guiGraphics, MARGIN + 4, height - MARGIN - FOOTER_HEIGHT + 4, 12, 12);
     }
 
     @Override
@@ -98,21 +171,12 @@ public class VROverlayItemPose extends VROverlayRoomPanel {
     @Override
     protected void onTick() {
         heldItems.forEach(HeldItemWidgetSet::onTick);
-        resetAllAsked &= resetAllButton.isHovered();
-        resetAllButton.visible = getItemPoseSettings().modifiedItemsCount() > 0;
-        resetAllButton.setMessage(Component.translatable(
-                resetAllAsked ? "visor.button.confirm" : "visor.overlay.item_pose.reset_all"
-        ));
-    }
-
-    private void resetAll() {
-        if (!resetAllAsked) {
-            resetAllAsked = true;
+        if (modifiedItems != null) {
+            modifiedItems.onTick();
             return;
         }
-        resetAllAsked = false;
-        getItemPoseSettings().clear();
-        getItemPoseSettings().save();
+        HeldItemWidgetSet.setActive(modifiedItemsButton, getItemPoseSettings().modifiedItemsCount() > 0);
+        modifiedItemsButton.setMessage(getModifiedItemsText());
     }
 
 
@@ -125,6 +189,8 @@ public class VROverlayItemPose extends VROverlayRoomPanel {
     @Override
     protected void onDisable() {
         repositioner.stop();
+        repositioner.setTriggerMovesItems(true);
+        modifiedItems = null;
         VisorAPI.eventBus().unregisterListener(repositioner);
     }
 
@@ -139,15 +205,19 @@ public class VROverlayItemPose extends VROverlayRoomPanel {
     }
 
 
-    private static void drawText(GuiGraphicsExtractor guiGraphics, Component text,
-                                 int x, int y, int width, int height, boolean center) {
+    private static void drawText(GuiGraphicsExtractor guiGraphics, Component text, AtumColor color,
+                                 int x, int y, int width, int height) {
         GuiHelper.renderScalableText(
                 guiGraphics, MC.font,
                 text.getString(),
-                VROverlaySettings.TEXT_COLOR.asInt(),
+                color.asInt(),
                 x, y, width, height,
-                center
+                false
         );
+    }
+
+    private static Component getModifiedItemsText() {
+        return Component.translatable("visor.overlay.item_pose.modified_items", getItemPoseSettings().modifiedItemsCount());
     }
 
     private static ItemPoseSettings getItemPoseSettings() {

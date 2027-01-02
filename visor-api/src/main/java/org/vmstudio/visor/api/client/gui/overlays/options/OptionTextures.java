@@ -20,6 +20,13 @@ public interface OptionTextures {
             0, 0,
             256, 256
     );
+    GuiTexture BACKGROUND_256x175 = new GuiTexture(
+            McIdentifier.create(
+                    "visor:textures/gui/overlays/settings/bg_general_256x175.png"
+            ),
+            0, 0,
+            256, 175
+    );
     GuiTexture BACKGROUND_256x128 = new GuiTexture(
             McIdentifier.create(
                     "visor:textures/gui/overlays/settings/bg_general_256x128.png"

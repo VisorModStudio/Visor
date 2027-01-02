@@ -139,7 +139,7 @@ public class VRHandRenderer {
         if(player != MC.player || VisorState.get().isNotActive()){
             return;
         }
-        ItemPoseOffset offset = ClientContext.settingsManager.getItemPoseSettings().get(itemStack.getItem());
+        ItemPoseOffset offset = ClientContext.settingsManager.getItemPoseSettings().get(itemStack);
         if(offset == ItemPoseOffset.NONE || !itemPose.isAdjustable(player, hand, itemStack)){
             return;
         }

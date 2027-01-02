@@ -6,6 +6,10 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiGraphics;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.text.Normalizer;
+import java.util.Locale;
 
 public class GuiHelper {
     private GuiHelper() {
@@ -167,6 +171,20 @@ public class GuiHelper {
 
     }
 
+    /**
+     * If the text contains the searched one, ignoring case and accents
+     */
+    public static boolean matchesSearch(@Nullable String text, @NotNull String search) {
+        return normalizeForSearch(text).contains(normalizeForSearch(search));
+    }
+
+    private static String normalizeForSearch(String text) {
+        if (text == null) return "";
+        String noAccents = Normalizer
+                .normalize(text, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "");
+        return noAccents.toLowerCase(Locale.ROOT).trim();
+    }
 
 
 }

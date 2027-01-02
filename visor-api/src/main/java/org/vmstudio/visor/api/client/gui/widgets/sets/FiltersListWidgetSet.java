@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 import me.phoenixra.atumconfig.api.tuples.PairRecord;
 import org.vmstudio.visor.api.client.gui.GuiTexture;
+import org.vmstudio.visor.api.client.gui.helpers.GuiHelper;
 import org.vmstudio.visor.api.client.gui.widgets.ButtonImaged;
 import org.vmstudio.visor.api.client.gui.widgets.EditBoxImaged;
 import org.vmstudio.visor.api.client.gui.widgets.info.WidgetInfoButtonImaged;
@@ -21,7 +22,6 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.text.Normalizer;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -162,23 +162,7 @@ public class FiltersListWidgetSet<T> implements FilterListWidgetSet<T> {
     }
 
     private void applySearchFilter(String filterText) {
-        String normalizedFilter = normalizeText(filterText);
-        if (normalizedFilter.isEmpty()) {
-            list.filterEntries(it->true);
-        } else {
-            list.filterEntries(entry -> {
-                String value = entry.getValue();
-                return value != null
-                        && normalizeText(value).contains(normalizedFilter);
-            });
-        }
-    }
-    private String normalizeText(String input) {
-        if (input == null) return "";
-        String noAccents = Normalizer
-                .normalize(input, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "");
-        return noAccents.toLowerCase(Locale.ROOT).trim();
+        list.filterEntries(entry -> GuiHelper.matchesSearch(entry.getValue(), filterText));
     }
 
     @Override

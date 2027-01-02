@@ -2,6 +2,7 @@ package org.vmstudio.visor.api.client.gui.widgets.sets;
 
 import org.vmstudio.visor.api.compatibility.multiversion.gui.McGuiUtils;
 import lombok.Getter;
+import org.vmstudio.visor.api.client.gui.helpers.GuiHelper;
 import org.vmstudio.visor.api.client.gui.widgets.ButtonImaged;
 import org.vmstudio.visor.api.client.gui.widgets.EditBoxImaged;
 import org.vmstudio.visor.api.client.gui.widgets.lists.TexturedSelectionList;
@@ -15,10 +16,8 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import org.jetbrains.annotations.NotNull;
 
-import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -155,12 +154,10 @@ public class SearchableListWidgetSet extends DynamicWidgetSet{
 
 
     private void applyFilter(String filterText) {
-        String normalizedFilter = normalizeText(filterText);
         list.filterEntries(entry -> {
             String id = entry.getKey();
             String value = entry.getValue();
-            if(!normalizedFilter.isEmpty()
-                    && !normalizeText(value).contains(normalizedFilter)){
+            if(!GuiHelper.matchesSearch(value, filterText)){
                 return false;
             }
             if(filterWidgetSet == null){
@@ -169,14 +166,6 @@ public class SearchableListWidgetSet extends DynamicWidgetSet{
 
             return filterWidgetSet.filter(id);
         });
-    }
-
-    private String normalizeText(String input) {
-        if (input == null) return "";
-        String noAccents = Normalizer
-                .normalize(input, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "");
-        return noAccents.toLowerCase(Locale.ROOT).trim();
     }
 
     public static class Builder {

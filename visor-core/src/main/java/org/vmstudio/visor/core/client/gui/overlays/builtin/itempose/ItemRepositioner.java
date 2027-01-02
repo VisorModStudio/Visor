@@ -1,9 +1,10 @@
 package org.vmstudio.visor.core.client.gui.overlays.builtin.itempose;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import lombok.Getter;
+import lombok.Setter;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -24,18 +25,30 @@ import org.vmstudio.visor.api.common.player.VRPose;
 import org.vmstudio.visor.api.compatibility.multiversion.McMinecraftClient;
 import org.vmstudio.visor.core.client.ClientContext;
 import org.vmstudio.visor.core.client.input.actions.ActionLeftMouse;
+import org.vmstudio.visor.core.client.settings.itemposes.ItemIdentity;
 import org.vmstudio.visor.core.client.settings.itemposes.ItemPoseOffset;
 import org.vmstudio.visor.core.client.settings.itemposes.ItemPoseSettings;
+
+import java.util.Map;
 
 import static org.vmstudio.visor.core.client.VisorClientImpl.MC;
 
 
 public class ItemRepositioner implements VREventListener {
+    private final Map<HandType, HeldItemIdentity> heldIdentities;
+
+    @Getter @Setter
+    private boolean triggerMovesItems = true;
+
     private @Nullable HandType hand;
-    private Item item;
+    private ItemIdentity identity;
     private Matrix4f itemPoseInRoom;
     private ItemPoseOffset offsetBefore;
     private long startedAt;
+
+    public ItemRepositioner(@NotNull Map<HandType, HeldItemIdentity> heldIdentities) {
+        this.heldIdentities = heldIdentities;
+    }
 
 
     @VREventHandler
@@ -51,7 +64,8 @@ public class ItemRepositioner implements VREventListener {
             }
             return;
         }
-        if (McMinecraftClient.screen() != null
+        if (!triggerMovesItems
+                || McMinecraftClient.screen() != null
                 || ClientContext.cursorHandler.isHandFocused(actionHand)
                 || !canMoveItem(actionHand)) {
             return;
@@ -67,7 +81,8 @@ public class ItemRepositioner implements VREventListener {
         if (hand == null || MC.player == null) {
             return;
         }
-        if (MC.player.getItemInHand(hand.asInteractionHand()).getItem() != item) {
+        ItemStack held = MC.player.getItemInHand(hand.asInteractionHand());
+        if (!identity.equals(heldIdentities.get(hand).getChosen()) || !identity.matches(held)) {
             stop();
             return;
         }
@@ -76,10 +91,10 @@ public class ItemRepositioner implements VREventListener {
         }
 
         Matrix4f offset = getItemAnchorInRoom(hand).invert().mul(itemPoseInRoom);
-        getItemPoseSettings().set(item, new ItemPoseOffset(
+        getItemPoseSettings().set(identity, new ItemPoseOffset(
                 offset.getTranslation(new Vector3f()),
                 offset.getUnnormalizedRotation(new Quaternionf()),
-                getItemPoseSettings().get(item).scale()
+                getItemPoseSettings().get(held).scale()
         ).forArm(getArm(hand)));
     }
 
@@ -107,9 +122,10 @@ public class ItemRepositioner implements VREventListener {
 
     private void start(HandType hand) {
         this.hand = hand;
-        item = MC.player.getItemInHand(hand.asInteractionHand()).getItem();
-        offsetBefore = getItemPoseSettings().get(item);
-        itemPoseInRoom = getItemAnchorInRoom(hand).mul(offsetBefore.forArm(getArm(hand)).toMatrix());
+        identity = heldIdentities.get(hand).getChosen();
+        offsetBefore = getItemPoseSettings().get(identity);
+        ItemPoseOffset offset = getItemPoseSettings().get(MC.player.getItemInHand(hand.asInteractionHand()));
+        itemPoseInRoom = getItemAnchorInRoom(hand).mul(offset.forArm(getArm(hand)).toMatrix());
         startedAt = Util.getMillis();
         ClientContext.inputManager.triggerHapticPulseClick(hand);
     }
@@ -120,7 +136,7 @@ public class ItemRepositioner implements VREventListener {
         }
         //stopped early, so, cancel the changes
         if (Util.getMillis() - startedAt < 200) {
-            getItemPoseSettings().set(item, offsetBefore);
+            getItemPoseSettings().set(identity, offsetBefore);
         }
         getItemPoseSettings().save();
         ClientContext.inputManager.triggerHapticPulseClick(hand);
